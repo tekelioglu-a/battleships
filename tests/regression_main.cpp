@@ -17,13 +17,14 @@ struct Suite
 };
 
 // CTest and direct invocations share the same suite selector and runner.
-constexpr std::array<Suite, 6> suites{{
+constexpr std::array<Suite, 7> suites{{
     {"stage03", runStage03},
     {"stage04", runStage04},
     {"stage05", runStage05},
     {"stage07", runStage07},
     {"stage08", runStage08},
-    {"stage09", runStage09}
+    {"stage09", runStage09},
+    {"stage10", runStage10}
 }};
 
 /**
@@ -32,7 +33,7 @@ constexpr std::array<Suite, 6> suites{{
  */
 void usage(std::ostream &output)
 {
-    output << "Usage: battleships_regression_tests [--suite stage03|stage04|stage05|stage07|stage08|stage09]\n"
+    output << "Usage: battleships_regression_tests [--suite stage03|stage04|stage05|stage07|stage08|stage09|stage10]\n"
               "       battleships_regression_tests --list\n"
               "       battleships_regression_tests --help\n"
               "Without arguments, runs every regression suite.\n";

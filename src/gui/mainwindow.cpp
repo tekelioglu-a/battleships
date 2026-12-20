@@ -1,5 +1,6 @@
 #include "mainwindow.h"
 #include "boardwidget.h"
+#include "heatmapdialog.h"
 #include "coordinate.h"
 #include "types.h"
 
@@ -331,6 +332,10 @@ void MainWindow::playComputerTurn()
     // Do not retry rejected shots: a rejection would indicate an invariant error.
     if (!submitShot(PlayerSide::Computer, *target)) {
         statusBar()->showMessage(tr("Computer target was rejected. Start a new game."));
+    } else if (difficulty_ == Difficulty::Hard) {
+        // Capture the accepted decision using the detached pre-shot view,
+        // not the updated board or a second random draw.
+        heatmapDialog_->recordDecision(*view, *target);
     }
 }
 
@@ -432,6 +437,7 @@ void MainWindow::refreshGame()
     enemyBoard_->setCursor(game_.currentTurn() == PlayerSide::Human
                            ? Qt::CrossCursor : Qt::ArrowCursor);
     refreshPreview();
+    refreshHeatmap();
 }
 
 void MainWindow::selectionChanged()
@@ -623,6 +629,7 @@ void MainWindow::requestNewGame()
         return;
     }
     game_.reset();
+    heatmapDialog_->clearObservations();
     battleLog_->clear();
     resetSelection();
     resetting_ = false;
@@ -634,6 +641,7 @@ void MainWindow::closeEvent(QCloseEvent *event)
 {
     // Both shutdown and New Game must invalidate pending computer actions.
     closing_ = true;
+    heatmapDialog_->clearObservations();
     computerTimer_->stop();
     QMainWindow::closeEvent(event);
 }
@@ -687,6 +695,12 @@ void MainWindow::createMenus()
     addDifficulty(Difficulty::Medium, "mediumDifficultyAction");
     addDifficulty(Difficulty::Hard, "hardDifficultyAction");
 
+    settingsMenu->addSeparator();
+    heatmapAction_ = settingsMenu->addAction(tr("Computer targeting &heatmap…"));
+    heatmapAction_->setObjectName(QStringLiteral("heatmapAction"));
+    heatmapDialog_ = new HeatmapDialog(this);
+    connect(heatmapAction_, &QAction::triggered, this, &MainWindow::showHeatmap);
+
     auto *helpMenu = menuBar()->addMenu(tr("&Help"));
     helpMenu->setObjectName(QStringLiteral("helpMenu"));
 
@@ -697,6 +711,34 @@ void MainWindow::createMenus()
     auto *aboutAction = helpMenu->addAction(tr("&About Naval Battle"));
     aboutAction->setObjectName(QStringLiteral("aboutAction"));
     connect(aboutAction, &QAction::triggered, this, &MainWindow::showAbout);
+}
+
+/*
+ * Availability follows the actual game phase and policy. The computer's
+ * public targeting snapshot is the only input to the analysis dialog.
+ * Retain the last observation at game over for post-game study.
+ */
+void MainWindow::refreshHeatmap()
+{
+    const bool available = difficulty_ == Difficulty::Hard
+        && game_.phase() != GamePhase::Deployment && !closing_;
+    heatmapAction_->setEnabled(available);
+    if (available) {
+        if (const auto view = game_.targetingView(PlayerSide::Computer)) {
+            heatmapDialog_->setObservations(*view);
+        }
+    }
+}
+
+void MainWindow::showHeatmap()
+{
+    if (!heatmapAction_->isEnabled() || resetting_ || closing_) {
+        return;
+    }
+    refreshHeatmap();
+    heatmapDialog_->show(); // Modeless: the original battle can continue.
+    heatmapDialog_->raise();
+    heatmapDialog_->activateWindow();
 }
 
 /*
@@ -759,7 +801,7 @@ void MainWindow::showAbout()
         this,
         tr("About Naval Battle"),
         tr("Naval Battle %1\n"
-           "Stage 9 — Computer opponent AI\n\n"
+           "Stage 10 — Placement-count targeting heatmap\n\n"
            "A desktop naval strategy game developed in C++17 with Qt 6 Widgets.")
             .arg(QCoreApplication::applicationVersion()));
 }

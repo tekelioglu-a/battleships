@@ -282,6 +282,7 @@ set(CMAKE_DEPEND_INFO_FILES
   "CMakeFiles/battleships_board_tests.dir/DependInfo.cmake"
   "CMakeFiles/battleships_deployment_tests.dir/DependInfo.cmake"
   "CMakeFiles/battleships_combat_tests.dir/DependInfo.cmake"
+  "CMakeFiles/battleships_heatmap_tests.dir/DependInfo.cmake"
   "CMakeFiles/battleships_widgets_autogen_timestamp_deps.dir/DependInfo.cmake"
   "CMakeFiles/battleships_widgets_autogen.dir/DependInfo.cmake"
   )

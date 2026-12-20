@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.10.0 — Stage 10 (20 December 2026)
+
+- Extend Hard placement analysis with compatible and hit-supporting placement
+  counts per surviving identity, and centralize the active score map on the
+  same analysis object used by the strategy and graphical inspector.
+- Add modeless Hard-only computer targeting heatmap with live and pre-shot
+  observations, all/active/hit-supported display modes, tested-cell markers,
+  relative colour scale, and actual selected coordinate.
+- Verify exact combinatorial counts using an independent run-length window
+  oracle, exhaustive ternary patterns and seeded full real games.
+- Verify actual GUI score maps and selections across battle turns, close/reopen,
+  and new game. Retain existing game rules, strategies and seeded behavior.
+
+No tracked source files removed. Native Windows/Ubuntu desktop verification is pending.
+
 ## 0.9.0 — Stage 9 (20 December 2026)
 
 - Add Medium checkerboard hunt and unresolved-hit neighbour/orientation targeting.

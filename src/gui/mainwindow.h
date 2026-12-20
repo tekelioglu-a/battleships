@@ -11,7 +11,9 @@
 #include <random>
 
 class BoardWidget;
+class QAction;
 class QActionGroup;
+class HeatmapDialog;
 class QComboBox;
 class QLabel;
 class QPushButton;
@@ -226,6 +228,16 @@ private:
     void createMenus();
 
     /**
+     * @brief Present the optional read-only inspector in a Hard battle.
+     */
+    void showHeatmap();
+
+    /**
+     * @brief Send current public observations and maintain inspector availability.
+     */
+    void refreshHeatmap();
+
+    /**
      * @brief Select the strategy for the current deployment only.
      * @param difficulty Requested policy; ignored outside deployment.
      */
@@ -252,6 +264,8 @@ private:
     std::mt19937 rng_; // Independent placement stream for both fleets.
     std::mt19937 targetingRng_; // Separate targeting stream, never exposes deployment seed.
     battleships::Difficulty difficulty_ = battleships::kDefaultDifficulty; // Locked after Start Battle.
+    HeatmapDialog *heatmapDialog_ = nullptr; // Read-only, Qt-owned.
+    QAction *heatmapAction_ = nullptr;
     QActionGroup *difficultyActions_ = nullptr; // Exclusive radio actions, Qt-owned.
     QTimer *computerTimer_ = nullptr; // Owned single-shot timer for exactly one computer turn.
     bool resetting_ = false; // Prevent nested confirmation from advancing combat.

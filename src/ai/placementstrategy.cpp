@@ -5,6 +5,24 @@
 namespace battleships {
 
 /*
+ * Keep the mode decision with the score data, so the real strategy and the
+ * educational inspector cannot independently choose different heatmaps.
+ */
+bool PlacementScores::usesHitSupport() const noexcept
+{
+    return std::any_of(followingHit.begin(), followingHit.end(),
+        [](const auto &row) {
+            return std::any_of(row.begin(), row.end(), [](int score) { return score > 0; });
+        });
+}
+
+const TargetScores &PlacementScores::activeScores() const noexcept
+{
+    return usesHitSupport() ? followingHit : all;
+}
+
+
+/*
  * Enumerate placements for each unsunk identity independently. Miss and Sunk
  * are occupied by incompatible information, while Hit is genuine evidence.
  * Unknown segments must remain: a completely hit ship would already be sunk.
@@ -45,6 +63,12 @@ PlacementScores PlacementStrategy::scorePlacements(const TargetingView &view) co
                     if (!compatible || !containsUnknown) {
                         continue;
                     }
+                    // Count each compatible placement once for its identity.
+                    // Cell coverage below is a distinct combinatorial count.
+                    ++result.compatiblePlacements[ship];
+                    if (containsHit) {
+                        ++result.hitSupportingPlacements[ship];
+                    }
                     for (int i = 0; i < length; ++i) {
                         const int r = row + i * axis.row;
                         const int c = col + i * axis.column;
@@ -71,11 +95,7 @@ std::optional<Coordinate> PlacementStrategy::selectTarget(
     const TargetingView &view, std::mt19937 &rng) const
 {
     const auto scores = scorePlacements(view);
-    const bool hasHitSupport = std::any_of(scores.followingHit.begin(), scores.followingHit.end(),
-        [](const auto &row) {
-            return std::any_of(row.begin(), row.end(), [](int score) { return score > 0; });
-        });
-    return selectBestTarget(view, hasHitSupport ? scores.followingHit : scores.all, rng);
+    return selectBestTarget(view, scores.activeScores(), rng);
 }
 
 } // namespace battleships

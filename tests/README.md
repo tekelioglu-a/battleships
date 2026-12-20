@@ -15,10 +15,11 @@ line and expression; a failing run returns exit code 1.
 | stage07_deployment_core | --suite stage07 | 3 | 464,779 |
 | stage08_combat_core | --suite stage08 | 2 | 254,715 |
 | stage09_ai | --suite stage09 | 5 | 225,892 |
-| All engine/AI suites | no arguments | 28 | 16,381,709 |
+| stage10_probability | --suite stage10 | 3 | 535,021 |
+| All engine/AI suites | no arguments | 31 | 16,916,730 |
 
 All earlier CTest names are retained. Running the engine executable once
-with no arguments is equivalent to running the six headless CTest suites.
+with no arguments is equivalent to running the seven headless CTest suites.
 
 ### Stage 3
 
@@ -90,6 +91,19 @@ Timing is measured only around selection, not fleet generation, engine
 actions or the UI delay; wall-clock results vary with machine load. Results
 are empirical, not guaranteed skill rankings. See the verification report.
 
+### Stage 10 placement-count regression
+
+| Case | Checks | Scope |
+|---|---:|---|
+| stage10.exact_counts | 791 | Initial 760 placements, exact corner and central coverage, sum, corner miss/hit, exhausted/zero-score legal fallback. |
+| stage10.exhaustive_runs | 311,756 | Every ternary pattern on a six-square horizontal and vertical run (1,458 scenarios); independent run-window count oracle. |
+| stage10.live_analysis | 222,474 | 32 seeded complete real Board games; verify counts per surviving identity, active mode, exact maximum selection and tested-cell exclusion. |
+| Total | 535,021 | Zero failures on the verification host. |
+
+The oracle counts windows in maximal runs rather than traversing individual
+origins. Stage 9's independent candidate-centered cell score oracle is also
+retained, so aggregate and per-cell results are independently tested.
+
 ### Stage 6 graphical board regression
 
 The separate `battleships_board_tests` executable links the actual
@@ -158,6 +172,22 @@ host, including the shared level-selection/lock checks.
 Snapshot capture optionally adds one check. Counts may vary with the runtime
 standard-library random distribution and resulting game length.
 
+### Stage 10 heatmap GUI regression
+
+The `battleships_heatmap_tests` executable drives the real MainWindow and
+modeless HeatmapDialog using Qt events and an independent seeded reference
+GameEngine. CTest: `stage10_heatmap_gui`.
+
+| Case | Checks | Scope |
+|---|---:|---|
+| stage10.live_inspector | 37,087 | Both observations, all three maps, selected target, colour difference, before/after scores through 32 rounds, close/reopen and restart. |
+| stage10.availability | 3 | Disabled during deployment and Medium battle. |
+| Total | 37,090 | Zero failures on the verification host. |
+
+Optional `--snapshot PATH` adds two checks (image capture and existence of
+a captured hit-supporting decision). Counts can vary with standard-library
+random mapping. No inspection of MainWindow's private engine occurs.
+
 ### GUI smoke
 
 The retained `stage02_smoke` CTest case is registered when BATTLESHIPS_BUILD_GUI
@@ -167,14 +197,14 @@ and triggers Exit. It is separate from the engine regression count.
 ## Running the tests
 
 Run the regression executable with no arguments for all cases, or use
-`--suite stage03`, `--suite stage04`, `--suite stage05`, `--suite stage07`, `--suite stage08`, `--suite stage09`, `--list` or `--help`.
+`--suite stage03`, `--suite stage04`, `--suite stage05`, `--suite stage07`, `--suite stage08`, `--suite stage09`, `--suite stage10`, `--list` or `--help`.
 
 ```sh
 ctest --test-dir build-debug --output-on-failure
 ctest --test-dir build-release --output-on-failure
-ctest --test-dir build-debug -R '^stage09_' --output-on-failure
+ctest --test-dir build-debug -R '^stage10_' --output-on-failure
 ```
 
 For multi-config generators, add `-C Debug` or `-C Release`.
 See the root README for full/independent build instructions and
-`docs/stage09-verification.md` for recorded outcomes.
+`docs/stage10-verification.md` for recorded outcomes.

@@ -594,6 +594,19 @@ battleships_combat_tests/fast:
 .PHONY : battleships_combat_tests/fast
 
 #=============================================================================
+# Target rules for targets named battleships_heatmap_tests
+
+# Build rule for target.
+battleships_heatmap_tests: cmake_check_build_system
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\Makefile2 battleships_heatmap_tests
+.PHONY : battleships_heatmap_tests
+
+# fast build rule for target.
+battleships_heatmap_tests/fast:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_heatmap_tests.dir\build.make CMakeFiles/battleships_heatmap_tests.dir/build
+.PHONY : battleships_heatmap_tests/fast
+
+#=============================================================================
 # Target rules for targets named battleships_widgets_autogen_timestamp_deps
 
 # Build rule for target.
@@ -883,6 +896,30 @@ src/gui/boardwidget.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_widgets.dir\build.make CMakeFiles/battleships_widgets.dir/src/gui/boardwidget.cpp.s
 .PHONY : src/gui/boardwidget.cpp.s
 
+src/gui/heatmapdialog.obj: src/gui/heatmapdialog.cpp.obj
+.PHONY : src/gui/heatmapdialog.obj
+
+# target to build an object file
+src/gui/heatmapdialog.cpp.obj:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_widgets.dir\build.make CMakeFiles/battleships_widgets.dir/src/gui/heatmapdialog.cpp.obj
+.PHONY : src/gui/heatmapdialog.cpp.obj
+
+src/gui/heatmapdialog.i: src/gui/heatmapdialog.cpp.i
+.PHONY : src/gui/heatmapdialog.i
+
+# target to preprocess a source file
+src/gui/heatmapdialog.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_widgets.dir\build.make CMakeFiles/battleships_widgets.dir/src/gui/heatmapdialog.cpp.i
+.PHONY : src/gui/heatmapdialog.cpp.i
+
+src/gui/heatmapdialog.s: src/gui/heatmapdialog.cpp.s
+.PHONY : src/gui/heatmapdialog.s
+
+# target to generate assembly for a file
+src/gui/heatmapdialog.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_widgets.dir\build.make CMakeFiles/battleships_widgets.dir/src/gui/heatmapdialog.cpp.s
+.PHONY : src/gui/heatmapdialog.cpp.s
+
 src/gui/mainwindow.obj: src/gui/mainwindow.cpp.obj
 .PHONY : src/gui/mainwindow.obj
 
@@ -1171,6 +1208,54 @@ tests/stage09_ai_tests.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_regression_tests.dir\build.make CMakeFiles/battleships_regression_tests.dir/tests/stage09_ai_tests.cpp.s
 .PHONY : tests/stage09_ai_tests.cpp.s
 
+tests/stage10_heatmap_gui_tests.obj: tests/stage10_heatmap_gui_tests.cpp.obj
+.PHONY : tests/stage10_heatmap_gui_tests.obj
+
+# target to build an object file
+tests/stage10_heatmap_gui_tests.cpp.obj:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_heatmap_tests.dir\build.make CMakeFiles/battleships_heatmap_tests.dir/tests/stage10_heatmap_gui_tests.cpp.obj
+.PHONY : tests/stage10_heatmap_gui_tests.cpp.obj
+
+tests/stage10_heatmap_gui_tests.i: tests/stage10_heatmap_gui_tests.cpp.i
+.PHONY : tests/stage10_heatmap_gui_tests.i
+
+# target to preprocess a source file
+tests/stage10_heatmap_gui_tests.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_heatmap_tests.dir\build.make CMakeFiles/battleships_heatmap_tests.dir/tests/stage10_heatmap_gui_tests.cpp.i
+.PHONY : tests/stage10_heatmap_gui_tests.cpp.i
+
+tests/stage10_heatmap_gui_tests.s: tests/stage10_heatmap_gui_tests.cpp.s
+.PHONY : tests/stage10_heatmap_gui_tests.s
+
+# target to generate assembly for a file
+tests/stage10_heatmap_gui_tests.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_heatmap_tests.dir\build.make CMakeFiles/battleships_heatmap_tests.dir/tests/stage10_heatmap_gui_tests.cpp.s
+.PHONY : tests/stage10_heatmap_gui_tests.cpp.s
+
+tests/stage10_probability_tests.obj: tests/stage10_probability_tests.cpp.obj
+.PHONY : tests/stage10_probability_tests.obj
+
+# target to build an object file
+tests/stage10_probability_tests.cpp.obj:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_regression_tests.dir\build.make CMakeFiles/battleships_regression_tests.dir/tests/stage10_probability_tests.cpp.obj
+.PHONY : tests/stage10_probability_tests.cpp.obj
+
+tests/stage10_probability_tests.i: tests/stage10_probability_tests.cpp.i
+.PHONY : tests/stage10_probability_tests.i
+
+# target to preprocess a source file
+tests/stage10_probability_tests.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_regression_tests.dir\build.make CMakeFiles/battleships_regression_tests.dir/tests/stage10_probability_tests.cpp.i
+.PHONY : tests/stage10_probability_tests.cpp.i
+
+tests/stage10_probability_tests.s: tests/stage10_probability_tests.cpp.s
+.PHONY : tests/stage10_probability_tests.s
+
+# target to generate assembly for a file
+tests/stage10_probability_tests.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_regression_tests.dir\build.make CMakeFiles/battleships_regression_tests.dir/tests/stage10_probability_tests.cpp.s
+.PHONY : tests/stage10_probability_tests.cpp.s
+
 tests/test_fixtures.obj: tests/test_fixtures.cpp.obj
 .PHONY : tests/test_fixtures.obj
 
@@ -1179,6 +1264,7 @@ tests/test_fixtures.cpp.obj:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_regression_tests.dir\build.make CMakeFiles/battleships_regression_tests.dir/tests/test_fixtures.cpp.obj
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_board_tests.dir\build.make CMakeFiles/battleships_board_tests.dir/tests/test_fixtures.cpp.obj
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_combat_tests.dir\build.make CMakeFiles/battleships_combat_tests.dir/tests/test_fixtures.cpp.obj
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_heatmap_tests.dir\build.make CMakeFiles/battleships_heatmap_tests.dir/tests/test_fixtures.cpp.obj
 .PHONY : tests/test_fixtures.cpp.obj
 
 tests/test_fixtures.i: tests/test_fixtures.cpp.i
@@ -1189,6 +1275,7 @@ tests/test_fixtures.cpp.i:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_regression_tests.dir\build.make CMakeFiles/battleships_regression_tests.dir/tests/test_fixtures.cpp.i
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_board_tests.dir\build.make CMakeFiles/battleships_board_tests.dir/tests/test_fixtures.cpp.i
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_combat_tests.dir\build.make CMakeFiles/battleships_combat_tests.dir/tests/test_fixtures.cpp.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_heatmap_tests.dir\build.make CMakeFiles/battleships_heatmap_tests.dir/tests/test_fixtures.cpp.i
 .PHONY : tests/test_fixtures.cpp.i
 
 tests/test_fixtures.s: tests/test_fixtures.cpp.s
@@ -1199,6 +1286,7 @@ tests/test_fixtures.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_regression_tests.dir\build.make CMakeFiles/battleships_regression_tests.dir/tests/test_fixtures.cpp.s
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_board_tests.dir\build.make CMakeFiles/battleships_board_tests.dir/tests/test_fixtures.cpp.s
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_combat_tests.dir\build.make CMakeFiles/battleships_combat_tests.dir/tests/test_fixtures.cpp.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_heatmap_tests.dir\build.make CMakeFiles/battleships_heatmap_tests.dir/tests/test_fixtures.cpp.s
 .PHONY : tests/test_fixtures.cpp.s
 
 tests/test_support.obj: tests/test_support.cpp.obj
@@ -1210,6 +1298,7 @@ tests/test_support.cpp.obj:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_board_tests.dir\build.make CMakeFiles/battleships_board_tests.dir/tests/test_support.cpp.obj
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_deployment_tests.dir\build.make CMakeFiles/battleships_deployment_tests.dir/tests/test_support.cpp.obj
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_combat_tests.dir\build.make CMakeFiles/battleships_combat_tests.dir/tests/test_support.cpp.obj
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_heatmap_tests.dir\build.make CMakeFiles/battleships_heatmap_tests.dir/tests/test_support.cpp.obj
 .PHONY : tests/test_support.cpp.obj
 
 tests/test_support.i: tests/test_support.cpp.i
@@ -1221,6 +1310,7 @@ tests/test_support.cpp.i:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_board_tests.dir\build.make CMakeFiles/battleships_board_tests.dir/tests/test_support.cpp.i
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_deployment_tests.dir\build.make CMakeFiles/battleships_deployment_tests.dir/tests/test_support.cpp.i
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_combat_tests.dir\build.make CMakeFiles/battleships_combat_tests.dir/tests/test_support.cpp.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_heatmap_tests.dir\build.make CMakeFiles/battleships_heatmap_tests.dir/tests/test_support.cpp.i
 .PHONY : tests/test_support.cpp.i
 
 tests/test_support.s: tests/test_support.cpp.s
@@ -1232,6 +1322,7 @@ tests/test_support.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_board_tests.dir\build.make CMakeFiles/battleships_board_tests.dir/tests/test_support.cpp.s
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_deployment_tests.dir\build.make CMakeFiles/battleships_deployment_tests.dir/tests/test_support.cpp.s
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_combat_tests.dir\build.make CMakeFiles/battleships_combat_tests.dir/tests/test_support.cpp.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_heatmap_tests.dir\build.make CMakeFiles/battleships_heatmap_tests.dir/tests/test_support.cpp.s
 .PHONY : tests/test_support.cpp.s
 
 # Help Target
@@ -1279,6 +1370,7 @@ help:
 	@echo ... battleships_combat_tests
 	@echo ... battleships_core
 	@echo ... battleships_deployment_tests
+	@echo ... battleships_heatmap_tests
 	@echo ... battleships_regression_tests
 	@echo ... battleships_widgets
 	@echo ... battleships_widgets_autogen/mocs_compilation.obj
@@ -1314,6 +1406,9 @@ help:
 	@echo ... src/gui/boardwidget.obj
 	@echo ... src/gui/boardwidget.i
 	@echo ... src/gui/boardwidget.s
+	@echo ... src/gui/heatmapdialog.obj
+	@echo ... src/gui/heatmapdialog.i
+	@echo ... src/gui/heatmapdialog.s
 	@echo ... src/gui/mainwindow.obj
 	@echo ... src/gui/mainwindow.i
 	@echo ... src/gui/mainwindow.s
@@ -1350,6 +1445,12 @@ help:
 	@echo ... tests/stage09_ai_tests.obj
 	@echo ... tests/stage09_ai_tests.i
 	@echo ... tests/stage09_ai_tests.s
+	@echo ... tests/stage10_heatmap_gui_tests.obj
+	@echo ... tests/stage10_heatmap_gui_tests.i
+	@echo ... tests/stage10_heatmap_gui_tests.s
+	@echo ... tests/stage10_probability_tests.obj
+	@echo ... tests/stage10_probability_tests.i
+	@echo ... tests/stage10_probability_tests.s
 	@echo ... tests/test_fixtures.obj
 	@echo ... tests/test_fixtures.i
 	@echo ... tests/test_fixtures.s

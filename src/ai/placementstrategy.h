@@ -15,6 +15,23 @@ struct PlacementScores
 {
     TargetScores all{};
     TargetScores followingHit{};
+    // Each compatible origin/orientation counts once, irrespective of how
+    // many untested cells it covers. The array uses canonical fleet slots.
+    std::array<int, kFleetShipCount> compatiblePlacements{};
+    std::array<int, kFleetShipCount> hitSupportingPlacements{};
+
+    /**
+     * @brief Decide whether unresolved-hit evidence supports any target.
+     * @return True when the hit-supported score map has a positive cell.
+     */
+    [[nodiscard]] bool usesHitSupport() const noexcept;
+
+    /**
+     * @brief Return the exact score grid used by Hard targeting.
+     * @return Borrowed reference to followingHit when supported, otherwise all.
+     * The reference remains valid only while this analysis object lives.
+     */
+    [[nodiscard]] const TargetScores &activeScores() const noexcept;
 };
 
 /**

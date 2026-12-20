@@ -88,6 +88,11 @@ void runStage08(Runner &runner);
  */
 void runStage09(Runner &runner);
 
+/** @brief Register Stage 10 placement-count model invariants and policy tests.
+ * @param runner Shared test runner.
+ */
+void runStage10(Runner &runner);
+
 } // namespace battleships::tests
 
 // Variadic expressions support braced coordinates without macro comma issues.

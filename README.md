@@ -1,36 +1,51 @@
 # Naval Battle (battleships)
 
-Stage 9 — Computer opponent AI | Version 0.9.0
+Stage 10 — Placement-count targeting heatmap | Version 0.10.0
 
 An original cross-platform desktop naval strategy game developed in C++17,
 Qt 6 Widgets and CMake, with one human player versus the computer.
 
-## Stage 9 scope
+## Stage 10 scope
 
-The fully playable Stage 8 game now supports three opponent policies.
-Choose **Settings > Difficulty** before selecting Start Battle. Medium is
-initially preselected as specified in the Stage 1 requirements; the selection
-is retained for New Game and locked once a battle starts. The current
-difficulty is visible alongside the turn status.
+The Stage 9 Hard strategy already enumerated compatible placements of
+surviving ship identities. Stage 10 makes its exact score model inspectable,
+adds per-identity placement totals, shares the active-map selection between
+the actual strategy and the presentation, and independently verifies the
+combinatorial results. Easy and Medium behaviour and Hard target priority
+are unchanged.
 
-- Easy: uniformly random selection among all Unknown squares, as before.
-- Medium: checkerboard hunt, then priority for orthogonally adjacent targets
-  and inferred extensions/bridges of aligned unresolved hits.
-- Hard: count compatible horizontal and vertical placements for each
-  unsunk ship identity. When compatible placements intersect unresolved hits,
-  prioritize these counts; otherwise use total placement coverage. Equal
-  scores are sampled uniformly. This is a heuristic, not an exact posterior.
+Choose **Settings > Difficulty > Hard**, deploy your fleet and select
+Start Battle. Then open **Settings > Computer targeting heatmap**. The
+modeless inspector evaluates only the computer's public observations of
+your fleet. Switch between:
 
-None of the policies can inspect the human fleet or placement RNG. Sunk
-geometry and identities are public, but ships may touch; neither smart
-strategy excludes squares merely for being adjacent to a sunk vessel.
-A shared selector guarantees one legal Unknown coordinate whenever any
-remain, including a fallback from zero scores.
+- Current observations, updated after accepted shots.
+- Last computer decision, preserving the public observation before its
+  actual shot and marking the selected square with an asterisk.
 
-Fleet deployment, both graphical boards, accepted shot history, rules,
-victory/defeat, final reveal, and the existing 350 ms single-shot computer
-timer are preserved. All production core files are unchanged. Saving,
-loading and persistent settings remain out of scope.
+The score selector shows the active targeting map, all compatible placements,
+or only the placements intersecting unresolved hits. Cell labels display
+integer counts; colour intensity indicates relative score using the current
+map's maximum. Miss, hit and sunk cells receive distinct symbols. The upper
+summary reports independently counted compatible and hit-supporting
+placements. The current mode and selected historical coordinate are explicit.
+
+For a fresh 10 x 10 board, there are 760 independent compatible placements
+across five identities, the corner score is 10, and a central square's
+score is 34. A compatible placement contributes one count to each Unknown
+square it covers. Known Miss and Sunk squares invalidate a hypothetical ship;
+a wholly hit hypothesized unsunk vessel is also impossible. A compatible
+hit-supporting placement takes precedence when one exists. When scores tie,
+the existing uniform random selector chooses among the maximum-scoring
+unshot cells; zero-score fallback stays legal.
+
+These are placement counts, not exact posterior probabilities. Ships may
+touch, so neighbours of sunk cells are not automatically excluded. The
+inspector does not access hidden boards, consume RNG, propose shots or
+change the battle. It may remain open after a Hard game for review and is
+cleared and closed on New Game or window closure. All production core
+files, game board rendering, turn rules and other difficulty policies remain
+unchanged.
 
 The proposed minimum versions remain Qt 6.2, CMake 3.16 and a C++17 compiler.
 ## Directory structure
@@ -47,6 +62,7 @@ src/
     mainwindow.cpp
     boardwidget.h
     boardwidget.cpp
+    heatmapdialog.h / .cpp
   core/
     coordinate.h
     types.h
@@ -81,6 +97,8 @@ tests/
   stage08_combat_core_tests.cpp
   stage08_combat_gui_tests.cpp  # Shared Stage 8/9 GUI integration tests
   stage09_ai_tests.cpp
+  stage10_probability_tests.cpp
+  stage10_heatmap_gui_tests.cpp
   README.md
 benchmarks/
 docs/
@@ -92,10 +110,10 @@ The existing Stage 1 SRS is unchanged and remains the governing specification.
 
 ## Updating an existing project
 
-The Stage 9 source ZIP is cumulative and includes the existing game engine
+The Stage 10 source ZIP is cumulative and includes the existing game engine
 and Stage 2 application. Extract it into your existing project directory (e.g.
 `C:\QtProjects\battleships`), keeping your .git directory, .gitattributes
-and SRS. No Stage 8 tracked source files are removed. The obsolete
+and SRS. No Stage 9 tracked source files are removed. The obsolete
 `src/ai/.gitkeep` and `src/core/.gitkeep` should already be absent.
 Do not remove the remaining placeholders: they preserve future directories.
 
@@ -116,12 +134,13 @@ The CTest names `stage03_core` and `stage04_rules` remain available.
    intended first square. To move a ship, select its Placed entry and choose
    a new valid position. Remove ship returns it to the undeployed fleet.
    Auto-place fleet replaces all placements. Select Settings > Difficulty before Start Battle, which confirms the fleet and begins actual play. Click an untargeted
-   enemy square on your turn. The computer responds automatically.
+   enemy square on your turn. The computer responds automatically. In Hard mode,
+   open Settings > Computer targeting heatmap to inspect the live AI scores.
 6. Select and run `battleships_regression_tests` to execute all engine tests.
-   In the run configuration, optionally add `--suite stage09` to run only
-   the Stage 9 AI suite (including the reproducible benchmarks).
+   In the run configuration, optionally add `--suite stage10` to run only
+   the Stage 10 placement-count regression.
 7. Run `battleships_board_tests`, `battleships_deployment_tests` and
-   `battleships_combat_tests`, or use CTest to run all eleven registered tests (GUI tests use the offscreen platform).
+   `battleships_combat_tests`, `battleships_heatmap_tests`, or use CTest to run all thirteen registered tests (GUI tests use the offscreen platform).
 
 Keep Debug and Release build directories/configurations independent. The
 Qt Creator kit supplies the Qt location and compiler environment. Do not
@@ -198,7 +217,7 @@ sources directly. Use independent Debug and Release output directories:
 
 ```sh
 mkdir -p build-core-debug build-core-release
-sources="src/core/ship.cpp src/core/board.cpp src/core/gameengine.cpp src/core/fleetdeployment.cpp tests/test_support.cpp tests/test_fixtures.cpp tests/regression_main.cpp tests/stage03_core_tests.cpp tests/stage04_rules_tests.cpp tests/stage05_exhaustive_tests.cpp tests/stage07_deployment_core_tests.cpp src/ai/randomstrategy.cpp src/ai/targetselection.cpp src/ai/hunttargetstrategy.cpp src/ai/placementstrategy.cpp src/ai/difficulty.cpp tests/stage08_combat_core_tests.cpp tests/stage09_ai_tests.cpp"
+sources="src/core/ship.cpp src/core/board.cpp src/core/gameengine.cpp src/core/fleetdeployment.cpp tests/test_support.cpp tests/test_fixtures.cpp tests/regression_main.cpp tests/stage03_core_tests.cpp tests/stage04_rules_tests.cpp tests/stage05_exhaustive_tests.cpp tests/stage07_deployment_core_tests.cpp src/ai/randomstrategy.cpp src/ai/targetselection.cpp src/ai/hunttargetstrategy.cpp src/ai/placementstrategy.cpp src/ai/difficulty.cpp tests/stage08_combat_core_tests.cpp tests/stage09_ai_tests.cpp tests/stage10_probability_tests.cpp"
 g++ -std=c++17 -O0 -g -Wall -Wextra -Wpedantic -I src/core -I src/ai $sources -o build-core-debug/battleships_regression_tests
 ./build-core-debug/battleships_regression_tests
 g++ -std=c++17 -O3 -DNDEBUG -Wall -Wextra -Wpedantic -I src/core -I src/ai $sources -o build-core-release/battleships_regression_tests
@@ -208,47 +227,45 @@ g++ -std=c++17 -O3 -DNDEBUG -Wall -Wextra -Wpedantic -I src/core -I src/ai $sour
 Observed summary on the GCC 14.2.0 verification host for Debug and Release:
 
 ```text
-Regression summary: 28 cases, 0 failed cases, 16381709 checks, 0 failures
+Regression summary: 31 cases, 0 failed cases, 16916730 checks, 0 failures
 ```
 
 To select just the new suite, list tests, or show command help:
 
 ```sh
-./build-core-debug/battleships_regression_tests --suite stage09
+./build-core-debug/battleships_regression_tests --suite stage10
 ./build-core-debug/battleships_regression_tests --list
 ./build-core-debug/battleships_regression_tests --help
-ctest --test-dir build-core-debug -R '^stage09_ai$' --output-on-failure
+ctest --test-dir build-core-debug -R '^stage10_probability$' --output-on-failure
 ```
 
 See `tests/README.md` for the complete suite inventory.
 
-## Stage 9 acceptance checks
+## Stage 10 acceptance checks
 
 | Coverage | Observed/required result |
 |---|---|
-| Difficulty selection | Medium preselected, all three choices exclusive, current level visible, disabled during battle, enabled again at New Game. |
-| Easy | Exact Stage 8 uniform random targeting and prior regression retained. |
-| Medium | Checkerboard hunt, adjacent follow-up, aligned extension, bridge, blocked-direction fallback and sunk-hit distinction. |
-| Hard | Compatible independent placement counts verified against a candidate-centered oracle; sunk identities excluded and equal lengths counted separately. |
-| Secrecy and legality | All policies receive only TargetingView and separate RNG; no repeat, out-of-bounds shots, illegal fallbacks, or hidden geometry access. |
-| Comparison | 128 identical fleets per policy and 192 complete paired battles with exchanged starting sides. |
-| GUI | Actual complete games using Easy, Medium and Hard; menu selection, battle lock, accepted history and final reveal. |
+| Analytic counts | Empty board: 760 placements, corner 10, central 34; sum of all coverage 2,480; corner miss removes 10 placements. |
+| Independent run oracle | 1,458 exhaustive six-cell patterns (all 3^6 patterns on both axes) and seeded real battle snapshots. |
+| Active score | Actual Hard target is an Unknown maximum of the same active grid; randomized ties and zero-score fallback unchanged. |
+| GUI heatmap | Actual current and pre-shot scores, all three map selectors, tested markers, exact chosen target, numerical labels and relative colour scale. |
+| Lifecycle | Modeless, Hard-only, no stale snapshot on reset, close/reopen while playing, no extra RNG consumption or outgoing shots. |
+| Regression | All preceding suites retained; 13 registered CTest tests. |
 
-Run just the Stage 9 tests:
+Run just the Stage 10 tests:
 
 ```sh
-ctest --test-dir build-debug -R '^stage09_' --output-on-failure
-./build-core-release/battleships_regression_tests --suite stage09
+ctest --test-dir build-debug -R '^stage10_' --output-on-failure
+./build-core-release/battleships_regression_tests --suite stage10
 ```
 
-The combat GUI test executable supports `--suite stage08|stage09` and
-an optional `--snapshot PATH` to capture the running window. On Linux use
-QT_QPA_PLATFORM=offscreen for direct headless invocation.
+The heatmap GUI test supports an optional `--snapshot PATH` argument to
+capture a real pre-shot decision. On Linux use QT_QPA_PLATFORM=offscreen
+for direct headless invocation. The original Stage 8/9 GUI executable and
+Stage 9 benchmark remain available.
 
-See `docs/stage09-verification.md` for benchmark results, build evidence
-and limitations. Native Windows and Ubuntu 24.04 desktop verification
-remain pending; the native Debian Qt Debug and Release, plus isolated
-core/AI Debug and Release builds, passed.
+See `docs/stage10-verification.md` for build evidence and limitations.
+Native Windows and Ubuntu 24.04 desktop verification remain pending.
 
 ## Git workflow
 
@@ -259,7 +276,7 @@ git status
 git add -A
 git diff --cached --stat
 git diff --cached --check
-git commit -m "Stage 09: Add Easy Medium and Hard computer strategies"
+git commit -m "Stage 10: Expose and verify Hard AI placement-count heatmap"
 ```
 
 Use double quotes in Windows Command Prompt. If the existing repository is
@@ -268,9 +285,12 @@ or push is made by the supplied ZIP.
 
 ## Learning guides
 
+- `docs/stage10-learning-guide.md`: combinatorial placement counts, active
+  score maps, live and historical heatmap, independent run-count oracle.
+- `docs/stage10-verification.md`: current verification report.
 - `docs/stage09-learning-guide.md`: difficulty policies, hunt/target scoring,
   placement enumeration, shared tie selection and balanced benchmarking.
-- `docs/stage09-verification.md`: current verification report.
+- `docs/stage09-verification.md`: historical Stage 9 verification report.
 - `docs/stage08-learning-guide.md`: strategy interface, public observations,
   random target selection, turn orchestration, timer lifetime and combat testing.
 - `docs/stage08-verification.md`: historical Stage 8 verification report.
