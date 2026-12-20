@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.16)
 
-project(battleships VERSION 0.4.0 LANGUAGES CXX)
+project(battleships VERSION 0.5.0 LANGUAGES CXX)
 
 # Use the same C++ language standard on Windows and Linux.
 set(CMAKE_CXX_STANDARD 17)
@@ -55,20 +55,28 @@ if(BATTLESHIPS_BUILD_GUI)
     )
 endif()
 
-# CTest includes the independent core test executable for either build mode.
-# Retain the Stage 2 GUI smoke test whenever the desktop application is built.
+# One shared headless regression runner contains all three test suites.
+# Keep the earlier CTest names so targeted regression runs remain available.
 include(CTest)
 if(BUILD_TESTING)
-    add_executable(battleships_core_tests tests/stage03_core_tests.cpp)
-    target_link_libraries(battleships_core_tests PRIVATE battleships_core)
-    add_test(NAME stage03_core COMMAND battleships_core_tests)
-    set_tests_properties(stage03_core PROPERTIES TIMEOUT 30)
+    add_executable(battleships_regression_tests
+        tests/test_support.h
+        tests/test_support.cpp
+        tests/test_fixtures.h
+        tests/test_fixtures.cpp
+        tests/regression_main.cpp
+        tests/stage03_core_tests.cpp
+        tests/stage04_rules_tests.cpp
+        tests/stage05_exhaustive_tests.cpp
+    )
+    target_link_libraries(battleships_regression_tests PRIVATE battleships_core)
 
-    # Stage 4 exercises combat, turn order and complete games headlessly.
-    add_executable(battleships_rules_tests tests/stage04_rules_tests.cpp)
-    target_link_libraries(battleships_rules_tests PRIVATE battleships_core)
-    add_test(NAME stage04_rules COMMAND battleships_rules_tests)
-    set_tests_properties(stage04_rules PROPERTIES TIMEOUT 30)
+    add_test(NAME stage03_core COMMAND battleships_regression_tests --suite stage03)
+    add_test(NAME stage04_rules COMMAND battleships_regression_tests --suite stage04)
+    add_test(NAME stage05_exhaustive COMMAND battleships_regression_tests --suite stage05)
+    # More headroom for exhaustive Debug runs on slower target machines.
+    set_tests_properties(stage03_core stage04_rules PROPERTIES TIMEOUT 60)
+    set_tests_properties(stage05_exhaustive PROPERTIES TIMEOUT 240)
 
     if(BATTLESHIPS_BUILD_GUI)
         add_test(NAME stage02_smoke COMMAND battleships --smoke-test)

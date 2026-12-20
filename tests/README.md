@@ -1,50 +1,75 @@
-# Tests
+# Engine regression tests
 
-Both standard C++ test executables work with no Qt or display server.
-All checks remain enabled in Release even when NDEBUG is defined.
+All tests reside in one standard C++17 executable, `battleships_regression_tests`,
+with no Qt or display dependency. All checks remain enabled in Release even
+when NDEBUG is defined. Failure diagnostics identify the case, source file,
+line and expression; a failing run returns exit code 1.
 
-## stage03_core — placement regression
+## Named CTest suites
 
-`battleships_core_tests` retains the complete Stage 3 test suite unchanged:
+| CTest name | Runner selector | Cases | Executed checks |
+|---|---|---:|---:|
+| stage03_core | --suite stage03 | 5 | 94,867 |
+| stage04_rules | --suite stage04 | 6 | 113,607 |
+| stage05_exhaustive | --suite stage05 | 7 | 15,227,849 |
+| All engine suites | no arguments | 18 | 15,436,323 |
+
+The two earlier CTest names are retained. Only the executable targets have
+changed. Running the executable once with no arguments is equivalent to
+executing the three headless CTest suites.
+
+### Stage 3
 
 - Coordinate and fleet type validity.
 - Exhaustive ship geometry and boundary checks.
 - Empty board, rejected placements, overlaps and atomic failures.
 - Full fleet, touching ships, occupancy snapshots, copies and reset.
 
-## stage04_rules — game engine
+### Stage 4
 
-`battleships_rules_tests` adds six groups:
+- Board shots, repeated/outside shots, sinking, targeting view and reset.
+- Deployment/start gates, human-first turns and chronological history.
+- Rejected turns, reset during play and post-sinking repeats.
+- Hidden-information equivalence across layouts; no ordinary hit identity.
+- Both winners, maximum-length legal game, game-over lockout and final reveal.
+- 64 seeded shuffled fixture games with independent geometry/damage oracle.
 
-1. Board shots, repeated/outside shots, damage, sinking, targeting view,
-   surviving count, touching ships and reset.
-2. Deployment validity, phase gates, start conditions and human first turn.
-3. Accepted or rejected turns, chronological history, post-sinking repeat
-   rejection and reset during an unfinished battle.
-4. Hidden-information equivalence of two different layouts and no ordinary
-   hit identity disclosure.
-5. Human and computer victories, the 199-shot maximum-length legal game,
-   game-over lockout and final reveal.
-6. 64 seeded shuffled fixture games with an independent geometry/damage
-   oracle predicting each outcome and winner.
+The prior test bodies are retained with the shared harness and fixtures. The
+shuffle now uses a specified deterministic algorithm rather than std::shuffle,
+so the totals and win distribution are not identical to earlier Stage 4 runs.
 
-The simulations exercise rules only: they are not actual AI strategies
-or evidence that one difficulty is superior. Different standard libraries
-may produce different std::shuffle orders and assertion totals.
+### Stage 5
 
-## stage02_smoke — retained GUI regression
+| Test group | Scope |
+|---|---|
+| all_individual_placements | Every ship and orientation at every origin on the board and one-cell halo. |
+| invalid_input_partitions | Representative extreme integers, invalid enum values and rejection precedence. |
+| all_ordered_placement_pairs | 760 × 760 pairs, including overlaps, touching and duplicate ship types. |
+| complete_fleet_placement_orders | Two fixture layouts, all 5! deployment permutations. |
+| all_segment_hit_orders | Every legal placement and every permutation of its segments. |
+| every_victory_order | All 5! ship-sinking sequences for each winner. |
+| varied_layout_model_games | 32 seeded full games with different valid fleet geometries and independent state checks. |
 
-When BATTLESHIPS_BUILD_GUI is ON, CTest registers the Stage 2 executable's
-`--smoke-test` mode. It starts the Qt GUI on the offscreen platform, checks
-the window and menus and triggers the Exit action.
+The tests are exhaustive within these finite domains, not over every possible
+five-ship fleet arrangement, integer argument, or complete sequence of shots.
 
-## Execution
+### GUI smoke
+
+The retained `stage02_smoke` CTest case is registered when BATTLESHIPS_BUILD_GUI
+is ON. It starts the GUI on the offscreen platform, checks the window and menus
+and triggers Exit. It is separate from the engine regression count.
+
+## Running the tests
+
+Run the regression executable with no arguments for all cases, or use
+`--suite stage03`, `--suite stage04`, `--suite stage05`, `--list` or `--help`.
 
 ```sh
 ctest --test-dir build-debug --output-on-failure
 ctest --test-dir build-release --output-on-failure
+ctest --test-dir build-debug -R '^stage05_exhaustive$' --output-on-failure
 ```
 
-For multi-config generators, use `-C Debug` or `-C Release`.
-See README.md for full, core-only and direct GCC builds and
-docs/stage04-verification.md for actual test outcomes.
+For multi-config generators, add `-C Debug` or `-C Release`.
+See the root README for full/independent build instructions and
+`docs/stage05-verification.md` for recorded outcomes.

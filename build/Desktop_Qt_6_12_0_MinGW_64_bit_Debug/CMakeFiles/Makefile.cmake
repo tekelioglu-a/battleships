@@ -276,8 +276,7 @@ set(CMAKE_DEPEND_INFO_FILES
   "CMakeFiles/ContinuousCoverage.dir/DependInfo.cmake"
   "CMakeFiles/ContinuousMemCheck.dir/DependInfo.cmake"
   "CMakeFiles/ContinuousSubmit.dir/DependInfo.cmake"
-  "CMakeFiles/battleships_core_tests.dir/DependInfo.cmake"
-  "CMakeFiles/battleships_rules_tests.dir/DependInfo.cmake"
+  "CMakeFiles/battleships_regression_tests.dir/DependInfo.cmake"
   "CMakeFiles/battleships_autogen_timestamp_deps.dir/DependInfo.cmake"
   "CMakeFiles/battleships_autogen.dir/DependInfo.cmake"
   )

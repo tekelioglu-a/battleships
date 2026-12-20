@@ -516,30 +516,17 @@ ContinuousSubmit/fast:
 .PHONY : ContinuousSubmit/fast
 
 #=============================================================================
-# Target rules for targets named battleships_core_tests
+# Target rules for targets named battleships_regression_tests
 
 # Build rule for target.
-battleships_core_tests: cmake_check_build_system
-	$(MAKE) $(MAKESILENT) -f CMakeFiles\Makefile2 battleships_core_tests
-.PHONY : battleships_core_tests
+battleships_regression_tests: cmake_check_build_system
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\Makefile2 battleships_regression_tests
+.PHONY : battleships_regression_tests
 
 # fast build rule for target.
-battleships_core_tests/fast:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_core_tests.dir\build.make CMakeFiles/battleships_core_tests.dir/build
-.PHONY : battleships_core_tests/fast
-
-#=============================================================================
-# Target rules for targets named battleships_rules_tests
-
-# Build rule for target.
-battleships_rules_tests: cmake_check_build_system
-	$(MAKE) $(MAKESILENT) -f CMakeFiles\Makefile2 battleships_rules_tests
-.PHONY : battleships_rules_tests
-
-# fast build rule for target.
-battleships_rules_tests/fast:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_rules_tests.dir\build.make CMakeFiles/battleships_rules_tests.dir/build
-.PHONY : battleships_rules_tests/fast
+battleships_regression_tests/fast:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_regression_tests.dir\build.make CMakeFiles/battleships_regression_tests.dir/build
+.PHONY : battleships_regression_tests/fast
 
 #=============================================================================
 # Target rules for targets named battleships_autogen_timestamp_deps
@@ -711,12 +698,36 @@ src/main.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships.dir\build.make CMakeFiles/battleships.dir/src/main.cpp.s
 .PHONY : src/main.cpp.s
 
+tests/regression_main.obj: tests/regression_main.cpp.obj
+.PHONY : tests/regression_main.obj
+
+# target to build an object file
+tests/regression_main.cpp.obj:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_regression_tests.dir\build.make CMakeFiles/battleships_regression_tests.dir/tests/regression_main.cpp.obj
+.PHONY : tests/regression_main.cpp.obj
+
+tests/regression_main.i: tests/regression_main.cpp.i
+.PHONY : tests/regression_main.i
+
+# target to preprocess a source file
+tests/regression_main.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_regression_tests.dir\build.make CMakeFiles/battleships_regression_tests.dir/tests/regression_main.cpp.i
+.PHONY : tests/regression_main.cpp.i
+
+tests/regression_main.s: tests/regression_main.cpp.s
+.PHONY : tests/regression_main.s
+
+# target to generate assembly for a file
+tests/regression_main.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_regression_tests.dir\build.make CMakeFiles/battleships_regression_tests.dir/tests/regression_main.cpp.s
+.PHONY : tests/regression_main.cpp.s
+
 tests/stage03_core_tests.obj: tests/stage03_core_tests.cpp.obj
 .PHONY : tests/stage03_core_tests.obj
 
 # target to build an object file
 tests/stage03_core_tests.cpp.obj:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_core_tests.dir\build.make CMakeFiles/battleships_core_tests.dir/tests/stage03_core_tests.cpp.obj
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_regression_tests.dir\build.make CMakeFiles/battleships_regression_tests.dir/tests/stage03_core_tests.cpp.obj
 .PHONY : tests/stage03_core_tests.cpp.obj
 
 tests/stage03_core_tests.i: tests/stage03_core_tests.cpp.i
@@ -724,7 +735,7 @@ tests/stage03_core_tests.i: tests/stage03_core_tests.cpp.i
 
 # target to preprocess a source file
 tests/stage03_core_tests.cpp.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_core_tests.dir\build.make CMakeFiles/battleships_core_tests.dir/tests/stage03_core_tests.cpp.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_regression_tests.dir\build.make CMakeFiles/battleships_regression_tests.dir/tests/stage03_core_tests.cpp.i
 .PHONY : tests/stage03_core_tests.cpp.i
 
 tests/stage03_core_tests.s: tests/stage03_core_tests.cpp.s
@@ -732,7 +743,7 @@ tests/stage03_core_tests.s: tests/stage03_core_tests.cpp.s
 
 # target to generate assembly for a file
 tests/stage03_core_tests.cpp.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_core_tests.dir\build.make CMakeFiles/battleships_core_tests.dir/tests/stage03_core_tests.cpp.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_regression_tests.dir\build.make CMakeFiles/battleships_regression_tests.dir/tests/stage03_core_tests.cpp.s
 .PHONY : tests/stage03_core_tests.cpp.s
 
 tests/stage04_rules_tests.obj: tests/stage04_rules_tests.cpp.obj
@@ -740,7 +751,7 @@ tests/stage04_rules_tests.obj: tests/stage04_rules_tests.cpp.obj
 
 # target to build an object file
 tests/stage04_rules_tests.cpp.obj:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_rules_tests.dir\build.make CMakeFiles/battleships_rules_tests.dir/tests/stage04_rules_tests.cpp.obj
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_regression_tests.dir\build.make CMakeFiles/battleships_regression_tests.dir/tests/stage04_rules_tests.cpp.obj
 .PHONY : tests/stage04_rules_tests.cpp.obj
 
 tests/stage04_rules_tests.i: tests/stage04_rules_tests.cpp.i
@@ -748,7 +759,7 @@ tests/stage04_rules_tests.i: tests/stage04_rules_tests.cpp.i
 
 # target to preprocess a source file
 tests/stage04_rules_tests.cpp.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_rules_tests.dir\build.make CMakeFiles/battleships_rules_tests.dir/tests/stage04_rules_tests.cpp.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_regression_tests.dir\build.make CMakeFiles/battleships_regression_tests.dir/tests/stage04_rules_tests.cpp.i
 .PHONY : tests/stage04_rules_tests.cpp.i
 
 tests/stage04_rules_tests.s: tests/stage04_rules_tests.cpp.s
@@ -756,8 +767,80 @@ tests/stage04_rules_tests.s: tests/stage04_rules_tests.cpp.s
 
 # target to generate assembly for a file
 tests/stage04_rules_tests.cpp.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_rules_tests.dir\build.make CMakeFiles/battleships_rules_tests.dir/tests/stage04_rules_tests.cpp.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_regression_tests.dir\build.make CMakeFiles/battleships_regression_tests.dir/tests/stage04_rules_tests.cpp.s
 .PHONY : tests/stage04_rules_tests.cpp.s
+
+tests/stage05_exhaustive_tests.obj: tests/stage05_exhaustive_tests.cpp.obj
+.PHONY : tests/stage05_exhaustive_tests.obj
+
+# target to build an object file
+tests/stage05_exhaustive_tests.cpp.obj:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_regression_tests.dir\build.make CMakeFiles/battleships_regression_tests.dir/tests/stage05_exhaustive_tests.cpp.obj
+.PHONY : tests/stage05_exhaustive_tests.cpp.obj
+
+tests/stage05_exhaustive_tests.i: tests/stage05_exhaustive_tests.cpp.i
+.PHONY : tests/stage05_exhaustive_tests.i
+
+# target to preprocess a source file
+tests/stage05_exhaustive_tests.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_regression_tests.dir\build.make CMakeFiles/battleships_regression_tests.dir/tests/stage05_exhaustive_tests.cpp.i
+.PHONY : tests/stage05_exhaustive_tests.cpp.i
+
+tests/stage05_exhaustive_tests.s: tests/stage05_exhaustive_tests.cpp.s
+.PHONY : tests/stage05_exhaustive_tests.s
+
+# target to generate assembly for a file
+tests/stage05_exhaustive_tests.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_regression_tests.dir\build.make CMakeFiles/battleships_regression_tests.dir/tests/stage05_exhaustive_tests.cpp.s
+.PHONY : tests/stage05_exhaustive_tests.cpp.s
+
+tests/test_fixtures.obj: tests/test_fixtures.cpp.obj
+.PHONY : tests/test_fixtures.obj
+
+# target to build an object file
+tests/test_fixtures.cpp.obj:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_regression_tests.dir\build.make CMakeFiles/battleships_regression_tests.dir/tests/test_fixtures.cpp.obj
+.PHONY : tests/test_fixtures.cpp.obj
+
+tests/test_fixtures.i: tests/test_fixtures.cpp.i
+.PHONY : tests/test_fixtures.i
+
+# target to preprocess a source file
+tests/test_fixtures.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_regression_tests.dir\build.make CMakeFiles/battleships_regression_tests.dir/tests/test_fixtures.cpp.i
+.PHONY : tests/test_fixtures.cpp.i
+
+tests/test_fixtures.s: tests/test_fixtures.cpp.s
+.PHONY : tests/test_fixtures.s
+
+# target to generate assembly for a file
+tests/test_fixtures.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_regression_tests.dir\build.make CMakeFiles/battleships_regression_tests.dir/tests/test_fixtures.cpp.s
+.PHONY : tests/test_fixtures.cpp.s
+
+tests/test_support.obj: tests/test_support.cpp.obj
+.PHONY : tests/test_support.obj
+
+# target to build an object file
+tests/test_support.cpp.obj:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_regression_tests.dir\build.make CMakeFiles/battleships_regression_tests.dir/tests/test_support.cpp.obj
+.PHONY : tests/test_support.cpp.obj
+
+tests/test_support.i: tests/test_support.cpp.i
+.PHONY : tests/test_support.i
+
+# target to preprocess a source file
+tests/test_support.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_regression_tests.dir\build.make CMakeFiles/battleships_regression_tests.dir/tests/test_support.cpp.i
+.PHONY : tests/test_support.cpp.i
+
+tests/test_support.s: tests/test_support.cpp.s
+.PHONY : tests/test_support.s
+
+# target to generate assembly for a file
+tests/test_support.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_regression_tests.dir\build.make CMakeFiles/battleships_regression_tests.dir/tests/test_support.cpp.s
+.PHONY : tests/test_support.cpp.s
 
 # Help Target
 help:
@@ -800,8 +883,7 @@ help:
 	@echo ... battleships_autogen_timestamp_deps
 	@echo ... battleships
 	@echo ... battleships_core
-	@echo ... battleships_core_tests
-	@echo ... battleships_rules_tests
+	@echo ... battleships_regression_tests
 	@echo ... battleships_autogen/mocs_compilation.obj
 	@echo ... battleships_autogen/mocs_compilation.i
 	@echo ... battleships_autogen/mocs_compilation.s
@@ -820,12 +902,24 @@ help:
 	@echo ... src/main.obj
 	@echo ... src/main.i
 	@echo ... src/main.s
+	@echo ... tests/regression_main.obj
+	@echo ... tests/regression_main.i
+	@echo ... tests/regression_main.s
 	@echo ... tests/stage03_core_tests.obj
 	@echo ... tests/stage03_core_tests.i
 	@echo ... tests/stage03_core_tests.s
 	@echo ... tests/stage04_rules_tests.obj
 	@echo ... tests/stage04_rules_tests.i
 	@echo ... tests/stage04_rules_tests.s
+	@echo ... tests/stage05_exhaustive_tests.obj
+	@echo ... tests/stage05_exhaustive_tests.i
+	@echo ... tests/stage05_exhaustive_tests.s
+	@echo ... tests/test_fixtures.obj
+	@echo ... tests/test_fixtures.i
+	@echo ... tests/test_fixtures.s
+	@echo ... tests/test_support.obj
+	@echo ... tests/test_support.i
+	@echo ... tests/test_support.s
 .PHONY : help
 
 

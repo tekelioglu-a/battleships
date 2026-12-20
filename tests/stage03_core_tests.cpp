@@ -1,48 +1,12 @@
-#include "board.h"
+#include "test_fixtures.h"
 
 #include <array>
-#include <cstdlib>
-#include <iostream>
 #include <limits>
-#include <string_view>
 
 namespace {
 
 using namespace battleships;
-
-// Independent expected values make regression tests detect accidental
-// changes to the canonical production fleet definitions and dimensions.
-constexpr std::array<ShipType, 5> expectedTypes{{
-    ShipType::AircraftCarrier, ShipType::Battleship, ShipType::Cruiser,
-    ShipType::Submarine, ShipType::Destroyer
-}};
-constexpr std::array<int, 5> expectedLengths{{5, 4, 3, 3, 2}};
-constexpr std::array<Orientation, 2> orientations{{
-    Orientation::Horizontal, Orientation::Vertical
-}};
-
-std::size_t checks = 0;
-std::size_t failures = 0;
-
-/**
- * @brief Record a test assertion regardless of Debug or Release configuration.
- * @param condition Expression result.
- * @param expression Description of the expression being checked.
- * @param line Source line for a useful failure diagnostic.
- *
- * Unlike assert(), this remains active when NDEBUG is defined.
- */
-void check(bool condition, std::string_view expression, int line)
-{
-    ++checks;
-    if (!condition) {
-        ++failures;
-        std::cerr << "FAIL line " << line << ": " << expression << '\n';
-    }
-}
-
-// A variadic macro accommodates expressions containing braced coordinates.
-#define CHECK(...) check(static_cast<bool>((__VA_ARGS__)), #__VA_ARGS__, __LINE__)
+using namespace battleships::tests;
 
 /**
  * @brief Verify dimensions, coordinate bounds and canonical fleet metadata.
@@ -352,21 +316,16 @@ void testFullFleetAndCopy()
 
 } // namespace
 
-/**
- * @brief Run all five placement-related test groups and report outcomes.
- * @return EXIT_SUCCESS when every assertion passes; otherwise EXIT_FAILURE.
- *
- * This executable contains no Qt, GUI or operating-system-specific code.
+/*
+ * Keep the complete original Stage 3 test body and register each old group
+ * with the common regression runner. No production geometry is used as
+ * expected data.
  */
-int main()
+void battleships::tests::runStage03(Runner &runner)
 {
-    testCoordinateAndTypes();
-    testShipGeometry();
-    testEmptyAndRejectedPlacements();
-    testOverlapAndAtomicity();
-    testFullFleetAndCopy();
-
-    std::cout << "Stage 3 core: " << checks << " checks, "
-              << failures << " failures\n";
-    return failures == 0 ? EXIT_SUCCESS : EXIT_FAILURE;
+    runner.runCase("stage03.coordinate_types", testCoordinateAndTypes);
+    runner.runCase("stage03.ship_geometry", testShipGeometry);
+    runner.runCase("stage03.empty_rejected_placements", testEmptyAndRejectedPlacements);
+    runner.runCase("stage03.overlap_atomicity", testOverlapAndAtomicity);
+    runner.runCase("stage03.full_fleet_copy", testFullFleetAndCopy);
 }

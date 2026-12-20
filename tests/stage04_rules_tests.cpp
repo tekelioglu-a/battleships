@@ -1,166 +1,14 @@
-#include "gameengine.h"
+#include "test_fixtures.h"
 
-#include <algorithm>
 #include <array>
-#include <cstdlib>
 #include <iostream>
 #include <limits>
 #include <random>
-#include <string_view>
 
 namespace {
 
 using namespace battleships;
-
-std::size_t checks = 0;
-std::size_t failures = 0;
-
-/**
- * @brief Record one expectation in both Debug and Release.
- * @param condition Evaluated result.
- * @param expression Printable test expression.
- * @param line Source line for a diagnostic.
- */
-void check(bool condition, std::string_view expression, int line)
-{
-    ++checks;
-    if (!condition) {
-        ++failures;
-        std::cerr << "FAIL line " << line << ": " << expression << '\n';
-    }
-}
-
-#define CHECK(...) check(static_cast<bool>((__VA_ARGS__)), #__VA_ARGS__, __LINE__)
-// A failed prerequisite aborts the current group rather than dereferencing
-// an absent optional. Ordinary CHECK failures continue to collect evidence.
-#define REQUIRE(...) do { const bool valid = static_cast<bool>((__VA_ARGS__)); \
-    check(valid, #__VA_ARGS__, __LINE__); if (!valid) return; } while (false)
-
-struct FixtureShip
-{
-    ShipType type;
-    Coordinate origin;
-    Orientation orientation;
-    int length; // Independent expected length, not read from production metadata.
-};
-
-using Fleet = std::array<FixtureShip, 5>;
-
-// Deliberately include legal touching ships in fleet A and a geometrically
-// different second fleet. Both cover 17 cells and leave 83 water squares.
-constexpr Fleet fleetA{{
-    {ShipType::AircraftCarrier, {0, 0}, Orientation::Horizontal, 5},
-    {ShipType::Battleship,      {0, 5}, Orientation::Horizontal, 4},
-    {ShipType::Cruiser,         {1, 0}, Orientation::Horizontal, 3},
-    {ShipType::Submarine,       {2, 0}, Orientation::Vertical, 3},
-    {ShipType::Destroyer,       {8, 9}, Orientation::Vertical, 2}
-}};
-constexpr Fleet fleetB{{
-    {ShipType::AircraftCarrier, {0, 9}, Orientation::Vertical, 5},
-    {ShipType::Battleship,      {9, 0}, Orientation::Horizontal, 4},
-    {ShipType::Cruiser,         {0, 0}, Orientation::Vertical, 3},
-    {ShipType::Submarine,       {5, 5}, Orientation::Horizontal, 3},
-    {ShipType::Destroyer,       {8, 8}, Orientation::Vertical, 2}
-}};
-
-/**
- * @brief Independently determine which fixture ship occupies a square.
- * @param fleet Explicit test layout.
- * @param position Coordinate under test.
- * @return Expected ship slot or nullopt for water.
- *
- * This deliberately does not call the production Ship/Board geometry methods.
- */
-std::optional<std::size_t> expectedShip(const Fleet &fleet, Coordinate position)
-{
-    for (std::size_t i = 0; i < fleet.size(); ++i) {
-        const auto &ship = fleet[i];
-        for (int offset = 0; offset < ship.length; ++offset) {
-            const Coordinate expected{
-                ship.origin.row + (ship.orientation == Orientation::Vertical ? offset : 0),
-                ship.origin.column + (ship.orientation == Orientation::Horizontal ? offset : 0)
-            };
-            if (expected == position) {
-                return i;
-            }
-        }
-    }
-    return std::nullopt;
-}
-
-/**
- * @brief Deploy a fixture on a standalone board.
- * @param board Board receiving the fleet.
- * @param fleet Known valid fixture.
- */
-void deploy(Board &board, const Fleet &fleet)
-{
-    for (const auto &ship : fleet) {
-        CHECK(board.placeShip(ship.type, ship.origin, ship.orientation)
-              == PlacementResult::Success);
-    }
-}
-
-/**
- * @brief Deploy a fixture through the engine's public placement API.
- * @param game Authoritative engine.
- * @param side Fleet owner.
- * @param fleet Known valid fixture.
- */
-void deploy(GameEngine &game, PlayerSide side, const Fleet &fleet)
-{
-    for (const auto &ship : fleet) {
-        CHECK(game.placeShip(side, ship.type, ship.origin, ship.orientation)
-              == PlacementResult::Success);
-    }
-}
-
-/**
- * @brief Generate all legal coordinates, grouped water first or ships first.
- * @param fleet Independent known geometry.
- * @param waterFirst Whether to list unfired water before occupied squares.
- * @return Array of all 100 unique coordinates.
- */
-std::array<Coordinate, 100> orderedTargets(const Fleet &fleet, bool waterFirst)
-{
-    std::array<Coordinate, 100> result{};
-    std::size_t index = 0;
-    for (const bool water : {waterFirst, !waterFirst}) {
-        for (int r = 0; r < 10; ++r) {
-            for (int c = 0; c < 10; ++c) {
-                const Coordinate position{r, c};
-                if (expectedShip(fleet, position).has_value() != water) {
-                    result[index++] = position;
-                }
-            }
-        }
-    }
-    CHECK(index == result.size());
-    return result;
-}
-
-/**
- * @brief Validate announced sunk geometry against the independent fixture.
- * @param report Shot result, expected to be a sinking.
- * @param fixture Expected type, placement and length.
- */
-void verifySunk(const ShotReport &report, const FixtureShip &fixture)
-{
-    CHECK(report.outcome == ShotOutcome::Sunk);
-    REQUIRE(report.sunkShip.has_value());
-    CHECK(report.sunkShip->type() == fixture.type);
-    CHECK(report.sunkShip->origin() == fixture.origin);
-    CHECK(report.sunkShip->orientation() == fixture.orientation);
-    CHECK(report.sunkShip->length() == fixture.length);
-
-    for (int segment = 0; segment < fixture.length; ++segment) {
-        const Coordinate expected{
-            fixture.origin.row + (fixture.orientation == Orientation::Vertical ? segment : 0),
-            fixture.origin.column + (fixture.orientation == Orientation::Horizontal ? segment : 0)
-        };
-        CHECK(report.sunkShip->coordinateAt(segment) == expected);
-    }
-}
+using namespace battleships::tests;
 
 /**
  * @brief Exercise Board combat, repeat rejection, masking and sinking.
@@ -561,7 +409,7 @@ void testShuffledGames()
             orderedTargets(fleetB, true), orderedTargets(fleetA, true)
         }};
         for (auto &seq : sequences) {
-            std::shuffle(seq.begin(), seq.end(), rng);
+            deterministicShuffle(seq, rng);
         }
         std::array<std::size_t, 2> used{};
         std::array<std::array<int, 5>, 2> damage{};
@@ -628,20 +476,16 @@ void testShuffledGames()
 
 } // namespace
 
-/**
- * @brief Run all Stage 4 game-rule regression groups in a console process.
- * @return EXIT_SUCCESS if every assertion passes, EXIT_FAILURE otherwise.
+/*
+ * Keep every Stage 4 case, using the shared reporter and named registration.
+ * The shuffled sequence now uses the explicit test-only mapping algorithm.
  */
-int main()
+void battleships::tests::runStage04(Runner &runner)
 {
-    testBoardCombat();
-    testDeploymentAndStart();
-    testTurnRejectionsAndHistory();
-    testHiddenInformation();
-    testVictoryAndReset();
-    testShuffledGames();
-
-    std::cout << "Stage 4 rules: " << checks << " checks, "
-              << failures << " failures\n";
-    return failures == 0 ? EXIT_SUCCESS : EXIT_FAILURE;
+    runner.runCase("stage04.board_combat", testBoardCombat);
+    runner.runCase("stage04.deployment_start", testDeploymentAndStart);
+    runner.runCase("stage04.turn_rejections_history", testTurnRejectionsAndHistory);
+    runner.runCase("stage04.hidden_information", testHiddenInformation);
+    runner.runCase("stage04.victory_reset", testVictoryAndReset);
+    runner.runCase("stage04.shuffled_games", testShuffledGames);
 }

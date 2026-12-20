@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.5.0 — Stage 5 (20 December 2026)
+
+- Consolidate the existing regression suites into one named-case runner with
+  shared always-on checks and deterministic, independent fixtures.
+- Add exhaustive individual deployment, ordered placement pairs, sinking
+  permutations, fleet deployment and victory orders, extreme inputs and
+  varied-layout model games.
+- Retain previous CTest names, add stage05_exhaustive and preserve GUI smoke.
+- Replace the two prior test executable targets with battleships_regression_tests.
+- Preserve all production core files; update only GUI stage labels and
+  documentation.
+- Independently verify Debug, Release and ASan/UBSan runs; each passes all 18
+  cases and 15,436,323 checks.
+
+No tracked source files removed. CMake/Qt builds on the target Windows and
+Ubuntu environments remain to be verified.
+
 ## 0.4.0 — Stage 4 (20 December 2026)
 
 - Retain Stage 3 placement rules and immutable ship geometry.

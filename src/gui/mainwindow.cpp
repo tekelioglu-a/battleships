@@ -26,7 +26,7 @@ MainWindow::MainWindow(QWidget *parent)
     setCentralWidget(placeholder);
 
     createMenus();
-    statusBar()->showMessage(tr("Ready — Stage 4 game rules"));
+    statusBar()->showMessage(tr("Ready — Stage 5 automated testing"));
 }
 
 void MainWindow::createMenus()
@@ -97,7 +97,7 @@ void MainWindow::showAbout()
         this,
         tr("About Naval Battle"),
         tr("Naval Battle %1\n"
-           "Stage 4 — Game rules\n\n"
+           "Stage 5 — Automated testing\n\n"
            "A desktop naval strategy game developed in C++17 with Qt 6 Widgets.")
             .arg(QCoreApplication::applicationVersion()));
 }

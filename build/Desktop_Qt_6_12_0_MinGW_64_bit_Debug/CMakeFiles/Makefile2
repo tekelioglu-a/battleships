@@ -64,8 +64,7 @@ CMAKE_BINARY_DIR = C:\QtProjects\battleships\build\Desktop_Qt_6_12_0_MinGW_64_bi
 # The main recursive "all" target.
 all: CMakeFiles/battleships_core.dir/all
 all: CMakeFiles/battleships.dir/all
-all: CMakeFiles/battleships_core_tests.dir/all
-all: CMakeFiles/battleships_rules_tests.dir/all
+all: CMakeFiles/battleships_regression_tests.dir/all
 .PHONY : all
 
 # The main recursive "preinstall" target.
@@ -103,8 +102,7 @@ clean: CMakeFiles/ContinuousTest.dir/clean
 clean: CMakeFiles/ContinuousCoverage.dir/clean
 clean: CMakeFiles/ContinuousMemCheck.dir/clean
 clean: CMakeFiles/ContinuousSubmit.dir/clean
-clean: CMakeFiles/battleships_core_tests.dir/clean
-clean: CMakeFiles/battleships_rules_tests.dir/clean
+clean: CMakeFiles/battleships_regression_tests.dir/clean
 clean: CMakeFiles/battleships_autogen_timestamp_deps.dir/clean
 clean: CMakeFiles/battleships_autogen.dir/clean
 .PHONY : clean
@@ -892,56 +890,30 @@ CMakeFiles/ContinuousSubmit.dir/clean:
 .PHONY : CMakeFiles/ContinuousSubmit.dir/clean
 
 #=============================================================================
-# Target rules for target CMakeFiles/battleships_core_tests.dir
+# Target rules for target CMakeFiles/battleships_regression_tests.dir
 
 # All Build rule for target.
-CMakeFiles/battleships_core_tests.dir/all: CMakeFiles/battleships_core.dir/all
-	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_core_tests.dir\build.make CMakeFiles/battleships_core_tests.dir/depend
-	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_core_tests.dir\build.make CMakeFiles/battleships_core_tests.dir/build
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=C:\QtProjects\battleships\build\Desktop_Qt_6_12_0_MinGW_64_bit_Debug\CMakeFiles --progress-num=11,12 "Built target battleships_core_tests"
-.PHONY : CMakeFiles/battleships_core_tests.dir/all
+CMakeFiles/battleships_regression_tests.dir/all: CMakeFiles/battleships_core.dir/all
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_regression_tests.dir\build.make CMakeFiles/battleships_regression_tests.dir/depend
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_regression_tests.dir\build.make CMakeFiles/battleships_regression_tests.dir/build
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=C:\QtProjects\battleships\build\Desktop_Qt_6_12_0_MinGW_64_bit_Debug\CMakeFiles --progress-num=11,12,13,14,15,16,17 "Built target battleships_regression_tests"
+.PHONY : CMakeFiles/battleships_regression_tests.dir/all
 
 # Build rule for subdir invocation for target.
-CMakeFiles/battleships_core_tests.dir/rule: cmake_check_build_system
-	$(CMAKE_COMMAND) -E cmake_progress_start C:\QtProjects\battleships\build\Desktop_Qt_6_12_0_MinGW_64_bit_Debug\CMakeFiles 6
-	$(MAKE) $(MAKESILENT) -f CMakeFiles\Makefile2 CMakeFiles/battleships_core_tests.dir/all
+CMakeFiles/battleships_regression_tests.dir/rule: cmake_check_build_system
+	$(CMAKE_COMMAND) -E cmake_progress_start C:\QtProjects\battleships\build\Desktop_Qt_6_12_0_MinGW_64_bit_Debug\CMakeFiles 11
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\Makefile2 CMakeFiles/battleships_regression_tests.dir/all
 	$(CMAKE_COMMAND) -E cmake_progress_start C:\QtProjects\battleships\build\Desktop_Qt_6_12_0_MinGW_64_bit_Debug\CMakeFiles 0
-.PHONY : CMakeFiles/battleships_core_tests.dir/rule
+.PHONY : CMakeFiles/battleships_regression_tests.dir/rule
 
 # Convenience name for target.
-battleships_core_tests: CMakeFiles/battleships_core_tests.dir/rule
-.PHONY : battleships_core_tests
+battleships_regression_tests: CMakeFiles/battleships_regression_tests.dir/rule
+.PHONY : battleships_regression_tests
 
 # clean rule for target.
-CMakeFiles/battleships_core_tests.dir/clean:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_core_tests.dir\build.make CMakeFiles/battleships_core_tests.dir/clean
-.PHONY : CMakeFiles/battleships_core_tests.dir/clean
-
-#=============================================================================
-# Target rules for target CMakeFiles/battleships_rules_tests.dir
-
-# All Build rule for target.
-CMakeFiles/battleships_rules_tests.dir/all: CMakeFiles/battleships_core.dir/all
-	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_rules_tests.dir\build.make CMakeFiles/battleships_rules_tests.dir/depend
-	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_rules_tests.dir\build.make CMakeFiles/battleships_rules_tests.dir/build
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=C:\QtProjects\battleships\build\Desktop_Qt_6_12_0_MinGW_64_bit_Debug\CMakeFiles --progress-num=13,14 "Built target battleships_rules_tests"
-.PHONY : CMakeFiles/battleships_rules_tests.dir/all
-
-# Build rule for subdir invocation for target.
-CMakeFiles/battleships_rules_tests.dir/rule: cmake_check_build_system
-	$(CMAKE_COMMAND) -E cmake_progress_start C:\QtProjects\battleships\build\Desktop_Qt_6_12_0_MinGW_64_bit_Debug\CMakeFiles 6
-	$(MAKE) $(MAKESILENT) -f CMakeFiles\Makefile2 CMakeFiles/battleships_rules_tests.dir/all
-	$(CMAKE_COMMAND) -E cmake_progress_start C:\QtProjects\battleships\build\Desktop_Qt_6_12_0_MinGW_64_bit_Debug\CMakeFiles 0
-.PHONY : CMakeFiles/battleships_rules_tests.dir/rule
-
-# Convenience name for target.
-battleships_rules_tests: CMakeFiles/battleships_rules_tests.dir/rule
-.PHONY : battleships_rules_tests
-
-# clean rule for target.
-CMakeFiles/battleships_rules_tests.dir/clean:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_rules_tests.dir\build.make CMakeFiles/battleships_rules_tests.dir/clean
-.PHONY : CMakeFiles/battleships_rules_tests.dir/clean
+CMakeFiles/battleships_regression_tests.dir/clean:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_regression_tests.dir\build.make CMakeFiles/battleships_regression_tests.dir/clean
+.PHONY : CMakeFiles/battleships_regression_tests.dir/clean
 
 #=============================================================================
 # Target rules for target CMakeFiles/battleships_autogen_timestamp_deps.dir
