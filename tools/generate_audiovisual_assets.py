@@ -44,9 +44,9 @@ def ship(name, length):
     # ships have distinct deck equipment, hull proportions and superstructures.
     cy = h/2
     left, right = 12, w-12
-    body = 46 if name == "carrier" else 36 if name == "battleship" else 30
+    body = 46 if name == "carrier" else 62 if name == "battleship" else 52
     if name == "submarine":
-        body = 27
+        body = 45
         hull = [(left,cy),(left+34,cy-body*.72),(left+70,cy-body),
                 (right-65,cy-body),(right-25,cy-body*.48),(right,cy),
                 (right-25,cy+body*.48),(right-65,cy+body),
@@ -60,13 +60,19 @@ def ship(name, length):
     shadow = Image.new("RGBA", im.size)
     ImageDraw.Draw(shadow).polygon([(a+2,b+5) for a,b in hull], fill=(0,0,0,180))
     im.alpha_composite(shadow.filter(ImageFilter.GaussianBlur(5)))
-    d.polygon(hull, fill="#324852", outline="#b7cdd5", width=3)
+    d.polygon(hull, fill="#324852", outline="#b7cdd5", width=3 if name == "carrier" else 6)
     deck = [(w/2+(a-w/2)*.965,cy+(b-cy)*.80) for a,b in hull]
-    d.polygon(deck,fill="#899ca2",outline="#4b626e",width=2)
+    # Give each silhouette a distinct subdued deck tone without relying on
+    # colour alone: fittings and profile also differ conspicuously.
+    deck_colors = {"carrier":"#899ca2", "battleship":"#9ca5a4",
+                   "cruiser":"#8fb2be", "destroyer":"#b5c9cb",
+                   "submarine":"#506b79"}
+    d.polygon(deck,fill=deck_colors[name],outline="#4b626e",
+              width=2 if name == "carrier" else 5)
     # Directional highlights and faint horizontal deck seams.
     d.line([(left+30,cy-body*.76),(right-83,cy-body*.76)], fill="#c9d9dc", width=3)
     d.line([(left+30,cy+body*.76),(right-83,cy+body*.76)], fill="#586c73", width=3)
-    for position in range(45,w-65,24):
+    for position in range(45,w-65,24 if name == "carrier" else 64):
         d.line([(position,cy-body*.64),(position,cy+body*.64)],fill=(105,126,135,255),width=1)
 
     def block(cx, yy, ww, hh, top="#b4c5ca"):
@@ -78,21 +84,28 @@ def ship(name, length):
         d.line([(cx-ww/2+4,yy-hh/2+3),(cx+ww/2-4,yy-hh/2+3)],fill="#d4e0e2",width=2)
 
     def turret(cx, scale=1.0, direction=1, barrels=2):
-        r=15*scale
-        d.ellipse((cx-r,cy-r,cx+r,cy+r),fill="#536b75",outline="#293e49",width=2)
-        block(cx,cy,23*scale,19*scale,"#a1b3ba")
-        for offset in np.linspace(-5,5,barrels):
-            d.line([(cx+direction*7*scale,cy+offset*scale),
-                    (cx+direction*34*scale,cy+offset*scale)],fill="#283c45",width=max(3,int(5*scale)))
-            d.line([(cx+direction*7*scale,cy+offset*scale-1),
-                    (cx+direction*34*scale,cy+offset*scale-1)],fill="#a8bdc2",width=2)
+        """Bold circular turret and broad barrels that remain visible at VGA."""
+        r=27*scale
+        d.ellipse((cx-r,cy-r,cx+r,cy+r),fill="#334853",
+                  outline="#e2eeee",width=5)
+        block(cx,cy,39*scale,30*scale,"#d0dfe1")
+        for offset in np.linspace(-11,11,barrels):
+            a=(cx+direction*10*scale,cy+offset*scale)
+            b=(cx+direction*51*scale,cy+offset*scale)
+            d.line([a,b],fill="#30444d",width=max(5,int(10*scale)))
+            d.line([a,b],fill="#b7cbd2",width=max(3,int(5*scale)))
 
     def bridge(cx, ww, hh):
-        block(cx,cy,ww,hh)
-        block(cx+ww*.15,cy,ww*.55,hh*.66,"#d0d9d8")
-        d.line([(cx+ww*.42,cy-hh*.20),(cx+ww*.42,cy+hh*.20)],fill="#324b59",width=4)
-        d.ellipse((cx-7,cy-7,cx+7,cy+7),fill="#334d5c",outline="#c9dbde",width=2)
-        d.line([(cx-7,cy),(cx+7,cy)],fill="#dce9e9",width=2)
+        """One large two-tone superstructure, with a broad dark window band."""
+        block(cx,cy,ww,hh,"#dde7e6")
+        d.rounded_rectangle((cx-ww*.22,cy-hh*.36,cx+ww*.31,cy+hh*.36),
+                            radius=5,fill="#375360",outline="#f0f4ef",width=4)
+
+    def funnel(cx, r):
+        """Draw prominent oval exhaust caps for a cruiser/destroyer profile."""
+        d.ellipse((cx-r,cy-r,cx+r,cy+r),fill="#273d47",
+                  outline="#cde1df",width=5)
+        d.ellipse((cx-r*.47,cy-r*.47,cx+r*.47,cy+r*.47),fill="#122b37")
 
     if name == "carrier":
         # Separate long flight deck and offset island; stylized aircraft shapes,
@@ -113,35 +126,35 @@ def ship(name, length):
         for x in [left+36,right-89]:
             d.line([(x,cy-7),(x,cy+9)], fill="#eadcb8", width=3)
     elif name == "submarine":
-        d.rounded_rectangle((left+48,cy-19,right-48,cy+19), radius=18,
-                            fill="#4e646d",outline="#91a5ad",width=2)
-        block(w*.58,cy,56,29,"#758b93")
-        d.line([(w*.56,cy-6),(w*.56,cy+6)],fill="#b6c8cc",width=3)
-        d.ellipse((w*.56-6,cy-6,w*.56+6,cy+6),fill="#253f4c",outline="#a6babb",width=2)
-        d.line([(left+30,cy-18),(left+30,cy+18)],fill="#a2b4b7",width=5)
-        d.line([(right-57,cy-14),(right-57,cy+14)],fill="#2f4953",width=2)
+        # A rounded hull, contrasting central sail and clearly visible stern
+        # planes distinguish this identity from the similarly long cruiser.
+        d.rounded_rectangle((left+36,cy-31,right-38,cy+31), radius=29,
+                            fill="#385464",outline="#9dc0cb",width=5)
+        block(w*.54,cy,110,48,"#b0c8cb")
+        d.rounded_rectangle((w*.54-31,cy-13,w*.54+31,cy+13),
+                            radius=7,fill="#254351",outline="#e2edeb",width=4)
+        d.line([(left+42,cy-34),(left+42,cy+34)],fill="#d7e5e3",width=12)
+        d.line([(right-49,cy-21),(right-49,cy+21)],fill="#a7c6d0",width=8)
     elif name == "battleship":
-        for cx,direction in [(w*.16,-1),(w*.30,-1),(w*.72,1),(w*.85,1)]:
-            turret(cx,1.05,direction,3)
-        bridge(w*.52,88,46)
-        block(w*.42,cy,24,22,"#51626a")
-        for x in [w*.36,w*.64]:
-            block(x,cy-23,22,15)
-            block(x,cy+23,22,15)
+        # Four conspicuous circular main-gun mounts and a broad bridge.
+        for cx,direction in [(w*.14,-1),(w*.29,-1),(w*.71,1),(w*.85,1)]:
+            turret(cx,1.0,direction,3)
+        bridge(w*.50,104,87)
     elif name == "cruiser":
-        turret(w*.18,.92,-1)
-        turret(w*.78,.92)
-        bridge(w*.60,63,36)
-        block(w*.36,cy,24,25,"#586d75")
-        block(w*.45,cy,24,25,"#586d75")
-        block(w*.28,cy+19,25,12)
-        block(w*.28,cy-19,25,12)
+        # Two guns and two dark exhaust funnels make its profile unique.
+        turret(w*.19,.93,-1)
+        turret(w*.81,.93)
+        funnel(w*.39,23)
+        funnel(w*.52,23)
+        bridge(w*.66,60,62)
     elif name == "destroyer":
-        turret(w*.74,.76)
-        bridge(w*.51,44,32)
-        block(w*.32,cy,26,24,"#546d76")
-        d.ellipse((w*.19-15,cy-15,w*.19+15,cy+15),outline="#e2d5ad",width=2)
-        d.line([(w*.19-8,cy),(w*.19+8,cy)],fill="#e2d5ad",width=2)
+        # One forward gun, a strong bridge and prominent aft tube group.
+        turret(w*.74,.82)
+        bridge(w*.53,52,64)
+        funnel(w*.36,19)
+        for yy in (cy-17,cy,cy+17):
+            d.rounded_rectangle((w*.13-7,yy-5,w*.25+7,yy+5),radius=4,
+                                fill="#263f4c",outline="#dbe5e2",width=3)
     im.save(GRAPHICS/"ships"/f"{name}.png")
 
 

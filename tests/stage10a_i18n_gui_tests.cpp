@@ -55,7 +55,7 @@ void testCatalogs()
     CHECK(loadPreferredLanguage() == Language::Turkish);
     setLanguage(loadPreferredLanguage());
     MainWindow reopened(1, 2, 0);
-    CHECK(reopened.windowTitle() == QStringLiteral("Deniz Savaşı"));
+    CHECK(reopened.windowTitle() == QStringLiteral("Amiral Battı"));
     auto *turkish = reopened.findChild<QAction *>("turkishLanguageAction");
     REQUIRE(turkish);
     CHECK(turkish->isChecked());
@@ -113,7 +113,7 @@ void testLiveLanguage()
     const auto selected = ship->currentIndex();
     tr->trigger();
     CHECK(tr->isChecked() && !en->isChecked() && hard->isChecked());
-    CHECK(window.windowTitle() == QStringLiteral("Deniz Savaşı"));
+    CHECK(window.windowTitle() == QStringLiteral("Amiral Battı"));
     CHECK(window.findChild<QMenu *>("settingsMenu")->title() == QStringLiteral("&Ayarlar"));
     CHECK(window.findChild<QMenu *>("languageMenu")->title() == QStringLiteral("&Dil"));
     CHECK(hard->text() == QStringLiteral("Zor"));

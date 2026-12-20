@@ -21,7 +21,7 @@
         </message>
         <message id="app.title">
             <source>Naval Battle</source>
-            <translation>Deniz Savaşı</translation>
+            <translation>Amiral Battı</translation>
         </message>
         <message id="av.ambient">
             <source>Play ambient ocean sound</source>
@@ -96,8 +96,8 @@
             <translation>Filonuz</translation>
         </message>
         <message id="board.legend">
-            <source>+ Valid preview   |   ! Invalid preview   |   Steel hull: ship   |   ○ Miss   |   × Hit   |   Dark hull + × Sunk</source>
-            <translation>+ Geçerli konum   |   ! Geçersiz konum   |   Çelik gövde: gemi   |   ○ Iska   |   × İsabet   |   Koyu gövde + × Batırıldı</translation>
+            <source>+ Valid  |  ! Invalid  |  Steel hull: ship  |  ○ Miss  |  × Hit  |  Dark hull + × Sunk</source>
+            <translation>+ Geçerli  |  ! Geçersiz  |  Çelik gövde: gemi  |  ○ Iska  |  × İsabet  |  Koyu gövde + × Battı</translation>
         </message>
         <message id="board.name">
             <source>Naval board</source>
@@ -269,7 +269,7 @@
         </message>
         <message id="game.file_filter">
             <source>Battleships save files (*.json)</source>
-            <translation>Deniz Savaşı kayıt dosyaları (*.json)</translation>
+            <translation>Amiral Battı kayıt dosyaları (*.json)</translation>
         </message>
         <message id="game.new_confirm">
             <source>Discard the current fleet and begin a new game?</source>
@@ -425,15 +425,21 @@ Sayılar tam olasılık değil, yerleşim adetleridir. Yalnızca bilgisayarın b
             <source>Naval Battle %1
 Stage 12 — Audiovisual enhancements
 
-A desktop naval strategy game developed in C++17 with Qt 6 Widgets.</source>
-            <translation>Deniz Savaşı %1
+A desktop naval strategy game developed in C++17 with Qt 6 Widgets.
+
+Developer: Karen Büyükaşıkoğlu
+(C) 2026</source>
+            <translation>Amiral Battı %1
 Aşama 12 — Görsel ve işitsel geliştirmeler
 
-C++17 ve Qt 6 Widgets ile geliştirilmiş bir masaüstü deniz strateji oyunu.</translation>
+C++17 ve Qt 6 Widgets ile geliştirilmiş bir masaüstü deniz strateji oyunu.
+
+Geliştirici: Karen Büyükaşıkoğlu
+(C) 2026</translation>
         </message>
         <message id="help.about_title">
             <source>About Naval Battle</source>
-            <translation>Deniz Savaşı hakkında</translation>
+            <translation>Amiral Battı hakkında</translation>
         </message>
         <message id="help.rules_body">
             <source>Each player has a %1 × %2 board and a %3-ship fleet:
@@ -545,7 +551,7 @@ Sıranızda, düşman tahtasında atış yapılmamış bir kareye tıklayın. Sa
         </message>
         <message id="menu.about">
             <source>&amp;About Naval Battle</source>
-            <translation>Deniz Savaşı &amp;hakkında</translation>
+            <translation>Amiral Battı &amp;hakkında</translation>
         </message>
         <message id="menu.av">
             <source>Audio and visual preferences…</source>

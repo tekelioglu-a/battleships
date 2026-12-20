@@ -8,7 +8,7 @@ namespace battleships::visual {
 
 FleetStrip::FleetStrip(QWidget *parent) : QWidget(parent)
 {
-    setFixedHeight(27);
+    setFixedHeight(22);
     setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
 }
 
@@ -22,7 +22,7 @@ void FleetStrip::setStatuses(const std::array<Status, kFleetShipCount> &statuses
 
 QSize FleetStrip::sizeHint() const
 {
-    return {320, 27};
+    return {320, 22};
 }
 
 void FleetStrip::paintEvent(QPaintEvent *event)

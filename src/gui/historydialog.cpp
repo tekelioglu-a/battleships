@@ -1,5 +1,6 @@
 #include "historydialog.h"
 #include "localization.h"
+#include "windowfit.h"
 
 #include <QDialog>
 #include <QDialogButtonBox>
@@ -42,7 +43,6 @@ void showHistoryDialog(QWidget *parent, const QList<MatchRecord> &matches)
     QDialog dialog(parent);
     dialog.setObjectName(QStringLiteral("historyDialog"));
     dialog.setWindowTitle(i18n::text("history.title"));
-    dialog.resize(850, 500);
     auto *layout = new QVBoxLayout(&dialog);
     const QLocale locale(i18n::currentLanguage() == i18n::Language::Turkish
         ? QLocale::Turkish : QLocale::English);
@@ -64,12 +64,15 @@ void showHistoryDialog(QWidget *parent, const QList<MatchRecord> &matches)
             ? locale.toString(static_cast<double>(count.winningShots) / count.wins, 'f', 1) : na);
         ++row;
     }
-    summary->setMinimumHeight(155);
+    summary->setMinimumHeight(105);
+    // Size columns to captions; the built-in scrollbar preserves access on VGA.
+    summary->horizontalHeader()->setSectionResizeMode(QHeaderView::ResizeToContents);
     layout->addWidget(summary, 1);
     auto *records = makeTable(static_cast<int>(matches.size()), {i18n::text("history.completed"),
         i18n::text("history.difficulty"), i18n::text("history.result"),
         i18n::text("history.human_shots"), i18n::text("history.computer_shots")}, &dialog);
     records->setObjectName(QStringLiteral("historyRecords"));
+    records->horizontalHeader()->setSectionResizeMode(QHeaderView::ResizeToContents);
     for (qsizetype i = 0; i < matches.size(); ++i) {
         const auto &record = matches.at(matches.size() - i - 1);
         const auto r = static_cast<int>(i);
@@ -85,5 +88,6 @@ void showHistoryDialog(QWidget *parent, const QList<MatchRecord> &matches)
     buttons->button(QDialogButtonBox::Close)->setText(i18n::text("common.close"));
     QObject::connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
     layout->addWidget(buttons);
+    visual::fitToAvailableScreen(dialog, QSize(850, 500));
     dialog.exec();
 }

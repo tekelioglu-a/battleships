@@ -258,3 +258,12 @@ requires a listening test on a real Windows or Linux desktop.
 
 The test executable accepts `--snapshot PATH` to capture the real battle
 window after transient animation settles.
+
+## Stage 12 maintenance update — compact layout and credits
+
+`ctest --test-dir build-debug -R stage12a_layout --output-on-failure`
+exercises English and Turkish on a 624 × 400 client, a larger 1100 × 740
+client, real deployment, shooting, heatmap/history/settings/rules, and the
+actual About dialog. The optional `--vga` verifies an actual 640 × 480
+virtual Qt screen, including frame containment and both grid sizes.
+The test also accepts `--snapshot-prefix PATH` for real UI previews.

@@ -1,4 +1,4 @@
-set(__QT_DEPLOY_TARGETS "battleships_core;battleships_ai;battleships_ai_benchmark;battleships_persistence;battleships_widgets;battleships;battleships_regression_tests;battleships_board_tests;battleships_deployment_tests;battleships_combat_tests;battleships_heatmap_tests;battleships_i18n_tests;battleships_management_tests;battleships_audiovisual_tests")
+set(__QT_DEPLOY_TARGETS "battleships_core;battleships_ai;battleships_ai_benchmark;battleships_persistence;battleships_widgets;battleships;battleships_regression_tests;battleships_board_tests;battleships_deployment_tests;battleships_combat_tests;battleships_heatmap_tests;battleships_i18n_tests;battleships_management_tests;battleships_audiovisual_tests;battleships_layout_tests")
 set(__QT_DEPLOY_TARGET_battleships_core_FILE C:/QtProjects/battleships/build/Desktop_Qt_6_12_0_MinGW_64_bit_Debug/libbattleships_core.a)
 set(__QT_DEPLOY_TARGET_battleships_core_TYPE STATIC_LIBRARY)
 set(__QT_DEPLOY_TARGET_battleships_ai_FILE C:/QtProjects/battleships/build/Desktop_Qt_6_12_0_MinGW_64_bit_Debug/libbattleships_ai.a)
@@ -37,3 +37,6 @@ set(__QT_DEPLOY_TARGET_battleships_management_tests_RUNTIME_DLLS C:/Qt/6.12.0/mi
 set(__QT_DEPLOY_TARGET_battleships_audiovisual_tests_FILE C:/QtProjects/battleships/build/Desktop_Qt_6_12_0_MinGW_64_bit_Debug/battleships_audiovisual_tests.exe)
 set(__QT_DEPLOY_TARGET_battleships_audiovisual_tests_TYPE EXECUTABLE)
 set(__QT_DEPLOY_TARGET_battleships_audiovisual_tests_RUNTIME_DLLS C:/Qt/6.12.0/mingw_64/bin/Qt6Widgets.dll;C:/Qt/6.12.0/mingw_64/bin/Qt6Multimedia.dll;C:/Qt/6.12.0/mingw_64/bin/Qt6Gui.dll;C:/Qt/6.12.0/mingw_64/bin/Qt6Network.dll;C:/Qt/6.12.0/mingw_64/bin/Qt6Concurrent.dll;C:/Qt/6.12.0/mingw_64/bin/Qt6Core.dll)
+set(__QT_DEPLOY_TARGET_battleships_layout_tests_FILE C:/QtProjects/battleships/build/Desktop_Qt_6_12_0_MinGW_64_bit_Debug/battleships_layout_tests.exe)
+set(__QT_DEPLOY_TARGET_battleships_layout_tests_TYPE EXECUTABLE)
+set(__QT_DEPLOY_TARGET_battleships_layout_tests_RUNTIME_DLLS C:/Qt/6.12.0/mingw_64/bin/Qt6Widgets.dll;C:/Qt/6.12.0/mingw_64/bin/Qt6Multimedia.dll;C:/Qt/6.12.0/mingw_64/bin/Qt6Gui.dll;C:/Qt/6.12.0/mingw_64/bin/Qt6Network.dll;C:/Qt/6.12.0/mingw_64/bin/Qt6Concurrent.dll;C:/Qt/6.12.0/mingw_64/bin/Qt6Core.dll)

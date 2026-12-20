@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.12.1 — Stage 12 maintenance update (20 December 2026)
+
+- Fit the initial client to the available screen, conserve vertical space,
+  and enlarge equal square boards without changing coordinates or rules.
+- Increase small-scale visual distinction of battleship, cruiser, submarine
+  and destroyer artwork; preserve carrier, ocean, effects and all sounds.
+- Keep the full scrollable battle log and fit the informational dialogs on VGA.
+- Use Amiral Battı in Turkish and add Karen Büyükaşıkoğlu, (C) 2026, to both About translations.
+- Add bilingual compact layout, real gameplay, dialog and credit regression.
+
 ## 0.12.0 — Stage 12 (20 December 2026)
 
 - Bundle five original overhead ship sprites, an ocean texture, three impact textures and ten synthesized WAV files.

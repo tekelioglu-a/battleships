@@ -1,6 +1,7 @@
 #include "heatmapdialog.h"
 #include "localization.h"
 #include "boardwidget.h"
+#include "windowfit.h"
 
 #include <QAbstractItemView>
 #include <QColor>
@@ -69,9 +70,10 @@ HeatmapDialog::HeatmapDialog(QWidget *parent)
 {
     setObjectName(QStringLiteral("heatmapDialog"));
     setModal(false);
-    resize(610, 665);
-    setMinimumSize(480, 500);
+
     auto *page = new QVBoxLayout(this);
+    page->setContentsMargins(6, 5, 6, 5);
+    page->setSpacing(3);
     auto *controls = new QHBoxLayout;
     snapshotSelector_ = new QComboBox(this);
     snapshotSelector_->setObjectName(QStringLiteral("heatmapSnapshot"));
@@ -106,6 +108,7 @@ HeatmapDialog::HeatmapDialog(QWidget *parent)
     grid_->setSelectionMode(QAbstractItemView::NoSelection);
     grid_->setFocusPolicy(Qt::NoFocus);
     grid_->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
+    grid_->verticalHeader()->setMinimumSectionSize(15);
     grid_->verticalHeader()->setSectionResizeMode(QHeaderView::Stretch);
     for (int row = 0; row < kBoardRows; ++row) {
         grid_->setVerticalHeaderItem(row, new QTableWidgetItem(QString(QChar(u'A' + row))));
@@ -150,6 +153,7 @@ HeatmapDialog::HeatmapDialog(QWidget *parent)
     connect(snapshotSelector_, &QComboBox::currentIndexChanged, this, &HeatmapDialog::refresh);
     connect(scoreSelector_, &QComboBox::currentIndexChanged, this, &HeatmapDialog::refresh);
     retranslateUi();
+    visual::fitToAvailableScreen(*this, QSize(610, 665));
 }
 
 void HeatmapDialog::retranslateUi()

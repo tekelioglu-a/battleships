@@ -46,7 +46,7 @@ void testGeometry()
         CHECK(grid.width() == grid.height());
         const int side = grid.width() / kBoardColumns;
         CHECK(grid.width() == side * kBoardColumns);
-        CHECK(grid.x() >= side && grid.y() >= side);
+        CHECK(grid.x() >= 20 && grid.y() >= 20); // Fixed label gutter, not a full cell.
         CHECK(grid.x() + grid.width() <= board.width());
         CHECK(grid.y() + grid.height() <= board.height());
 

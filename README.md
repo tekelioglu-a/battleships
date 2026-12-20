@@ -1,14 +1,39 @@
 # Naval Battle (battleships)
 
-Stage 12 — Audiovisual enhancements | Version 0.12.0
+Stage 12 maintenance update — Version 0.12.1
 
 An original cross-platform desktop naval strategy game developed in C++17,
 Qt 6 Widgets, Qt Multimedia and CMake, with one human player versus the computer.
 
+## Stage 12 maintenance update (0.12.1)
+
+The Turkish application title is now **Amiral Battı**. Help > About
+identifies the developer as **Karen Büyükaşıkoğlu**, (C) 2026, in either
+language. The English application name remains Naval Battle.
+
+The initial window is sized to the usable screen and leaves space for the
+native frame. Both boards remain the same square 10 × 10 game boards; only
+the presentation is changed. At a simulated 640 × 480 VGA screen the
+624 × 440 client contains two 250 × 250 grids. A 624 × 400 client (with
+additional taskbar allowance) contains two 210 × 210 grids. At 1100 × 740
+the measured grid size is 510 × 510, compared with 320 × 320 in the
+previous Stage 12 preview. Actual pixels depend on font/DPI scaling and
+native window decorations. On larger screens the user can resize or maximize.
+
+The four smaller ship images have wider hulls and bolder silhouettes,
+turrets, decks and superstructures. The original carrier, ocean, effects
+and audio resources are retained unchanged. The fleet portraits sit beside
+the headings, and the chronological log still scrolls through the complete
+history. The optional heatmap and history information dialogs are sized
+to the screen with scrollbars where needed.
+
+See `docs/stage12a-verification.md` for the bilingual compact-layout and
+credits tests, and the independent Linux Debug/Release and headless results.
+
 ## Stage 12 scope
 
 The existing two-board layout now contains original overhead ship artwork,
-textured ocean boards, a miniature fleet roster beneath each heading, a
+textured ocean boards, a miniature fleet roster beside each heading, a
 high-contrast active-board border and gold last-shot brackets. Permanent
 miss, hit and sunk markers remain recognizable without colour or animation.
 Enemy portraits represent known fleet identities, not undiscovered positions.
@@ -263,7 +288,7 @@ The CTest names `stage03_core` and `stage04_rules` remain available.
    the Stage 10 placement-count regression.
 7. Run `battleships_board_tests`, `battleships_deployment_tests` and
    `battleships_combat_tests`, `battleships_heatmap_tests`,
-   `battleships_i18n_tests`, `battleships_management_tests`, and `battleships_audiovisual_tests`, or use CTest to run all seventeen registered tests (GUI tests use the offscreen platform).
+   `battleships_i18n_tests`, `battleships_management_tests`, and `battleships_audiovisual_tests`, and `battleships_layout_tests`, or use CTest to run all eighteen registered tests (GUI tests use the offscreen platform).
 
 Keep Debug and Release build directories/configurations independent. The
 Qt Creator kit supplies the Qt location and compiler environment. Do not
@@ -373,7 +398,7 @@ See `tests/README.md` for the complete suite inventory.
 | Active score | Actual Hard target is an Unknown maximum of the same active grid; randomized ties and zero-score fallback unchanged. |
 | GUI heatmap | Actual current and pre-shot scores, all three map selectors, tested markers, exact chosen target, numerical labels and relative colour scale. |
 | Lifecycle | Modeless, Hard-only, no stale snapshot on reset, close/reopen while playing, no extra RNG consumption or outgoing shots. |
-| Regression | All preceding suites retained; 17 registered CTest tests including Stage 12. |
+| Regression | All preceding suites retained; 18 registered CTest tests including the Stage 12 maintenance update. |
 
 Run just the Stage 10 tests:
 
@@ -401,7 +426,7 @@ git status
 git add -A
 git diff --cached --stat
 git diff --cached --check
-git commit -m "Stage 12: Add original audiovisual assets and feedback"
+git commit -m "Stage 12: Improve VGA layout, ship artwork and credits"
 ```
 
 Use double quotes in Windows Command Prompt. If the existing repository is

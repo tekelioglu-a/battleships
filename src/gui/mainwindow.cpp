@@ -3,6 +3,7 @@
 #include "fleetstrip.h"
 #include "soundmanager.h"
 #include "visualassets.h"
+#include "windowfit.h"
 #include "historydialog.h"
 #include "history.h"
 #include "preferences.h"
@@ -23,7 +24,6 @@
 #include <QComboBox>
 #include <QCoreApplication>
 #include <QFont>
-#include <QGroupBox>
 #include <QIcon>
 #include <QHBoxLayout>
 #include <QKeySequence>
@@ -67,14 +67,15 @@ MainWindow::MainWindow(std::uint32_t placementSeed, std::uint32_t targetingSeed,
     computerTimer_->setSingleShot(true);
     computerTimer_->setInterval(std::max(0, computerDelayMs));
     connect(computerTimer_, &QTimer::timeout, this, &MainWindow::playComputerTurn);
-    setMinimumSize(740, 540);
-    resize(1100, 740);
 
     sound_ = new visual::SoundManager(this);
     createBoards();
     createMenus();
     applyAudioVisual();
     retranslateUi();
+    // The initial desktop window grows on spacious monitors but leaves room
+    // for the operating-system title bar, borders and taskbar on VGA.
+    visual::fitToAvailableScreen(*this, QSize(1100, 820));
     statusBar()->showMessage(i18n::text("deployment.instructions"));
 }
 
@@ -87,18 +88,18 @@ void MainWindow::createBoards()
 {
     auto *central = new QWidget(this);
     auto *page = new QVBoxLayout(central);
-    page->setContentsMargins(18, 12, 18, 12);
-    page->setSpacing(8);
+    page->setContentsMargins(5, 2, 5, 2);
+    page->setSpacing(2);
 
     phaseLabel_ = new QLabel(central);
     phaseLabel_->setObjectName(QStringLiteral("phaseLabel"));
     phaseLabel_->setAlignment(Qt::AlignCenter);
     phaseLabel_->setWordWrap(true);
-    phaseLabel_->setStyleSheet(QStringLiteral("QLabel { background: #173b4b; color: #f1f7f9; padding: 7px; border-radius: 4px; font-weight: bold; }"));
+    phaseLabel_->setStyleSheet(QStringLiteral("QLabel { background: #173b4b; color: #f1f7f9; padding: 1px; border-radius: 4px; font-weight: bold; }"));
     page->addWidget(phaseLabel_);
 
     auto *boards = new QHBoxLayout;
-    boards->setSpacing(24);
+    boards->setSpacing(8);
     page->addLayout(boards, 1);
 
     humanBoard_ = new BoardWidget(central);
@@ -114,17 +115,24 @@ void MainWindow::createBoards()
     // Use the same layout construction for each board and equal stretch.
     const auto addBoard = [central, boards](BoardWidget *board, visual::FleetStrip *fleet) {
         auto *column = new QVBoxLayout;
+        column->setSpacing(2);
+        auto *header = new QHBoxLayout;
+        header->setSpacing(4);
         auto *heading = new QLabel(central);
         heading->setObjectName(board->objectName() + QStringLiteral("Heading"));
         QFont headingFont = heading->font();
         headingFont.setBold(true);
         if (headingFont.pointSize() > 0) {
-            headingFont.setPointSize(headingFont.pointSize() + 3);
+            headingFont.setPointSize(headingFont.pointSize() + 1);
         }
         heading->setFont(headingFont);
         heading->setAlignment(Qt::AlignCenter);
-        column->addWidget(heading);
-        column->addWidget(fleet);
+        // Put the board name and the five portraits in a single row.
+        // This preserves the public fleet display while reclaiming one
+        // entire row for the square grid on a short screen.
+        header->addWidget(heading);
+        header->addWidget(fleet, 1);
+        column->addLayout(header);
         column->addWidget(board, 1);
         boards->addLayout(column, 1);
     };
@@ -134,6 +142,7 @@ void MainWindow::createBoards()
     // Keep deployment widgets alive for New Game, and display the shot log
     // instead of disabled deployment controls throughout combat.
     phasePanels_ = new QStackedWidget(central);
+    phasePanels_->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
     deploymentPanel_ = createDeploymentControls(phasePanels_);
     battlePanel_ = createBattlePanel(phasePanels_);
     phasePanels_->addWidget(deploymentPanel_);
@@ -157,9 +166,12 @@ void MainWindow::createBoards()
 
 QWidget *MainWindow::createDeploymentControls(QWidget *parent)
 {
-    auto *panel = new QGroupBox(parent);
+    auto *panel = new QWidget(parent);
     auto *layout = new QVBoxLayout(panel);
+    layout->setContentsMargins(4, 1, 4, 1);
+    layout->setSpacing(2);
     auto *selection = new QHBoxLayout;
+    selection->setSpacing(4);
     auto *shipLabel = new QLabel(panel);
     shipLabel->setObjectName(QStringLiteral("shipLabel"));
     shipSelector_ = new QComboBox(panel);
@@ -169,7 +181,11 @@ QWidget *MainWindow::createDeploymentControls(QWidget *parent)
     for (const auto &definition : kFleetDefinitions) {
         shipSelector_->addItem(QIcon(visual::shipPixmap(definition.type)), shipName(definition.type));
     }
-    shipSelector_->setIconSize(QSize(68, 19));
+    shipSelector_->setIconSize(QSize(45, 16));
+    // Limit the size hint, not the actual text: popup entries and the selected
+    // item's tooltip remain complete even at narrow VGA widths.
+    shipSelector_->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
+    shipSelector_->setMinimumContentsLength(10);
     orientationLabel_ = new QLabel(panel);
     orientationLabel_->setObjectName(QStringLiteral("orientationLabel"));
     rotateButton_ = new QPushButton(panel);
@@ -184,6 +200,7 @@ QWidget *MainWindow::createDeploymentControls(QWidget *parent)
     layout->addLayout(selection);
 
     auto *actions = new QHBoxLayout;
+    actions->setSpacing(4);
     autoButton_ = new QPushButton(panel);
     autoButton_->setObjectName(QStringLiteral("autoPlaceButton"));
     clearButton_ = new QPushButton(panel);
@@ -210,8 +227,10 @@ QWidget *MainWindow::createDeploymentControls(QWidget *parent)
 
 QWidget *MainWindow::createBattlePanel(QWidget *parent)
 {
-    auto *panel = new QGroupBox(parent);
+    auto *panel = new QWidget(parent);
     auto *layout = new QVBoxLayout(panel);
+    layout->setContentsMargins(4, 1, 4, 1);
+    layout->setSpacing(2);
     fleetCounts_ = new QLabel(panel);
     fleetCounts_->setObjectName(QStringLiteral("fleetCounts"));
     fleetCounts_->setAlignment(Qt::AlignCenter);
@@ -223,7 +242,9 @@ QWidget *MainWindow::createBattlePanel(QWidget *parent)
     battleLog_->setLineWrapMode(QPlainTextEdit::NoWrap);
     battleLog_->setMaximumBlockCount(static_cast<int>(GameEngine::kHistoryCapacity));
     // Keep both square boards large even at the documented minimum size.
-    battleLog_->setFixedHeight(84);
+    // Keep a scrollable chronological record but budget only two visible
+    // lines; the board, not the log, receives all spare vertical space.
+    battleLog_->setFixedHeight(2 * battleLog_->fontMetrics().lineSpacing() + 10);
     layout->addWidget(battleLog_);
     return panel;
 }
@@ -446,6 +467,7 @@ void MainWindow::refreshGame()
                 .arg(definition.length).arg(placed ? i18n::text("deployment.placed") : i18n::text("deployment.not_placed")));
         }
     }
+    shipSelector_->setToolTip(shipSelector_->currentText());
     orientationLabel_->setText(orientation_ == Orientation::Horizontal
         ? i18n::text("deployment.horizontal") : i18n::text("deployment.vertical"));
     shipSelector_->setEnabled(editing);
@@ -481,7 +503,7 @@ void MainWindow::refreshGame()
     // Enemy remaining ships is a public count derived only from sunk reports.
     const auto sunk = target ? std::count_if(target->sunkShips.begin(), target->sunkShips.end(),
         [](const auto &ship) { return ship.has_value(); }) : 0;
-    fleetCounts_->setText(i18n::text("battle.fleet_counts")
+    fleetCounts_->setText(i18n::text("battle.log") + QStringLiteral("  |  ") + i18n::text("battle.fleet_counts")
         .arg(static_cast<int>(own ? own->remainingShipCount() : 0U))
         .arg(static_cast<int>(kFleetShipCount) - static_cast<int>(sunk)));
     enemyBoard_->setCursor(game_.currentTurn() == PlayerSide::Human
@@ -977,8 +999,8 @@ void MainWindow::retranslateUi()
     label("enemyBoardHeading", "board.enemy");
     label("boardLegend", "board.legend");
     label("shipLabel", "deployment.ship_label");
-    qobject_cast<QGroupBox *>(deploymentPanel_)->setTitle(i18n::text("deployment.title"));
-    qobject_cast<QGroupBox *>(battlePanel_)->setTitle(i18n::text("battle.log"));
+    deploymentPanel_->setAccessibleName(i18n::text("deployment.title"));
+    battlePanel_->setAccessibleName(i18n::text("battle.log"));
     shipSelector_->setAccessibleName(i18n::text("deployment.ship_selection"));
     rotateButton_->setText(i18n::text("deployment.rotate"));
     removeButton_->setText(i18n::text("deployment.remove"));

@@ -672,6 +672,19 @@ battleships_audiovisual_tests/fast:
 .PHONY : battleships_audiovisual_tests/fast
 
 #=============================================================================
+# Target rules for targets named battleships_layout_tests
+
+# Build rule for target.
+battleships_layout_tests: cmake_check_build_system
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\Makefile2 battleships_layout_tests
+.PHONY : battleships_layout_tests
+
+# fast build rule for target.
+battleships_layout_tests/fast:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_layout_tests.dir\build.make CMakeFiles/battleships_layout_tests.dir/build
+.PHONY : battleships_layout_tests/fast
+
+#=============================================================================
 # Target rules for targets named battleships_widgets_autogen_timestamp_deps
 
 # Build rule for target.
@@ -1249,6 +1262,30 @@ src/gui/visualeffects.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_widgets.dir\build.make CMakeFiles/battleships_widgets.dir/src/gui/visualeffects.cpp.s
 .PHONY : src/gui/visualeffects.cpp.s
 
+src/gui/windowfit.obj: src/gui/windowfit.cpp.obj
+.PHONY : src/gui/windowfit.obj
+
+# target to build an object file
+src/gui/windowfit.cpp.obj:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_widgets.dir\build.make CMakeFiles/battleships_widgets.dir/src/gui/windowfit.cpp.obj
+.PHONY : src/gui/windowfit.cpp.obj
+
+src/gui/windowfit.i: src/gui/windowfit.cpp.i
+.PHONY : src/gui/windowfit.i
+
+# target to preprocess a source file
+src/gui/windowfit.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_widgets.dir\build.make CMakeFiles/battleships_widgets.dir/src/gui/windowfit.cpp.i
+.PHONY : src/gui/windowfit.cpp.i
+
+src/gui/windowfit.s: src/gui/windowfit.cpp.s
+.PHONY : src/gui/windowfit.s
+
+# target to generate assembly for a file
+src/gui/windowfit.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_widgets.dir\build.make CMakeFiles/battleships_widgets.dir/src/gui/windowfit.cpp.s
+.PHONY : src/gui/windowfit.cpp.s
+
 src/main.obj: src/main.cpp.obj
 .PHONY : src/main.obj
 
@@ -1729,6 +1766,30 @@ tests/stage12_audiovisual_tests.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_audiovisual_tests.dir\build.make CMakeFiles/battleships_audiovisual_tests.dir/tests/stage12_audiovisual_tests.cpp.s
 .PHONY : tests/stage12_audiovisual_tests.cpp.s
 
+tests/stage12a_layout_tests.obj: tests/stage12a_layout_tests.cpp.obj
+.PHONY : tests/stage12a_layout_tests.obj
+
+# target to build an object file
+tests/stage12a_layout_tests.cpp.obj:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_layout_tests.dir\build.make CMakeFiles/battleships_layout_tests.dir/tests/stage12a_layout_tests.cpp.obj
+.PHONY : tests/stage12a_layout_tests.cpp.obj
+
+tests/stage12a_layout_tests.i: tests/stage12a_layout_tests.cpp.i
+.PHONY : tests/stage12a_layout_tests.i
+
+# target to preprocess a source file
+tests/stage12a_layout_tests.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_layout_tests.dir\build.make CMakeFiles/battleships_layout_tests.dir/tests/stage12a_layout_tests.cpp.i
+.PHONY : tests/stage12a_layout_tests.cpp.i
+
+tests/stage12a_layout_tests.s: tests/stage12a_layout_tests.cpp.s
+.PHONY : tests/stage12a_layout_tests.s
+
+# target to generate assembly for a file
+tests/stage12a_layout_tests.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_layout_tests.dir\build.make CMakeFiles/battleships_layout_tests.dir/tests/stage12a_layout_tests.cpp.s
+.PHONY : tests/stage12a_layout_tests.cpp.s
+
 tests/test_fixtures.obj: tests/test_fixtures.cpp.obj
 .PHONY : tests/test_fixtures.obj
 
@@ -1775,6 +1836,7 @@ tests/test_support.cpp.obj:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_i18n_tests.dir\build.make CMakeFiles/battleships_i18n_tests.dir/tests/test_support.cpp.obj
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_management_tests.dir\build.make CMakeFiles/battleships_management_tests.dir/tests/test_support.cpp.obj
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_audiovisual_tests.dir\build.make CMakeFiles/battleships_audiovisual_tests.dir/tests/test_support.cpp.obj
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_layout_tests.dir\build.make CMakeFiles/battleships_layout_tests.dir/tests/test_support.cpp.obj
 .PHONY : tests/test_support.cpp.obj
 
 tests/test_support.i: tests/test_support.cpp.i
@@ -1790,6 +1852,7 @@ tests/test_support.cpp.i:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_i18n_tests.dir\build.make CMakeFiles/battleships_i18n_tests.dir/tests/test_support.cpp.i
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_management_tests.dir\build.make CMakeFiles/battleships_management_tests.dir/tests/test_support.cpp.i
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_audiovisual_tests.dir\build.make CMakeFiles/battleships_audiovisual_tests.dir/tests/test_support.cpp.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_layout_tests.dir\build.make CMakeFiles/battleships_layout_tests.dir/tests/test_support.cpp.i
 .PHONY : tests/test_support.cpp.i
 
 tests/test_support.s: tests/test_support.cpp.s
@@ -1805,6 +1868,7 @@ tests/test_support.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_i18n_tests.dir\build.make CMakeFiles/battleships_i18n_tests.dir/tests/test_support.cpp.s
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_management_tests.dir\build.make CMakeFiles/battleships_management_tests.dir/tests/test_support.cpp.s
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_audiovisual_tests.dir\build.make CMakeFiles/battleships_audiovisual_tests.dir/tests/test_support.cpp.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_layout_tests.dir\build.make CMakeFiles/battleships_layout_tests.dir/tests/test_support.cpp.s
 .PHONY : tests/test_support.cpp.s
 
 # Help Target
@@ -1856,6 +1920,7 @@ help:
 	@echo ... battleships_deployment_tests
 	@echo ... battleships_heatmap_tests
 	@echo ... battleships_i18n_tests
+	@echo ... battleships_layout_tests
 	@echo ... battleships_management_tests
 	@echo ... battleships_persistence
 	@echo ... battleships_regression_tests
@@ -1929,6 +1994,9 @@ help:
 	@echo ... src/gui/visualeffects.obj
 	@echo ... src/gui/visualeffects.i
 	@echo ... src/gui/visualeffects.s
+	@echo ... src/gui/windowfit.obj
+	@echo ... src/gui/windowfit.i
+	@echo ... src/gui/windowfit.s
 	@echo ... src/main.obj
 	@echo ... src/main.i
 	@echo ... src/main.s
@@ -1989,6 +2057,9 @@ help:
 	@echo ... tests/stage12_audiovisual_tests.obj
 	@echo ... tests/stage12_audiovisual_tests.i
 	@echo ... tests/stage12_audiovisual_tests.s
+	@echo ... tests/stage12a_layout_tests.obj
+	@echo ... tests/stage12a_layout_tests.i
+	@echo ... tests/stage12a_layout_tests.s
 	@echo ... tests/test_fixtures.obj
 	@echo ... tests/test_fixtures.i
 	@echo ... tests/test_fixtures.s

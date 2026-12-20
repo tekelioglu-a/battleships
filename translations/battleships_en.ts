@@ -96,8 +96,8 @@
             <translation>Your fleet</translation>
         </message>
         <message id="board.legend">
-            <source>+ Valid preview   |   ! Invalid preview   |   Steel hull: ship   |   ○ Miss   |   × Hit   |   Dark hull + × Sunk</source>
-            <translation>+ Valid preview   |   ! Invalid preview   |   Steel hull: ship   |   ○ Miss   |   × Hit   |   Dark hull + × Sunk</translation>
+            <source>+ Valid  |  ! Invalid  |  Steel hull: ship  |  ○ Miss  |  × Hit  |  Dark hull + × Sunk</source>
+            <translation>+ Valid  |  ! Invalid  |  Steel hull: ship  |  ○ Miss  |  × Hit  |  Dark hull + × Sunk</translation>
         </message>
         <message id="board.name">
             <source>Naval board</source>
@@ -425,11 +425,17 @@ Numbers are placement counts, not exact probabilities. Based only on the compute
             <source>Naval Battle %1
 Stage 12 — Audiovisual enhancements
 
-A desktop naval strategy game developed in C++17 with Qt 6 Widgets.</source>
+A desktop naval strategy game developed in C++17 with Qt 6 Widgets.
+
+Developer: Karen Büyükaşıkoğlu
+(C) 2026</source>
             <translation>Naval Battle %1
 Stage 12 — Audiovisual enhancements
 
-A desktop naval strategy game developed in C++17 with Qt 6 Widgets.</translation>
+A desktop naval strategy game developed in C++17 with Qt 6 Widgets.
+
+Developer: Karen Büyükaşıkoğlu
+(C) 2026</translation>
         </message>
         <message id="help.about_title">
             <source>About Naval Battle</source>

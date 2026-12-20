@@ -19,11 +19,12 @@ using battleships::kBoardRows;
 
 namespace {
 
-// All geometry uses Qt logical pixels. One label gutter on each axis shares
-// the cell side length; the remaining margin centers the complete labelled board.
-constexpr int margin = 6;
-constexpr int preferredCell = 36;
-constexpr int minimumCell = 22;
+// A fixed logical-pixel coordinate gutter preserves readable labels while
+// reclaiming the full former cell-width gutter for play on small displays.
+constexpr int margin = 2;
+constexpr int labelGutter = 20;
+constexpr int preferredCell = 44;
+constexpr int minimumCell = 17;
 
 } // namespace
 
@@ -177,30 +178,30 @@ std::optional<battleships::PlacementResult> BoardWidget::placementPreviewResult(
 
 QSize BoardWidget::sizeHint() const
 {
-    return {preferredCell * (kBoardColumns + 1) + 2 * margin,
-            preferredCell * (kBoardRows + 1) + 2 * margin};
+    return {preferredCell * kBoardColumns + labelGutter + 2 * margin,
+            preferredCell * kBoardRows + labelGutter + 2 * margin};
 }
 
 QSize BoardWidget::minimumSizeHint() const
 {
-    return {minimumCell * (kBoardColumns + 1) + 2 * margin,
-            minimumCell * (kBoardRows + 1) + 2 * margin};
+    return {minimumCell * kBoardColumns + labelGutter + 2 * margin,
+            minimumCell * kBoardRows + labelGutter + 2 * margin};
 }
 
 QRect BoardWidget::gridRect() const
 {
     const QRect area = contentsRect().adjusted(margin, margin, -margin, -margin);
     // Fit the smaller axis with an integer cell side; never stretch a square.
-    const int side = std::min(area.width() / (kBoardColumns + 1),
-                              area.height() / (kBoardRows + 1));
+    const int side = std::min((area.width() - labelGutter) / kBoardColumns,
+                              (area.height() - labelGutter) / kBoardRows);
     if (side <= 0) {
         return {};
     }
-    const int labelledWidth = side * (kBoardColumns + 1);
-    const int labelledHeight = side * (kBoardRows + 1);
+    const int labelledWidth = side * kBoardColumns + labelGutter;
+    const int labelledHeight = side * kBoardRows + labelGutter;
     // Center both the playable cells and the label gutters as a single unit.
-    const int x = area.x() + (area.width() - labelledWidth) / 2 + side;
-    const int y = area.y() + (area.height() - labelledHeight) / 2 + side;
+    const int x = area.x() + (area.width() - labelledWidth) / 2 + labelGutter;
+    const int y = area.y() + (area.height() - labelledHeight) / 2 + labelGutter;
     return {x, y, side * kBoardColumns, side * kBoardRows};
 }
 
@@ -437,15 +438,15 @@ void BoardWidget::paintEvent(QPaintEvent *event)
     // Label columns and rows with the specification's user-facing convention.
     QFont labelFont = font();
     labelFont.setBold(true);
-    labelFont.setPixelSize(std::max(10, std::min(16, side / 2)));
+    labelFont.setPixelSize(std::max(10, std::min(14, side / 2)));
     painter.setFont(labelFont);
     painter.setPen(palette().color(QPalette::WindowText));
     for (int column = 0; column < kBoardColumns; ++column) {
-        painter.drawText(QRect(grid.x() + column * side, grid.y() - side, side, side),
+        painter.drawText(QRect(grid.x() + column * side, grid.y() - labelGutter, side, labelGutter),
                          Qt::AlignCenter, QString::number(column + 1));
     }
     for (int row = 0; row < kBoardRows; ++row) {
-        painter.drawText(QRect(grid.x() - side, grid.y() + row * side, side, side),
+        painter.drawText(QRect(grid.x() - labelGutter, grid.y() + row * side, labelGutter, side),
                          Qt::AlignCenter, coordinateLabel({row, 0}).left(1));
     }
 
