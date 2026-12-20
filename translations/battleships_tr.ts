@@ -223,6 +223,14 @@
             <source>Medium</source>
             <translation>Orta</translation>
         </message>
+        <message id="difficulty.save_failed">
+            <source>Difficulty changed, but the preference could not be saved.</source>
+            <translation>Zorluk değiştirildi, ancak tercih kaydedilemedi.</translation>
+        </message>
+        <message id="game.file_filter">
+            <source>Battleships save files (*.json)</source>
+            <translation>Deniz Savaşı kayıt dosyaları (*.json)</translation>
+        </message>
         <message id="game.new_confirm">
             <source>Discard the current fleet and begin a new game?</source>
             <translation>Mevcut filo silinsin ve yeni bir oyun başlatılsın mı?</translation>
@@ -234,6 +242,42 @@
         <message id="game.new_title">
             <source>New Game</source>
             <translation>Yeni Oyun</translation>
+        </message>
+        <message id="game.restart_confirm">
+            <source>Restart with the same fleets? All current shots and damage will be cleared.</source>
+            <translation>Aynı filolarla yeniden başlatılsın mı? Mevcut tüm atışlar ve hasar silinecek.</translation>
+        </message>
+        <message id="game.restart_title">
+            <source>Restart Battle</source>
+            <translation>Savaşı Yeniden Başlat</translation>
+        </message>
+        <message id="game.resume_confirm">
+            <source>Discard the current game and resume the selected saved game?</source>
+            <translation>Mevcut oyun silinsin ve seçilen kayıtlı oyuna devam edilsin mi?</translation>
+        </message>
+        <message id="game.resume_failed">
+            <source>The saved game could not be restored. The current game is unchanged.</source>
+            <translation>Kayıtlı oyun geri yüklenemedi. Mevcut oyun değişmedi.</translation>
+        </message>
+        <message id="game.resume_title">
+            <source>Resume Game</source>
+            <translation>Oyuna Devam Et</translation>
+        </message>
+        <message id="game.resumed">
+            <source>Saved game resumed.</source>
+            <translation>Kayıtlı oyuna devam ediliyor.</translation>
+        </message>
+        <message id="game.save_failed">
+            <source>Game could not be saved.</source>
+            <translation>Oyun kaydedilemedi.</translation>
+        </message>
+        <message id="game.save_title">
+            <source>Save Game</source>
+            <translation>Oyunu Kaydet</translation>
+        </message>
+        <message id="game.saved">
+            <source>Game saved.</source>
+            <translation>Oyun kaydedildi.</translation>
         </message>
         <message id="heatmap.active">
             <source>Active targeting score</source>
@@ -339,11 +383,11 @@ Sayılar tam olasılık değil, yerleşim adetleridir. Yalnızca bilgisayarın b
         </message>
         <message id="help.about_body">
             <source>Naval Battle %1
-Stage 10a — English and Turkish language support
+Stage 11 — AI benchmarking and game management
 
 A desktop naval strategy game developed in C++17 with Qt 6 Widgets.</source>
             <translation>Deniz Savaşı %1
-Aşama 10a — İngilizce ve Türkçe dil desteği
+Aşama 11 — Yapay zekâ kıyaslaması ve oyun yönetimi
 
 C++17 ve Qt 6 Widgets ile geliştirilmiş bir masaüstü deniz strateji oyunu.</translation>
         </message>
@@ -378,6 +422,74 @@ Sıranızda, düşman tahtasında atış yapılmamış bir kareye tıklayın. Sa
         <message id="help.rules_title">
             <source>Game rules</source>
             <translation>Oyun kuralları</translation>
+        </message>
+        <message id="history.avg_winning_shots">
+            <source>Avg. winning shots</source>
+            <translation>Ort. kazandıran atış</translation>
+        </message>
+        <message id="history.completed">
+            <source>Completed</source>
+            <translation>Tamamlanma</translation>
+        </message>
+        <message id="history.computer_shots">
+            <source>Computer shots</source>
+            <translation>Bilgisayar atışları</translation>
+        </message>
+        <message id="history.defeat">
+            <source>Defeat</source>
+            <translation>Yenilgi</translation>
+        </message>
+        <message id="history.difficulty">
+            <source>Difficulty</source>
+            <translation>Zorluk</translation>
+        </message>
+        <message id="history.empty">
+            <source>No completed games yet.</source>
+            <translation>Henüz tamamlanan oyun yok.</translation>
+        </message>
+        <message id="history.games">
+            <source>Games</source>
+            <translation>Oyun</translation>
+        </message>
+        <message id="history.human_shots">
+            <source>Your shots</source>
+            <translation>Atışlarınız</translation>
+        </message>
+        <message id="history.losses">
+            <source>Losses</source>
+            <translation>Mağlubiyet</translation>
+        </message>
+        <message id="history.na">
+            <source>—</source>
+            <translation>—</translation>
+        </message>
+        <message id="history.read_failed">
+            <source>Game history could not be read.</source>
+            <translation>Oyun geçmişi okunamadı.</translation>
+        </message>
+        <message id="history.result">
+            <source>Result</source>
+            <translation>Sonuç</translation>
+        </message>
+        <message id="history.title">
+            <source>Game History and Statistics</source>
+            <translation>Oyun Geçmişi ve İstatistikler</translation>
+        </message>
+        <message id="history.victory">
+            <source>Victory</source>
+            <translation>Zafer</translation>
+        </message>
+        <message id="history.win_rate">
+            <source>Win rate</source>
+            <translation>Kazanma oranı</translation>
+        </message>
+        <message id="history.wins">
+            <source>Wins</source>
+            <translation>Galibiyet</translation>
+        </message>
+        <message id="history.write_failed">
+            <source>Game history could not be saved.</source>
+            <translation>Oyun geçmişi kaydedilemedi.</translation>
         </message>
         <message id="language.english">
             <source>English</source>
@@ -415,6 +527,10 @@ Sıranızda, düşman tahtasında atış yapılmamış bir kareye tıklayın. Sa
             <source>&amp;Help</source>
             <translation>&amp;Yardım</translation>
         </message>
+        <message id="menu.history">
+            <source>&amp;History and Statistics…</source>
+            <translation>&amp;Geçmiş ve İstatistikler…</translation>
+        </message>
         <message id="menu.language">
             <source>&amp;Language</source>
             <translation>&amp;Dil</translation>
@@ -427,9 +543,21 @@ Sıranızda, düşman tahtasında atış yapılmamış bir kareye tıklayın. Sa
             <source>Start a new fleet deployment</source>
             <translation>Yeni bir filo yerleşimi başlat</translation>
         </message>
+        <message id="menu.restart">
+            <source>&amp;Restart Battle</source>
+            <translation>Savaşı &amp;Yeniden Başlat</translation>
+        </message>
+        <message id="menu.resume">
+            <source>Res&amp;ume Game…</source>
+            <translation>Oyuna &amp;Devam Et…</translation>
+        </message>
         <message id="menu.rules">
             <source>&amp;Rules</source>
             <translation>&amp;Kurallar</translation>
+        </message>
+        <message id="menu.save">
+            <source>&amp;Save Game…</source>
+            <translation>Oyunu &amp;Kaydet…</translation>
         </message>
         <message id="menu.settings">
             <source>&amp;Settings</source>

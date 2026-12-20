@@ -250,6 +250,8 @@ set(CMAKE_MAKEFILE_PRODUCTS
 set(CMAKE_DEPEND_INFO_FILES
   "CMakeFiles/battleships_core.dir/DependInfo.cmake"
   "CMakeFiles/battleships_ai.dir/DependInfo.cmake"
+  "CMakeFiles/battleships_ai_benchmark.dir/DependInfo.cmake"
+  "CMakeFiles/battleships_persistence.dir/DependInfo.cmake"
   "CMakeFiles/battleships_widgets.dir/DependInfo.cmake"
   "CMakeFiles/battleships.dir/DependInfo.cmake"
   "CMakeFiles/Experimental.dir/DependInfo.cmake"
@@ -286,6 +288,7 @@ set(CMAKE_DEPEND_INFO_FILES
   "CMakeFiles/battleships_combat_tests.dir/DependInfo.cmake"
   "CMakeFiles/battleships_heatmap_tests.dir/DependInfo.cmake"
   "CMakeFiles/battleships_i18n_tests.dir/DependInfo.cmake"
+  "CMakeFiles/battleships_management_tests.dir/DependInfo.cmake"
   "CMakeFiles/battleships_widgets_autogen_timestamp_deps.dir/DependInfo.cmake"
   "CMakeFiles/battleships_widgets_autogen.dir/DependInfo.cmake"
   )

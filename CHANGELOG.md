@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.11.0 — Stage 11 (20 December 2026)
+
+- Add standalone seeded AI benchmarking with 6,000 balanced full games and
+  3,000 identical-fleet trials, decision timings and sample variability.
+- Add versioned JSON Save/Resume, validated replay, atomic file replacement,
+  restored RNG streams, and same-fleet Restart Battle.
+- Add persistent difficulty selection, completed-game history with deduplication
+  and per-difficulty statistics; retain bilingual interface.
+- Add benchmark smoke and storage/GUI management regression.
+- Remove the now-unneeded benchmarks/.gitkeep placeholder.
+
+Core and AI production sources remain byte-for-byte identical to Stage 10a.
+
 ## 0.10.1 — Stage 10a (20 December 2026)
 
 - Add separate UTF-8 English and Turkish TS 2.1 XML catalogs with 132 stable IDs.

@@ -223,6 +223,14 @@
             <source>Medium</source>
             <translation>Medium</translation>
         </message>
+        <message id="difficulty.save_failed">
+            <source>Difficulty changed, but the preference could not be saved.</source>
+            <translation>Difficulty changed, but the preference could not be saved.</translation>
+        </message>
+        <message id="game.file_filter">
+            <source>Battleships save files (*.json)</source>
+            <translation>Battleships save files (*.json)</translation>
+        </message>
         <message id="game.new_confirm">
             <source>Discard the current fleet and begin a new game?</source>
             <translation>Discard the current fleet and begin a new game?</translation>
@@ -234,6 +242,42 @@
         <message id="game.new_title">
             <source>New Game</source>
             <translation>New Game</translation>
+        </message>
+        <message id="game.restart_confirm">
+            <source>Restart with the same fleets? All current shots and damage will be cleared.</source>
+            <translation>Restart with the same fleets? All current shots and damage will be cleared.</translation>
+        </message>
+        <message id="game.restart_title">
+            <source>Restart Battle</source>
+            <translation>Restart Battle</translation>
+        </message>
+        <message id="game.resume_confirm">
+            <source>Discard the current game and resume the selected saved game?</source>
+            <translation>Discard the current game and resume the selected saved game?</translation>
+        </message>
+        <message id="game.resume_failed">
+            <source>The saved game could not be restored. The current game is unchanged.</source>
+            <translation>The saved game could not be restored. The current game is unchanged.</translation>
+        </message>
+        <message id="game.resume_title">
+            <source>Resume Game</source>
+            <translation>Resume Game</translation>
+        </message>
+        <message id="game.resumed">
+            <source>Saved game resumed.</source>
+            <translation>Saved game resumed.</translation>
+        </message>
+        <message id="game.save_failed">
+            <source>Game could not be saved.</source>
+            <translation>Game could not be saved.</translation>
+        </message>
+        <message id="game.save_title">
+            <source>Save Game</source>
+            <translation>Save Game</translation>
+        </message>
+        <message id="game.saved">
+            <source>Game saved.</source>
+            <translation>Game saved.</translation>
         </message>
         <message id="heatmap.active">
             <source>Active targeting score</source>
@@ -339,11 +383,11 @@ Numbers are placement counts, not exact probabilities. Based only on the compute
         </message>
         <message id="help.about_body">
             <source>Naval Battle %1
-Stage 10a — English and Turkish language support
+Stage 11 — AI benchmarking and game management
 
 A desktop naval strategy game developed in C++17 with Qt 6 Widgets.</source>
             <translation>Naval Battle %1
-Stage 10a — English and Turkish language support
+Stage 11 — AI benchmarking and game management
 
 A desktop naval strategy game developed in C++17 with Qt 6 Widgets.</translation>
         </message>
@@ -378,6 +422,74 @@ Click an untargeted enemy square on your turn. Choose Settings &gt; Difficulty b
         <message id="help.rules_title">
             <source>Game rules</source>
             <translation>Game rules</translation>
+        </message>
+        <message id="history.avg_winning_shots">
+            <source>Avg. winning shots</source>
+            <translation>Avg. winning shots</translation>
+        </message>
+        <message id="history.completed">
+            <source>Completed</source>
+            <translation>Completed</translation>
+        </message>
+        <message id="history.computer_shots">
+            <source>Computer shots</source>
+            <translation>Computer shots</translation>
+        </message>
+        <message id="history.defeat">
+            <source>Defeat</source>
+            <translation>Defeat</translation>
+        </message>
+        <message id="history.difficulty">
+            <source>Difficulty</source>
+            <translation>Difficulty</translation>
+        </message>
+        <message id="history.empty">
+            <source>No completed games yet.</source>
+            <translation>No completed games yet.</translation>
+        </message>
+        <message id="history.games">
+            <source>Games</source>
+            <translation>Games</translation>
+        </message>
+        <message id="history.human_shots">
+            <source>Your shots</source>
+            <translation>Your shots</translation>
+        </message>
+        <message id="history.losses">
+            <source>Losses</source>
+            <translation>Losses</translation>
+        </message>
+        <message id="history.na">
+            <source>—</source>
+            <translation>—</translation>
+        </message>
+        <message id="history.read_failed">
+            <source>Game history could not be read.</source>
+            <translation>Game history could not be read.</translation>
+        </message>
+        <message id="history.result">
+            <source>Result</source>
+            <translation>Result</translation>
+        </message>
+        <message id="history.title">
+            <source>Game History and Statistics</source>
+            <translation>Game History and Statistics</translation>
+        </message>
+        <message id="history.victory">
+            <source>Victory</source>
+            <translation>Victory</translation>
+        </message>
+        <message id="history.win_rate">
+            <source>Win rate</source>
+            <translation>Win rate</translation>
+        </message>
+        <message id="history.wins">
+            <source>Wins</source>
+            <translation>Wins</translation>
+        </message>
+        <message id="history.write_failed">
+            <source>Game history could not be saved.</source>
+            <translation>Game history could not be saved.</translation>
         </message>
         <message id="language.english">
             <source>English</source>
@@ -415,6 +527,10 @@ Click an untargeted enemy square on your turn. Choose Settings &gt; Difficulty b
             <source>&amp;Help</source>
             <translation>&amp;Help</translation>
         </message>
+        <message id="menu.history">
+            <source>&amp;History and Statistics…</source>
+            <translation>&amp;History and Statistics…</translation>
+        </message>
         <message id="menu.language">
             <source>&amp;Language</source>
             <translation>&amp;Language</translation>
@@ -427,9 +543,21 @@ Click an untargeted enemy square on your turn. Choose Settings &gt; Difficulty b
             <source>Start a new fleet deployment</source>
             <translation>Start a new fleet deployment</translation>
         </message>
+        <message id="menu.restart">
+            <source>&amp;Restart Battle</source>
+            <translation>&amp;Restart Battle</translation>
+        </message>
+        <message id="menu.resume">
+            <source>Res&amp;ume Game…</source>
+            <translation>Res&amp;ume Game…</translation>
+        </message>
         <message id="menu.rules">
             <source>&amp;Rules</source>
             <translation>&amp;Rules</translation>
+        </message>
+        <message id="menu.save">
+            <source>&amp;Save Game…</source>
+            <translation>&amp;Save Game…</translation>
         </message>
         <message id="menu.settings">
             <source>&amp;Settings</source>

@@ -1,4 +1,5 @@
 #include "localization.h"
+#include "preferences.h"
 
 #include <QFile>
 #include <QHash>
@@ -152,6 +153,16 @@ QString text(Language language, const char *id)
     return match == values.english.cend() ? key : match->translation;
 }
 
+QString difficultyName(Difficulty difficulty)
+{
+    switch (difficulty) {
+    case Difficulty::Easy: return text("difficulty.easy");
+    case Difficulty::Medium: return text("difficulty.medium");
+    case Difficulty::Hard: return text("difficulty.hard");
+    }
+    return text("cell.unknown");
+}
+
 bool catalogsValid()
 {
     return catalogs().valid;
@@ -166,8 +177,7 @@ QStringList messageIds()
 
 Language loadPreferredLanguage()
 {
-    QSettings settings(QSettings::IniFormat, QSettings::UserScope,
-        QStringLiteral("NavalBattle"), QStringLiteral("battleships"));
+    auto settings = preferences::settings();
     settings.setFallbacksEnabled(false);
     return settings.value(QStringLiteral("interface/language")).toString() == QStringLiteral("tr")
         ? Language::Turkish : Language::English;
@@ -175,8 +185,7 @@ Language loadPreferredLanguage()
 
 bool savePreferredLanguage()
 {
-    QSettings settings(QSettings::IniFormat, QSettings::UserScope,
-        QStringLiteral("NavalBattle"), QStringLiteral("battleships"));
+    auto settings = preferences::settings();
     settings.setFallbacksEnabled(false);
     settings.setValue(QStringLiteral("interface/language"),
         selected == Language::Turkish ? QStringLiteral("tr") : QStringLiteral("en"));

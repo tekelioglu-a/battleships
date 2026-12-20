@@ -3,7 +3,9 @@
 
 CMakeFiles/battleships.dir/src/main.cpp.obj
  C:/QtProjects/battleships/src/main.cpp
+ C:/Qt/6.12.0/mingw_64/include/QtCore/QDateTime
  C:/Qt/6.12.0/mingw_64/include/QtCore/QDebug
+ C:/Qt/6.12.0/mingw_64/include/QtCore/QString
  C:/Qt/6.12.0/mingw_64/include/QtCore/QStringList
  C:/Qt/6.12.0/mingw_64/include/QtCore/QTimer
  C:/Qt/6.12.0/mingw_64/include/QtCore/q17memory.h
@@ -33,6 +35,7 @@ CMakeFiles/battleships.dir/src/main.cpp.obj
  C:/Qt/6.12.0/mingw_64/include/QtCore/qbytearrayalgorithms.h
  C:/Qt/6.12.0/mingw_64/include/QtCore/qbytearraylist.h
  C:/Qt/6.12.0/mingw_64/include/QtCore/qbytearrayview.h
+ C:/Qt/6.12.0/mingw_64/include/QtCore/qcalendar.h
  C:/Qt/6.12.0/mingw_64/include/QtCore/qchar.h
  C:/Qt/6.12.0/mingw_64/include/QtCore/qcheckedint_impl.h
  C:/Qt/6.12.0/mingw_64/include/QtCore/qcompare.h
@@ -50,6 +53,7 @@ CMakeFiles/battleships.dir/src/main.cpp.obj
  C:/Qt/6.12.0/mingw_64/include/QtCore/qcoreevent.h
  C:/Qt/6.12.0/mingw_64/include/QtCore/qdarwinhelpers.h
  C:/Qt/6.12.0/mingw_64/include/QtCore/qdatastream.h
+ C:/Qt/6.12.0/mingw_64/include/QtCore/qdatetime.h
  C:/Qt/6.12.0/mingw_64/include/QtCore/qdeadlinetimer.h
  C:/Qt/6.12.0/mingw_64/include/QtCore/qdebug.h
  C:/Qt/6.12.0/mingw_64/include/QtCore/qendian.h
@@ -428,5 +432,7 @@ CMakeFiles/battleships.dir/src/main.cpp.obj
  C:/QtProjects/battleships/src/core/gameengine.h
  C:/QtProjects/battleships/src/core/ship.h
  C:/QtProjects/battleships/src/core/types.h
+ C:/QtProjects/battleships/src/persistence/sessionstore.h
+ C:/QtProjects/battleships/src/gui/localization.h
  C:/QtProjects/battleships/src/gui/mainwindow.h
 

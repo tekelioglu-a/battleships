@@ -4,6 +4,7 @@
 #include "gameengine.h"
 #include "difficulty.h"
 #include "localization.h"
+#include "sessionstore.h"
 
 #include <QMainWindow>
 
@@ -48,11 +49,20 @@ public:
      * @param targetingSeed Seed for the computer targeting strategy.
      * @param computerDelayMs Nonnegative delay before the computer acts.
      * @param parent Optional parent widget.
+     * @param persistPreferencesAndHistory Enable per-user difficulty and history (off for seeded tests).
      *
      * Repeatable seeds and zero delay allow deterministic end-to-end tests.
      */
     MainWindow(std::uint32_t placementSeed, std::uint32_t targetingSeed,
-        int computerDelayMs, QWidget *parent = nullptr);
+        int computerDelayMs, QWidget *parent = nullptr, bool persistPreferencesAndHistory = false);
+
+    /** @brief Save the current session atomically to a user-selected file. */
+    [[nodiscard]] bool saveToFile(const QString &path) const;
+
+    /** @brief Restore a validated session; leave the existing game intact on failure.
+     * The caller is responsible for obtaining discard confirmation.
+     */
+    [[nodiscard]] bool resumeFromFile(const QString &path);
 
 protected:
     /**
@@ -215,6 +225,33 @@ private:
      */
     void requestNewGame();
 
+    /** @brief Pause gameplay while a management dialog is active. */
+    [[nodiscard]] bool beginManagement();
+
+    /** @brief Re-enable actions and resume exactly one pending computer turn. */
+    void endManagement();
+
+    /** @brief Confirm discarding the existing game using localized controls. */
+    [[nodiscard]] bool confirmDiscard(const char *title, const char *body);
+
+    /** @brief Rebuild the view from current engine state and optional last AI decision. */
+    void restoreSessionUi(const std::optional<battleships::persistence::LastDecision> &last = {});
+
+    /** @brief Restart the same two complete fleets with no shots or damage. */
+    void requestRestart();
+
+    /** @brief Open a save-file chooser while the computer timer is paused. */
+    void requestSave();
+
+    /** @brief Validate and resume a user-selected saved session. */
+    void requestResume();
+
+    /** @brief Open completed game history and aggregate statistics. */
+    void showHistory();
+
+    /** @brief Persist a finished attempt once, if persistent history is enabled. */
+    [[nodiscard]] bool recordCurrentMatch();
+
     /**
      * @brief Reset the proposal and interaction state after clearing or a new game.
      */
@@ -258,13 +295,6 @@ private:
     void selectDifficulty(battleships::Difficulty difficulty);
 
     /**
-     * @brief Translate a difficulty into its visible label.
-     * @param difficulty Policy being displayed.
-     * @return Localized level name.
-     */
-    [[nodiscard]] QString difficultyName(battleships::Difficulty difficulty) const;
-
-    /**
      * @brief Display the game rules using the shared domain constants.
      */
     void showRules();
@@ -278,6 +308,9 @@ private:
     std::mt19937 rng_; // Independent placement stream for both fleets.
     std::mt19937 targetingRng_; // Separate targeting stream, never exposes deployment seed.
     battleships::Difficulty difficulty_ = battleships::kDefaultDifficulty; // Locked after Start Battle.
+    QString sessionId_; // New identity for each new game or restart.
+    QDateTime completedUtc_; // Completion time persisted in saves and history.
+    bool persistent_ = false; // Seeded tests do not write user history.
     HeatmapDialog *heatmapDialog_ = nullptr; // Read-only, Qt-owned.
     QAction *heatmapAction_ = nullptr;
     QActionGroup *difficultyActions_ = nullptr; // Exclusive radio actions, Qt-owned.

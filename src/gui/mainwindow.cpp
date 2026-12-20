@@ -1,4 +1,11 @@
 #include "mainwindow.h"
+#include "historydialog.h"
+#include "history.h"
+#include "preferences.h"
+#include <QFileDialog>
+#include <QDir>
+#include <QFileInfo>
+#include <QStandardPaths>
 #include "localization.h"
 #include "boardwidget.h"
 #include "heatmapdialog.h"
@@ -36,13 +43,15 @@ using namespace battleships;
 
 MainWindow::MainWindow(QWidget *parent)
     : MainWindow(QRandomGenerator::global()->generate(),
-                 QRandomGenerator::global()->generate(), 350, parent)
+                 QRandomGenerator::global()->generate(), 350, parent, true)
 {
 }
 
 MainWindow::MainWindow(std::uint32_t placementSeed, std::uint32_t targetingSeed,
-    int computerDelayMs, QWidget *parent)
-    : QMainWindow(parent), rng_(placementSeed), targetingRng_(targetingSeed)
+    int computerDelayMs, QWidget *parent, bool persistPreferencesAndHistory)
+    : QMainWindow(parent), rng_(placementSeed), targetingRng_(targetingSeed),
+      difficulty_(persistPreferencesAndHistory ? preferences::loadDifficulty() : kDefaultDifficulty),
+      sessionId_(persistence::newSessionId()), persistent_(persistPreferencesAndHistory)
 {
     // Use one persistent Qt-owned timer, not a new queued callback per click.
     // Tests may request zero delay; normal games allow time to see the shot.
@@ -210,7 +219,7 @@ QString MainWindow::turnStatus() const
     case GamePhase::Battle:
         return game_.currentTurn() == PlayerSide::Human
             ? i18n::text("status.human_turn")
-            : i18n::text("status.computer_turn").arg(difficultyName(difficulty_));
+            : i18n::text("status.computer_turn").arg(i18n::difficultyName(difficulty_));
     case GamePhase::Finished:
         return game_.winner() == PlayerSide::Human
             ? i18n::text("status.victory")
@@ -279,9 +288,12 @@ bool MainWindow::submitShot(PlayerSide side, Coordinate target)
         .arg(actor, BoardWidget::coordinateLabel(target), shotMessage(report));
     if (game_.phase() == GamePhase::Finished) {
         computerTimer_->stop(); // No retaliation after a winning shot.
+        completedUtc_ = QDateTime::currentDateTimeUtc();
         humanBoard_->clearInteraction();
         enemyBoard_->clearInteraction();
-        statusBar()->showMessage(i18n::text("battle.final_summary").arg(summary, turnStatus()));
+        QString finalMessage = i18n::text("battle.final_summary").arg(summary, turnStatus());
+        if (!recordCurrentMatch()) finalMessage += QStringLiteral("  ") + i18n::text("history.write_failed");
+        statusBar()->showMessage(finalMessage);
     } else {
         statusBar()->showMessage(summary);
     }
@@ -425,8 +437,17 @@ void MainWindow::refreshGame()
     }
     // Keep the active level visible at every phase. It is immutable after
     // confirmation, including while a computer turn or modal reset is pending.
-    phaseLabel_->setText(i18n::text("status.phase_difficulty").arg(phaseLabel_->text(), difficultyName(difficulty_)));
+    phaseLabel_->setText(i18n::text("status.phase_difficulty").arg(phaseLabel_->text(), i18n::difficultyName(difficulty_)));
     difficultyActions_->setEnabled(editing && !resetting_ && !closing_);
+    // Restored difficulty can differ from the last explicitly selected preference.
+    const char *checked = difficulty_ == Difficulty::Easy ? "easyDifficultyAction"
+        : difficulty_ == Difficulty::Medium ? "mediumDifficultyAction" : "hardDifficultyAction";
+    findChild<QAction *>(QString::fromLatin1(checked))->setChecked(true);
+    const bool managementAllowed = !resetting_ && !closing_;
+    findChild<QAction *>(QStringLiteral("restartAction"))->setEnabled(managementAllowed && !editing);
+    findChild<QAction *>(QStringLiteral("saveAction"))->setEnabled(managementAllowed);
+    findChild<QAction *>(QStringLiteral("resumeAction"))->setEnabled(managementAllowed);
+    findChild<QAction *>(QStringLiteral("historyAction"))->setEnabled(managementAllowed);
     phasePanels_->setCurrentWidget(editing ? deploymentPanel_ : battlePanel_);
     // Enemy remaining ships is a public count derived only from sunk reports.
     const auto sunk = target ? std::count_if(target->sunkShips.begin(), target->sunkShips.end(),
@@ -600,44 +621,170 @@ void MainWindow::resetSelection()
     enemyBoard_->clearInteraction();
 }
 
-void MainWindow::requestNewGame()
+bool MainWindow::beginManagement()
 {
-    if (resetting_ || closing_) {
-        return;
-    }
-    // A modal QMessageBox runs a nested event loop. Pause the one owned timer
-    // before opening it so cancelling never permits an unexpected old shot.
+    if (resetting_ || closing_) return false;
+    // Nested modal event loops must not consume an old computer turn.
     resetting_ = true;
-    difficultyActions_->setEnabled(false);
     computerTimer_->stop();
+    difficultyActions_->setEnabled(false);
+    return true;
+}
 
-    const auto *own = game_.boardForOwner(PlayerSide::Human);
-    if (game_.phase() != GamePhase::Finished
-        && ((own && own->deployedShipCount() != 0U) || game_.phase() != GamePhase::Deployment)) {
-        QMessageBox question(QMessageBox::Question, i18n::text("game.new_title"),
-            i18n::text("game.new_confirm"), QMessageBox::Yes | QMessageBox::No, this);
-        question.setDefaultButton(QMessageBox::No);
-        question.button(QMessageBox::Yes)->setText(i18n::text("common.yes"));
-        question.button(QMessageBox::No)->setText(i18n::text("common.no"));
-        const auto choice = question.exec();
-        if (choice != QMessageBox::Yes) {
-            resetting_ = false;
-            difficultyActions_->setEnabled(game_.phase() == GamePhase::Deployment && !closing_);
-            scheduleComputerTurn(); // Resume exactly one pending turn if appropriate.
-            return;
-        }
-    }
-    if (closing_) {
-        resetting_ = false;
-        return;
-    }
-    game_.reset();
+void MainWindow::endManagement()
+{
+    resetting_ = false;
+    if (closing_) return;
+    refreshGame();
+    scheduleComputerTurn();
+}
+
+bool MainWindow::confirmDiscard(const char *title, const char *body)
+{
+    QMessageBox question(QMessageBox::Question, i18n::text(title), i18n::text(body),
+        QMessageBox::Yes | QMessageBox::No, this);
+    question.setDefaultButton(QMessageBox::No);
+    question.button(QMessageBox::Yes)->setText(i18n::text("common.yes"));
+    question.button(QMessageBox::No)->setText(i18n::text("common.no"));
+    return question.exec() == QMessageBox::Yes;
+}
+
+void MainWindow::restoreSessionUi(const std::optional<persistence::LastDecision> &last)
+{
     heatmapDialog_->clearObservations();
     battleLog_->clear();
     resetSelection();
-    resetting_ = false;
+    // Rebuild history and sanitized views, never display raw enemy geometry.
+    for (std::size_t i = 0; i < game_.shotCount(); ++i) appendShot(i);
     refreshGame();
-    statusBar()->showMessage(i18n::text("game.new_status"));
+    if (difficulty_ == Difficulty::Hard && last)
+        heatmapDialog_->recordDecision(last->before, last->target);
+    statusBar()->showMessage(turnStatus());
+}
+
+void MainWindow::requestNewGame()
+{
+    if (!beginManagement()) return;
+    const auto *own = game_.boardForOwner(PlayerSide::Human);
+    if (game_.phase() != GamePhase::Finished
+        && ((own && own->deployedShipCount() != 0U) || game_.phase() != GamePhase::Deployment)
+        && !confirmDiscard("game.new_title", "game.new_confirm")) {
+        endManagement();
+        return;
+    }
+    if (!closing_) {
+        game_.reset();
+        sessionId_ = persistence::newSessionId();
+        completedUtc_ = {};
+        restoreSessionUi();
+    }
+    endManagement();
+    if (!closing_) statusBar()->showMessage(i18n::text("game.new_status"));
+}
+
+void MainWindow::requestRestart()
+{
+    if (game_.phase() == GamePhase::Deployment || !beginManagement()) return;
+    if (confirmDiscard("game.restart_title", "game.restart_confirm") && !closing_) {
+        if (const auto restarted = persistence::restartBattle(game_)) {
+            game_ = *restarted;
+            sessionId_ = persistence::newSessionId();
+            completedUtc_ = {};
+            // Continue the independent RNG stream, rather than replaying
+            // exactly the same random tie-breaks from the previous attempt.
+            restoreSessionUi();
+        }
+    }
+    endManagement();
+}
+
+bool MainWindow::saveToFile(const QString &path) const
+{
+    return persistence::saveSession(path, {game_, difficulty_, rng_, targetingRng_,
+        sessionId_, std::nullopt, completedUtc_});
+}
+
+bool MainWindow::resumeFromFile(const QString &path)
+{
+    const auto restored = persistence::loadSession(path);
+    if (!restored || closing_) return false;
+    // Commit only after complete validation. Invalid input never stops the
+    // timer, changes difficulty, reveals a board, or clears the active log.
+    computerTimer_->stop();
+    game_ = restored->game;
+    difficulty_ = restored->difficulty;
+    rng_ = restored->placementRng;
+    targetingRng_ = restored->targetingRng;
+    sessionId_ = restored->id;
+    completedUtc_ = restored->completedUtc;
+    restoreSessionUi(restored->lastDecision);
+    scheduleComputerTurn();
+    QString message = i18n::text("game.resumed");
+    if (!recordCurrentMatch()) message += QStringLiteral("  ") + i18n::text("history.write_failed");
+    statusBar()->showMessage(message);
+    return true;
+}
+
+void MainWindow::requestSave()
+{
+    if (!beginManagement()) return;
+    const auto suggested = QDir(QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation))
+        .filePath(QStringLiteral("battleships-save.json"));
+    QFileDialog chooser(this, i18n::text("game.save_title"), QFileInfo(suggested).absolutePath(),
+        i18n::text("game.file_filter"));
+    chooser.setAcceptMode(QFileDialog::AcceptSave);
+    chooser.setFileMode(QFileDialog::AnyFile);
+    chooser.setDefaultSuffix(QStringLiteral("json"));
+    chooser.selectFile(suggested);
+    const auto path = chooser.exec() == QDialog::Accepted ? chooser.selectedFiles().value(0) : QString();
+    // Save while the timer is still paused; even a slow filesystem cannot
+    // advance the game underneath the checkpoint.
+    const bool saved = !path.isEmpty() && !closing_ && saveToFile(path);
+    endManagement();
+    if (!path.isEmpty() && !closing_)
+        statusBar()->showMessage(i18n::text(saved ? "game.saved" : "game.save_failed"));
+}
+
+void MainWindow::requestResume()
+{
+    if (!beginManagement()) return;
+    const auto path = QFileDialog::getOpenFileName(this, i18n::text("game.resume_title"),
+        QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation), i18n::text("game.file_filter"));
+    if (path.isEmpty() || closing_) {
+        endManagement();
+        return;
+    }
+    const auto *own = game_.boardForOwner(PlayerSide::Human);
+    if ((game_.phase() == GamePhase::Battle || (game_.phase() == GamePhase::Deployment
+        && own && own->deployedShipCount() != 0))
+        && !confirmDiscard("game.resume_title", "game.resume_confirm")) {
+        endManagement();
+        return;
+    }
+    const bool loaded = !closing_ && resumeFromFile(path);
+    endManagement();
+    if (!closing_ && !loaded) statusBar()->showMessage(i18n::text("game.resume_failed"));
+}
+
+bool MainWindow::recordCurrentMatch()
+{
+    if (!persistent_ || game_.phase() != GamePhase::Finished) return true;
+    auto match = persistence::completedMatch(game_, difficulty_, sessionId_);
+    if (!match) return false;
+    match->completedUtc = completedUtc_;
+    return persistence::recordMatch(preferences::historyPath(), *match);
+}
+
+void MainWindow::showHistory()
+{
+    if (!beginManagement()) return;
+    // Retry any failed completion write, e.g. a temporary file lock.
+    const bool recorded = recordCurrentMatch();
+    const auto records = persistence::loadHistory(preferences::historyPath());
+    if (records) showHistoryDialog(this, *records);
+    endManagement();
+    if (!records || !recorded) statusBar()->showMessage(i18n::text(
+        !records ? "history.read_failed" : "history.write_failed"));
 }
 
 void MainWindow::closeEvent(QCloseEvent *event)
@@ -671,6 +818,21 @@ void MainWindow::createMenus()
     newGameAction->setShortcut(QKeySequence(QKeySequence::New));
     connect(newGameAction, &QAction::triggered, this, &MainWindow::requestNewGame);
 
+    auto *restart = gameMenu->addAction(QString());
+    restart->setObjectName(QStringLiteral("restartAction"));
+    connect(restart, &QAction::triggered, this, &MainWindow::requestRestart);
+    gameMenu->addSeparator();
+    auto *save = gameMenu->addAction(QString());
+    save->setObjectName(QStringLiteral("saveAction"));
+    save->setShortcut(QKeySequence(QKeySequence::Save));
+    connect(save, &QAction::triggered, this, &MainWindow::requestSave);
+    auto *resume = gameMenu->addAction(QString());
+    resume->setObjectName(QStringLiteral("resumeAction"));
+    resume->setShortcut(QKeySequence(QKeySequence::Open));
+    connect(resume, &QAction::triggered, this, &MainWindow::requestResume);
+    auto *history = gameMenu->addAction(QString());
+    history->setObjectName(QStringLiteral("historyAction"));
+    connect(history, &QAction::triggered, this, &MainWindow::showHistory);
     gameMenu->addSeparator();
 
     auto *exitAction = gameMenu->addAction(QString());
@@ -781,6 +943,10 @@ void MainWindow::retranslateUi()
     menu("languageMenu", "menu.language");
     action("newGameAction", "menu.new");
     findChild<QAction *>(QStringLiteral("newGameAction"))->setStatusTip(i18n::text("menu.new_tip"));
+    action("restartAction", "menu.restart");
+    action("saveAction", "menu.save");
+    action("resumeAction", "menu.resume");
+    action("historyAction", "menu.history");
     action("exitAction", "menu.exit");
     action("easyDifficultyAction", "difficulty.easy");
     action("mediumDifficultyAction", "difficulty.medium");
@@ -841,16 +1007,8 @@ void MainWindow::selectDifficulty(Difficulty difficulty)
     }
     difficulty_ = difficulty;
     refreshGame();
-}
-
-QString MainWindow::difficultyName(Difficulty difficulty) const
-{
-    switch (difficulty) {
-    case Difficulty::Easy: return i18n::text("difficulty.easy");
-    case Difficulty::Medium: return i18n::text("difficulty.medium");
-    case Difficulty::Hard: return i18n::text("difficulty.hard");
-    }
-    return i18n::text("cell.unknown");
+    if (persistent_ && !preferences::saveDifficulty(difficulty_))
+        statusBar()->showMessage(i18n::text("difficulty.save_failed"));
 }
 
 /*

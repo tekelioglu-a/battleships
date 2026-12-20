@@ -152,6 +152,32 @@ battleships_ai/fast:
 .PHONY : battleships_ai/fast
 
 #=============================================================================
+# Target rules for targets named battleships_ai_benchmark
+
+# Build rule for target.
+battleships_ai_benchmark: cmake_check_build_system
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\Makefile2 battleships_ai_benchmark
+.PHONY : battleships_ai_benchmark
+
+# fast build rule for target.
+battleships_ai_benchmark/fast:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_ai_benchmark.dir\build.make CMakeFiles/battleships_ai_benchmark.dir/build
+.PHONY : battleships_ai_benchmark/fast
+
+#=============================================================================
+# Target rules for targets named battleships_persistence
+
+# Build rule for target.
+battleships_persistence: cmake_check_build_system
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\Makefile2 battleships_persistence
+.PHONY : battleships_persistence
+
+# fast build rule for target.
+battleships_persistence/fast:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_persistence.dir\build.make CMakeFiles/battleships_persistence.dir/build
+.PHONY : battleships_persistence/fast
+
+#=============================================================================
 # Target rules for targets named battleships_widgets
 
 # Build rule for target.
@@ -620,6 +646,19 @@ battleships_i18n_tests/fast:
 .PHONY : battleships_i18n_tests/fast
 
 #=============================================================================
+# Target rules for targets named battleships_management_tests
+
+# Build rule for target.
+battleships_management_tests: cmake_check_build_system
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\Makefile2 battleships_management_tests
+.PHONY : battleships_management_tests
+
+# fast build rule for target.
+battleships_management_tests/fast:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_management_tests.dir\build.make CMakeFiles/battleships_management_tests.dir/build
+.PHONY : battleships_management_tests/fast
+
+#=============================================================================
 # Target rules for targets named battleships_widgets_autogen_timestamp_deps
 
 # Build rule for target.
@@ -692,6 +731,30 @@ battleships_widgets_autogen/mocs_compilation.s: battleships_widgets_autogen/mocs
 battleships_widgets_autogen/mocs_compilation.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_widgets.dir\build.make CMakeFiles/battleships_widgets.dir/battleships_widgets_autogen/mocs_compilation.cpp.s
 .PHONY : battleships_widgets_autogen/mocs_compilation.cpp.s
+
+benchmarks/ai_benchmark.obj: benchmarks/ai_benchmark.cpp.obj
+.PHONY : benchmarks/ai_benchmark.obj
+
+# target to build an object file
+benchmarks/ai_benchmark.cpp.obj:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_ai_benchmark.dir\build.make CMakeFiles/battleships_ai_benchmark.dir/benchmarks/ai_benchmark.cpp.obj
+.PHONY : benchmarks/ai_benchmark.cpp.obj
+
+benchmarks/ai_benchmark.i: benchmarks/ai_benchmark.cpp.i
+.PHONY : benchmarks/ai_benchmark.i
+
+# target to preprocess a source file
+benchmarks/ai_benchmark.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_ai_benchmark.dir\build.make CMakeFiles/battleships_ai_benchmark.dir/benchmarks/ai_benchmark.cpp.i
+.PHONY : benchmarks/ai_benchmark.cpp.i
+
+benchmarks/ai_benchmark.s: benchmarks/ai_benchmark.cpp.s
+.PHONY : benchmarks/ai_benchmark.s
+
+# target to generate assembly for a file
+benchmarks/ai_benchmark.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_ai_benchmark.dir\build.make CMakeFiles/battleships_ai_benchmark.dir/benchmarks/ai_benchmark.cpp.s
+.PHONY : benchmarks/ai_benchmark.cpp.s
 
 src/ai/difficulty.obj: src/ai/difficulty.cpp.obj
 .PHONY : src/ai/difficulty.obj
@@ -957,6 +1020,30 @@ src/gui/heatmapdialog.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_widgets.dir\build.make CMakeFiles/battleships_widgets.dir/src/gui/heatmapdialog.cpp.s
 .PHONY : src/gui/heatmapdialog.cpp.s
 
+src/gui/historydialog.obj: src/gui/historydialog.cpp.obj
+.PHONY : src/gui/historydialog.obj
+
+# target to build an object file
+src/gui/historydialog.cpp.obj:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_widgets.dir\build.make CMakeFiles/battleships_widgets.dir/src/gui/historydialog.cpp.obj
+.PHONY : src/gui/historydialog.cpp.obj
+
+src/gui/historydialog.i: src/gui/historydialog.cpp.i
+.PHONY : src/gui/historydialog.i
+
+# target to preprocess a source file
+src/gui/historydialog.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_widgets.dir\build.make CMakeFiles/battleships_widgets.dir/src/gui/historydialog.cpp.i
+.PHONY : src/gui/historydialog.cpp.i
+
+src/gui/historydialog.s: src/gui/historydialog.cpp.s
+.PHONY : src/gui/historydialog.s
+
+# target to generate assembly for a file
+src/gui/historydialog.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_widgets.dir\build.make CMakeFiles/battleships_widgets.dir/src/gui/historydialog.cpp.s
+.PHONY : src/gui/historydialog.cpp.s
+
 src/gui/localization.obj: src/gui/localization.cpp.obj
 .PHONY : src/gui/localization.obj
 
@@ -1028,6 +1115,102 @@ src/main.s: src/main.cpp.s
 src/main.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships.dir\build.make CMakeFiles/battleships.dir/src/main.cpp.s
 .PHONY : src/main.cpp.s
+
+src/persistence/history.obj: src/persistence/history.cpp.obj
+.PHONY : src/persistence/history.obj
+
+# target to build an object file
+src/persistence/history.cpp.obj:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_persistence.dir\build.make CMakeFiles/battleships_persistence.dir/src/persistence/history.cpp.obj
+.PHONY : src/persistence/history.cpp.obj
+
+src/persistence/history.i: src/persistence/history.cpp.i
+.PHONY : src/persistence/history.i
+
+# target to preprocess a source file
+src/persistence/history.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_persistence.dir\build.make CMakeFiles/battleships_persistence.dir/src/persistence/history.cpp.i
+.PHONY : src/persistence/history.cpp.i
+
+src/persistence/history.s: src/persistence/history.cpp.s
+.PHONY : src/persistence/history.s
+
+# target to generate assembly for a file
+src/persistence/history.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_persistence.dir\build.make CMakeFiles/battleships_persistence.dir/src/persistence/history.cpp.s
+.PHONY : src/persistence/history.cpp.s
+
+src/persistence/jsonfile.obj: src/persistence/jsonfile.cpp.obj
+.PHONY : src/persistence/jsonfile.obj
+
+# target to build an object file
+src/persistence/jsonfile.cpp.obj:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_persistence.dir\build.make CMakeFiles/battleships_persistence.dir/src/persistence/jsonfile.cpp.obj
+.PHONY : src/persistence/jsonfile.cpp.obj
+
+src/persistence/jsonfile.i: src/persistence/jsonfile.cpp.i
+.PHONY : src/persistence/jsonfile.i
+
+# target to preprocess a source file
+src/persistence/jsonfile.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_persistence.dir\build.make CMakeFiles/battleships_persistence.dir/src/persistence/jsonfile.cpp.i
+.PHONY : src/persistence/jsonfile.cpp.i
+
+src/persistence/jsonfile.s: src/persistence/jsonfile.cpp.s
+.PHONY : src/persistence/jsonfile.s
+
+# target to generate assembly for a file
+src/persistence/jsonfile.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_persistence.dir\build.make CMakeFiles/battleships_persistence.dir/src/persistence/jsonfile.cpp.s
+.PHONY : src/persistence/jsonfile.cpp.s
+
+src/persistence/preferences.obj: src/persistence/preferences.cpp.obj
+.PHONY : src/persistence/preferences.obj
+
+# target to build an object file
+src/persistence/preferences.cpp.obj:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_persistence.dir\build.make CMakeFiles/battleships_persistence.dir/src/persistence/preferences.cpp.obj
+.PHONY : src/persistence/preferences.cpp.obj
+
+src/persistence/preferences.i: src/persistence/preferences.cpp.i
+.PHONY : src/persistence/preferences.i
+
+# target to preprocess a source file
+src/persistence/preferences.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_persistence.dir\build.make CMakeFiles/battleships_persistence.dir/src/persistence/preferences.cpp.i
+.PHONY : src/persistence/preferences.cpp.i
+
+src/persistence/preferences.s: src/persistence/preferences.cpp.s
+.PHONY : src/persistence/preferences.s
+
+# target to generate assembly for a file
+src/persistence/preferences.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_persistence.dir\build.make CMakeFiles/battleships_persistence.dir/src/persistence/preferences.cpp.s
+.PHONY : src/persistence/preferences.cpp.s
+
+src/persistence/sessionstore.obj: src/persistence/sessionstore.cpp.obj
+.PHONY : src/persistence/sessionstore.obj
+
+# target to build an object file
+src/persistence/sessionstore.cpp.obj:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_persistence.dir\build.make CMakeFiles/battleships_persistence.dir/src/persistence/sessionstore.cpp.obj
+.PHONY : src/persistence/sessionstore.cpp.obj
+
+src/persistence/sessionstore.i: src/persistence/sessionstore.cpp.i
+.PHONY : src/persistence/sessionstore.i
+
+# target to preprocess a source file
+src/persistence/sessionstore.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_persistence.dir\build.make CMakeFiles/battleships_persistence.dir/src/persistence/sessionstore.cpp.i
+.PHONY : src/persistence/sessionstore.cpp.i
+
+src/persistence/sessionstore.s: src/persistence/sessionstore.cpp.s
+.PHONY : src/persistence/sessionstore.s
+
+# target to generate assembly for a file
+src/persistence/sessionstore.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_persistence.dir\build.make CMakeFiles/battleships_persistence.dir/src/persistence/sessionstore.cpp.s
+.PHONY : src/persistence/sessionstore.cpp.s
 
 tests/regression_main.obj: tests/regression_main.cpp.obj
 .PHONY : tests/regression_main.obj
@@ -1341,6 +1524,30 @@ tests/stage10a_i18n_gui_tests.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_i18n_tests.dir\build.make CMakeFiles/battleships_i18n_tests.dir/tests/stage10a_i18n_gui_tests.cpp.s
 .PHONY : tests/stage10a_i18n_gui_tests.cpp.s
 
+tests/stage11_management_tests.obj: tests/stage11_management_tests.cpp.obj
+.PHONY : tests/stage11_management_tests.obj
+
+# target to build an object file
+tests/stage11_management_tests.cpp.obj:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_management_tests.dir\build.make CMakeFiles/battleships_management_tests.dir/tests/stage11_management_tests.cpp.obj
+.PHONY : tests/stage11_management_tests.cpp.obj
+
+tests/stage11_management_tests.i: tests/stage11_management_tests.cpp.i
+.PHONY : tests/stage11_management_tests.i
+
+# target to preprocess a source file
+tests/stage11_management_tests.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_management_tests.dir\build.make CMakeFiles/battleships_management_tests.dir/tests/stage11_management_tests.cpp.i
+.PHONY : tests/stage11_management_tests.cpp.i
+
+tests/stage11_management_tests.s: tests/stage11_management_tests.cpp.s
+.PHONY : tests/stage11_management_tests.s
+
+# target to generate assembly for a file
+tests/stage11_management_tests.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_management_tests.dir\build.make CMakeFiles/battleships_management_tests.dir/tests/stage11_management_tests.cpp.s
+.PHONY : tests/stage11_management_tests.cpp.s
+
 tests/test_fixtures.obj: tests/test_fixtures.cpp.obj
 .PHONY : tests/test_fixtures.obj
 
@@ -1385,6 +1592,7 @@ tests/test_support.cpp.obj:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_combat_tests.dir\build.make CMakeFiles/battleships_combat_tests.dir/tests/test_support.cpp.obj
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_heatmap_tests.dir\build.make CMakeFiles/battleships_heatmap_tests.dir/tests/test_support.cpp.obj
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_i18n_tests.dir\build.make CMakeFiles/battleships_i18n_tests.dir/tests/test_support.cpp.obj
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_management_tests.dir\build.make CMakeFiles/battleships_management_tests.dir/tests/test_support.cpp.obj
 .PHONY : tests/test_support.cpp.obj
 
 tests/test_support.i: tests/test_support.cpp.i
@@ -1398,6 +1606,7 @@ tests/test_support.cpp.i:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_combat_tests.dir\build.make CMakeFiles/battleships_combat_tests.dir/tests/test_support.cpp.i
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_heatmap_tests.dir\build.make CMakeFiles/battleships_heatmap_tests.dir/tests/test_support.cpp.i
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_i18n_tests.dir\build.make CMakeFiles/battleships_i18n_tests.dir/tests/test_support.cpp.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_management_tests.dir\build.make CMakeFiles/battleships_management_tests.dir/tests/test_support.cpp.i
 .PHONY : tests/test_support.cpp.i
 
 tests/test_support.s: tests/test_support.cpp.s
@@ -1411,6 +1620,7 @@ tests/test_support.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_combat_tests.dir\build.make CMakeFiles/battleships_combat_tests.dir/tests/test_support.cpp.s
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_heatmap_tests.dir\build.make CMakeFiles/battleships_heatmap_tests.dir/tests/test_support.cpp.s
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_i18n_tests.dir\build.make CMakeFiles/battleships_i18n_tests.dir/tests/test_support.cpp.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_management_tests.dir\build.make CMakeFiles/battleships_management_tests.dir/tests/test_support.cpp.s
 .PHONY : tests/test_support.cpp.s
 
 # Help Target
@@ -1454,12 +1664,15 @@ help:
 	@echo ... battleships_widgets_autogen_timestamp_deps
 	@echo ... battleships
 	@echo ... battleships_ai
+	@echo ... battleships_ai_benchmark
 	@echo ... battleships_board_tests
 	@echo ... battleships_combat_tests
 	@echo ... battleships_core
 	@echo ... battleships_deployment_tests
 	@echo ... battleships_heatmap_tests
 	@echo ... battleships_i18n_tests
+	@echo ... battleships_management_tests
+	@echo ... battleships_persistence
 	@echo ... battleships_regression_tests
 	@echo ... battleships_widgets
 	@echo ... battleships_widgets_autogen/YTRUC5LEIS/qrc_battleships_translations.obj
@@ -1468,6 +1681,9 @@ help:
 	@echo ... battleships_widgets_autogen/mocs_compilation.obj
 	@echo ... battleships_widgets_autogen/mocs_compilation.i
 	@echo ... battleships_widgets_autogen/mocs_compilation.s
+	@echo ... benchmarks/ai_benchmark.obj
+	@echo ... benchmarks/ai_benchmark.i
+	@echo ... benchmarks/ai_benchmark.s
 	@echo ... src/ai/difficulty.obj
 	@echo ... src/ai/difficulty.i
 	@echo ... src/ai/difficulty.s
@@ -1501,6 +1717,9 @@ help:
 	@echo ... src/gui/heatmapdialog.obj
 	@echo ... src/gui/heatmapdialog.i
 	@echo ... src/gui/heatmapdialog.s
+	@echo ... src/gui/historydialog.obj
+	@echo ... src/gui/historydialog.i
+	@echo ... src/gui/historydialog.s
 	@echo ... src/gui/localization.obj
 	@echo ... src/gui/localization.i
 	@echo ... src/gui/localization.s
@@ -1510,6 +1729,18 @@ help:
 	@echo ... src/main.obj
 	@echo ... src/main.i
 	@echo ... src/main.s
+	@echo ... src/persistence/history.obj
+	@echo ... src/persistence/history.i
+	@echo ... src/persistence/history.s
+	@echo ... src/persistence/jsonfile.obj
+	@echo ... src/persistence/jsonfile.i
+	@echo ... src/persistence/jsonfile.s
+	@echo ... src/persistence/preferences.obj
+	@echo ... src/persistence/preferences.i
+	@echo ... src/persistence/preferences.s
+	@echo ... src/persistence/sessionstore.obj
+	@echo ... src/persistence/sessionstore.i
+	@echo ... src/persistence/sessionstore.s
 	@echo ... tests/regression_main.obj
 	@echo ... tests/regression_main.i
 	@echo ... tests/regression_main.s
@@ -1549,6 +1780,9 @@ help:
 	@echo ... tests/stage10a_i18n_gui_tests.obj
 	@echo ... tests/stage10a_i18n_gui_tests.i
 	@echo ... tests/stage10a_i18n_gui_tests.s
+	@echo ... tests/stage11_management_tests.obj
+	@echo ... tests/stage11_management_tests.i
+	@echo ... tests/stage11_management_tests.s
 	@echo ... tests/test_fixtures.obj
 	@echo ... tests/test_fixtures.i
 	@echo ... tests/test_fixtures.s

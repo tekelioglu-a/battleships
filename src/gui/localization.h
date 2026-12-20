@@ -1,6 +1,7 @@
 #ifndef BATTLESHIPS_LOCALIZATION_H
 #define BATTLESHIPS_LOCALIZATION_H
 
+#include "difficulty.h"
 #include <QString>
 #include <QStringList>
 
@@ -20,6 +21,9 @@ void setLanguage(Language language) noexcept;
 
 /** @brief Resolve an ID for an explicit language, with English fallback. */
 [[nodiscard]] QString text(Language language, const char *id);
+
+/** @brief Translate a strategy level without using its displayed name as an identifier. */
+[[nodiscard]] QString difficultyName(Difficulty difficulty);
 
 /** @brief Report whether both bundled catalogs are complete and consistent. */
 [[nodiscard]] bool catalogsValid();

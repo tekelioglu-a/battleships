@@ -195,13 +195,35 @@ catalogs and real GUI. It isolates QSettings in a temporary directory.
 
 | Case | Checks | Scope |
 |---|---:|---|
-| stage10a.catalogs_and_preferences | 542 | Catalog consistency, all 132 IDs, Turkish Unicode, placeholders, default and persisted selection. |
+| stage10a.catalogs_and_preferences | 670 | Catalog consistency, all 164 IDs, Turkish Unicode, placeholders, default and persisted selection. |
 | stage10a.live_language | 141 | Live deployment, pending computer turn, battle-log retranslation, unchanged board snapshots and heatmap scores, translated rules and confirmation. |
-| Total | 683 | Zero failures on the verification host. |
+| Total | 811 | Zero failures on the verification host. |
 
 The optional `--snapshot PATH` argument captures the real Turkish combat
 window and adds one image-save assertion. Run the GUI with QT_QPA_PLATFORM=offscreen
 on a system without a display. CTest entry: `stage10a_i18n_gui`.
+
+### Stage 11 benchmark and management
+
+`stage11_benchmark_smoke` runs the standalone benchmark with eight paired
+seeds per matchup (48 full games) and eight identical target fleets per
+strategy (24 solo trials). It fails on illegal shots, unfinished matches
+or incorrect outcome totals; timings and winning rates are not assertions.
+
+`stage11_management` exercises the production persistence layer and
+offscreen widgets, with all settings/history isolated to a temporary directory.
+
+| Case | Checks | Scope |
+|---|---:|---|
+| stage11.session_roundtrip | 123 | Partial deployment, active game, RNG streams, history replay, rejected corrupt/illegal input, same-fleet restart. |
+| stage11.history | 114 | Finished save, outcomes, counts, duplicate prevention, write lock and malformed history preservation. |
+| stage11.live_management | 78 | Pending AI turn restored exactly once, consistent next move, heatmap decision, restart confirmation and cancellation. |
+| stage11.file_menus | 4 | Actual Save and Resume file dialogs and deployment round trip. |
+| stage11.completed_gui | 16 | Actual winning shot, saved preference, deduplicated history and Turkish statistics dialog. |
+| Total | 335 | Zero failures on the verification host. |
+
+Optional `--snapshot PATH` adds one assertion for saving a real history
+dialog screenshot.
 
 ### GUI smoke
 
@@ -222,4 +244,4 @@ ctest --test-dir build-debug -R '^stage10_' --output-on-failure
 
 For multi-config generators, add `-C Debug` or `-C Release`.
 See the root README for full/independent build instructions and
-`docs/stage10a-verification.md` for recorded outcomes.
+`docs/stage11-verification.md` for recorded outcomes.

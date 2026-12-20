@@ -1,11 +1,55 @@
 # Naval Battle (battleships)
 
-Stage 10a — Internationalisation (English and Turkish) | Version 0.10.1
+Stage 11 — AI benchmarking and game management | Version 0.11.0
 
 An original cross-platform desktop naval strategy game developed in C++17,
 Qt 6 Widgets and CMake, with one human player versus the computer.
 
-## Stage 10a scope
+## Stage 11 scope
+
+Stage 11 combines the proposed AI benchmarking and game-management stages.
+The Easy, Medium and Hard algorithms are unchanged; the existing Settings >
+Difficulty menu now remembers the last explicit selection on future launches.
+Difficulty is locked during battle. English/Turkish localisation remains.
+
+The **Game** menu now contains:
+
+- **New Game**: discard the current board and deploy a fresh fleet.
+- **Restart Battle**: begin again with exactly the same two complete fleets,
+  no damage, a new attempt identity and the human firing first.
+- **Save Game…** (Ctrl+S): save a named JSON file, including partial deployment,
+  accepted shots, active difficulty and both random generator states.
+- **Resume Game…** (Ctrl+O): validate the selected checkpoint and restore the
+  board, battle history, current turn and Hard AI inspection data.
+- **History and Statistics…**: view completed games, wins, losses, win rate
+  and mean human shots in victories, per difficulty.
+
+The session and history files are versioned JSON. QSaveFile performs atomic
+replacement; replay through the authoritative engine rejects illegal state.
+The GUI pauses the computer timer during management dialogs. A valid resumed
+computer turn schedules one response. Invalid input leaves the current
+game unchanged. Saving is explicit, not automatic; keep saved files private
+because they contain both original fleets. Restart uses the existing random
+stream, not the original seed. History records the first completion of a
+unique attempt ID; reopening a completed save does not duplicate it. An
+abandoned match is not counted.
+
+Run the new standard C++ benchmark executable in Release mode (no Qt or GUI
+needed):
+
+```sh
+./build-release/battleships_ai_benchmark --pairs 1000 --solo 1000 --seed 11000 > results.csv
+```
+
+On Windows, use the corresponding built battleships_ai_benchmark.exe path.
+This runs 6,000 full games (three distinct matchups, 1,000 side-swapped seed
+pairs each), plus 3,000 identical-target-fleet trials. Measured results are
+in `benchmarks/stage11_results.csv` and `docs/stage11-benchmark-report.md`.
+The report describes statistical assumptions and timing limitations.
+Machine learning is intentionally deferred until the conventional methods
+have been evaluated.
+
+## Stage 10a scope (retained)
 
 Choose **Settings > Language > English / Türkçe** (Turkish: **Ayarlar >
 Dil**). English is the default on first run. The selected language applies
@@ -14,7 +58,7 @@ Deployment geometry, difficulty, turn, pending computer action and score
 selection are preserved. Existing battle-log entries are reformatted from
 the engine's shot history rather than translated from rendered text.
 
-The two UTF-8 Qt TS 2.1 XML files in `translations/` contain the same 132
+The two UTF-8 Qt TS 2.1 XML files in `translations/` contain the same 164
 stable, semantic message IDs. English is the authoritative source text.
 The small `src/gui/localization.*` module reads these bundled XML files via
 Qt Core's QXmlStreamReader, validates matching IDs and placeholders, and
@@ -86,6 +130,12 @@ src/
     boardwidget.cpp
     heatmapdialog.h / .cpp
     localization.h / .cpp
+    historydialog.h / .cpp
+  persistence/
+    preferences.h / .cpp
+    jsonfile.h / .cpp
+    sessionstore.h / .cpp
+    history.h / .cpp
   core/
     coordinate.h
     types.h
@@ -123,12 +173,15 @@ tests/
   stage10_probability_tests.cpp
   stage10_heatmap_gui_tests.cpp
   stage10a_i18n_gui_tests.cpp
+  stage11_management_tests.cpp
   README.md
 translations/
   battleships_en.ts
   battleships_tr.ts
   battleships_translations.qrc
 benchmarks/
+  ai_benchmark.cpp
+  stage11_results.csv
 docs/
 ```
 
@@ -138,10 +191,10 @@ The existing Stage 1 SRS is unchanged and remains the governing specification.
 
 ## Updating an existing project
 
-The Stage 10a source ZIP is cumulative and includes the existing game engine
+The Stage 11 source ZIP is cumulative and includes the existing game engine
 and Stage 2 application. Extract it into your existing project directory (e.g.
 `C:\QtProjects\battleships`), keeping your .git directory, .gitattributes
-and SRS. No Stage 10 tracked source files are removed. The obsolete
+and SRS. Only the now-redundant benchmarks/.gitkeep placeholder has been removed; delete it in the existing working tree if present. The obsolete
 `src/ai/.gitkeep` and `src/core/.gitkeep` should already be absent.
 Do not remove the remaining placeholders: they preserve future directories.
 
@@ -169,7 +222,7 @@ The CTest names `stage03_core` and `stage04_rules` remain available.
    the Stage 10 placement-count regression.
 7. Run `battleships_board_tests`, `battleships_deployment_tests` and
    `battleships_combat_tests`, `battleships_heatmap_tests`,
-   `battleships_i18n_tests`, or use CTest to run all fourteen registered tests (GUI tests use the offscreen platform).
+   `battleships_i18n_tests`, `battleships_management_tests`, or use CTest to run all sixteen registered tests (GUI tests use the offscreen platform).
 
 Keep Debug and Release build directories/configurations independent. The
 Qt Creator kit supplies the Qt location and compiler environment. Do not
@@ -279,7 +332,7 @@ See `tests/README.md` for the complete suite inventory.
 | Active score | Actual Hard target is an Unknown maximum of the same active grid; randomized ties and zero-score fallback unchanged. |
 | GUI heatmap | Actual current and pre-shot scores, all three map selectors, tested markers, exact chosen target, numerical labels and relative colour scale. |
 | Lifecycle | Modeless, Hard-only, no stale snapshot on reset, close/reopen while playing, no extra RNG consumption or outgoing shots. |
-| Regression | All preceding suites retained; 14 registered CTest tests including Stage 10a. |
+| Regression | All preceding suites retained; 16 registered CTest tests including Stage 11. |
 
 Run just the Stage 10 tests:
 
@@ -293,7 +346,8 @@ capture a real pre-shot decision. On Linux use QT_QPA_PLATFORM=offscreen
 for direct headless invocation. The original Stage 8/9 GUI executable and
 Stage 9 benchmark remain available.
 
-See `docs/stage10a-verification.md` for the latest build evidence and limitations.
+See `docs/stage11-verification.md` for the latest build evidence and limitations.
+Run only the Stage 11 tests with `ctest --test-dir build-debug -R "^stage11_" --output-on-failure`.
 Run only the bilingual tests with `ctest --test-dir build-debug -R "^stage10a_" --output-on-failure`.
 Native Windows and Ubuntu 24.04 desktop verification remain pending.
 
@@ -306,7 +360,7 @@ git status
 git add -A
 git diff --cached --stat
 git diff --cached --check
-git commit -m "Stage 10a: Add English and Turkish localization"
+git commit -m "Stage 11: Benchmark AI and add persistent game management"
 ```
 
 Use double quotes in Windows Command Prompt. If the existing repository is
@@ -315,8 +369,12 @@ or push is made by the supplied ZIP.
 
 ## Learning guides
 
+- `docs/stage11-learning-guide.md`: balanced trials, timing, atomic storage, replay and history.
+- `docs/stage11-benchmark-report.md`: results and interpretation.
+- `docs/stage11-verification.md`: current build and test report.
+
 - `docs/stage10a-learning-guide.md`: ID-based XML catalogs, live retranslation and saved preferences.
-- `docs/stage10a-verification.md`: current verification report.
+- `docs/stage10a-verification.md`: Stage 10a verification report.
 
 - `docs/stage10-learning-guide.md`: combinatorial placement counts, active
   score maps, live and historical heatmap, independent run-count oracle.
