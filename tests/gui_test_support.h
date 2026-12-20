@@ -38,6 +38,43 @@ inline void sendMouse(BoardWidget &board, QEvent::Type type, const QPointF &posi
     QCoreApplication::sendEvent(&board, &event);
 }
 
+/**
+ * @brief Drive the genuine widget's mouse hover event.
+ * @param board Board receiving the event.
+ * @param p Valid coordinate.
+ */
+inline void hover(BoardWidget &board, Coordinate p)
+{
+    sendMouse(board, QEvent::MouseMove, QRectF(board.cellRect(p)).center());
+}
+
+/**
+ * @brief Drive the genuine widget's left-click event.
+ * @param board Board receiving the event.
+ * @param p Valid coordinate.
+ */
+inline void clickCell(BoardWidget &board, Coordinate p)
+{
+    sendMouse(board, QEvent::MouseButtonPress, QRectF(board.cellRect(p)).center(), Qt::LeftButton);
+}
+
+/**
+ * @brief Capture all visible cells without inspecting the controller's game.
+ * @param board Source widget.
+ * @return Array of display states from every valid coordinate.
+ */
+inline std::array<BoardWidget::DisplayCell, 100> snapshot(const BoardWidget &board)
+{
+    std::array<BoardWidget::DisplayCell, 100> cells{};
+    std::size_t i = 0;
+    for (int row = 0; row < 10; ++row) {
+        for (int column = 0; column < 10; ++column) {
+            cells[i++] = board.displayedCell({row, column}).value_or(BoardWidget::DisplayCell::Unknown);
+        }
+    }
+    return cells;
+}
+
 } // namespace battleships::tests
 
 #endif // BATTLESHIPS_GUI_TEST_SUPPORT_H

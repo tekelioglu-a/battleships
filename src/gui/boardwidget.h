@@ -21,7 +21,8 @@ class QPainter;
  *
  * The widget owns a detached display snapshot, never a writable Board or
  * GameEngine pointer. Both the owner and enemy use this same class. The caller
- * decides which information to supply; the enemy receives only a TargetingView.
+ * decides which information to supply; during combat the enemy receives only
+ * a TargetingView, and full geometry is supplied only after authorized reveal.
  * Painting and pointer events do not implement placement or combat rules.
  */
 class BoardWidget final : public QWidget

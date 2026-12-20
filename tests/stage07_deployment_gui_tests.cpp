@@ -69,43 +69,6 @@ struct Controls
 };
 
 /**
- * @brief Drive the genuine widget's mouse hover event.
- * @param board Board receiving the event.
- * @param p Valid coordinate.
- */
-void hover(BoardWidget &board, Coordinate p)
-{
-    sendMouse(board, QEvent::MouseMove, QRectF(board.cellRect(p)).center());
-}
-
-/**
- * @brief Drive the genuine widget's left-click event.
- * @param board Board receiving the event.
- * @param p Valid coordinate.
- */
-void clickCell(BoardWidget &board, Coordinate p)
-{
-    sendMouse(board, QEvent::MouseButtonPress, QRectF(board.cellRect(p)).center(), Qt::LeftButton);
-}
-
-/**
- * @brief Capture all visible cells without inspecting the controller's game.
- * @param board Source widget.
- * @return Array of display states from every valid coordinate.
- */
-std::array<DisplayCell, 100> snapshot(const BoardWidget &board)
-{
-    std::array<DisplayCell, 100> cells{};
-    std::size_t i = 0;
-    for (int row = 0; row < 10; ++row) {
-        for (int column = 0; column < 10; ++column) {
-            cells[i++] = board.displayedCell({row, column}).value_or(DisplayCell::Unknown);
-        }
-    }
-    return cells;
-}
-
-/**
  * @brief Check exact ship-square count and absence of shots on owner snapshot.
  * @param board Owner board widget.
  * @param expectedShips Number of expected occupied squares.
@@ -257,12 +220,12 @@ void testManualConfirmation()
     CHECK(c.start->isEnabled());
     const auto complete = snapshot(*c.human);
     c.start->click();
-    CHECK(c.phase->text().contains(QStringLiteral("Fleet confirmed")));
+    CHECK(c.phase->text().contains(QStringLiteral("Your turn")));
     CHECK(!c.start->isEnabled() && !c.ship->isEnabled() && !c.rotate->isEnabled());
     CHECK(!c.clear->isEnabled() && !c.automatic->isEnabled() && !c.remove->isEnabled());
     CHECK(snapshot(*c.human) == complete);
     CHECK(!c.human->placementPreviewResult());
-    clickCell(*c.enemy, {0, 0});
+    // Stage 8 permits enemy shots now; the owner remains read-only.
     clickCell(*c.human, {0, 0});
     CHECK(snapshot(*c.human) == complete);
     checkHidden(*c.enemy);

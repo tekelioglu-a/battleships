@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.8.0 — Stage 8 (20 December 2026)
+
+- Connect enemy board clicks to GameEngine::fire and render accepted human and
+  computer shots, sunk ships and remaining counts.
+- Add a Qt-independent computer strategy interface and uniform Easy strategy
+  restricted to untargeted cells in public observations.
+- Add a single-shot Qt timer and guard computer callbacks during reset, modal
+  confirmation, game over and closure.
+- Present turn status, chronological shot log, victory/defeat and authorized
+  reveal of both fleets. Retain Stage 7 placement and all production core code.
+- Add random-policy and full-game regressions, including both GUI winners,
+  repeated/out-of-turn attempts and timer lifecycle. All nine CTest entries
+  pass in native Linux Qt Debug and Release.
+
+Remove the redundant `src/ai/.gitkeep`; the directory now has real files.
+
 ## 0.7.0 — Stage 7 (20 December 2026)
 
 - Replace the Stage 6 sample with a live, initially empty deployment GameEngine.

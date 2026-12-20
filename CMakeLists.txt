@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.16)
 
-project(battleships VERSION 0.7.0 LANGUAGES CXX)
+project(battleships VERSION 0.8.0 LANGUAGES CXX)
 
 # Use the same C++ language standard on Windows and Linux.
 set(CMAKE_CXX_STANDARD 17)
@@ -25,6 +25,18 @@ target_include_directories(battleships_core PUBLIC
     "${CMAKE_CURRENT_SOURCE_DIR}/src/core"
 )
 
+# The AI layer depends only on the public core observation/coordinate types,
+# not on any GUI or platform implementation. Headless tests use the same code.
+add_library(battleships_ai STATIC
+    src/ai/computerstrategy.h
+    src/ai/randomstrategy.h
+    src/ai/randomstrategy.cpp
+)
+target_include_directories(battleships_ai PUBLIC
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/ai"
+)
+target_link_libraries(battleships_ai PUBLIC battleships_core)
+
 # Keep the original Qt desktop application enabled by default. Turning it
 # off creates a genuinely headless build with no Qt discovery or dependency.
 option(BATTLESHIPS_BUILD_GUI "Build the Qt 6 Widgets desktop application" ON)
@@ -44,7 +56,7 @@ if(BATTLESHIPS_BUILD_GUI)
     target_include_directories(battleships_widgets PUBLIC
         "${CMAKE_CURRENT_SOURCE_DIR}/src/gui"
     )
-    target_link_libraries(battleships_widgets PUBLIC Qt6::Widgets battleships_core)
+    target_link_libraries(battleships_widgets PUBLIC Qt6::Widgets battleships_core battleships_ai)
 
     qt_add_executable(battleships src/main.cpp)
     # Suppress the separate console window on Windows, as in Stage 2.
@@ -61,7 +73,7 @@ if(BATTLESHIPS_BUILD_GUI)
     )
 endif()
 
-# One shared headless regression runner contains all four engine suites.
+# One shared headless regression runner contains all five engine/AI suites.
 # Keep the earlier CTest names so targeted regression runs remain available.
 include(CTest)
 if(BUILD_TESTING)
@@ -75,16 +87,18 @@ if(BUILD_TESTING)
         tests/stage04_rules_tests.cpp
         tests/stage05_exhaustive_tests.cpp
         tests/stage07_deployment_core_tests.cpp
+        tests/stage08_combat_core_tests.cpp
     )
-    target_link_libraries(battleships_regression_tests PRIVATE battleships_core)
+    target_link_libraries(battleships_regression_tests PRIVATE battleships_core battleships_ai)
 
     add_test(NAME stage03_core COMMAND battleships_regression_tests --suite stage03)
     add_test(NAME stage04_rules COMMAND battleships_regression_tests --suite stage04)
     add_test(NAME stage05_exhaustive COMMAND battleships_regression_tests --suite stage05)
     add_test(NAME stage07_deployment_core COMMAND battleships_regression_tests --suite stage07)
+    add_test(NAME stage08_combat_core COMMAND battleships_regression_tests --suite stage08)
     # More headroom for exhaustive Debug runs on slower target machines.
     set_tests_properties(stage03_core stage04_rules PROPERTIES TIMEOUT 60)
-    set_tests_properties(stage05_exhaustive stage07_deployment_core PROPERTIES TIMEOUT 240)
+    set_tests_properties(stage05_exhaustive stage07_deployment_core stage08_combat_core PROPERTIES TIMEOUT 240)
 
     if(BATTLESHIPS_BUILD_GUI)
         # Use the same production widget library for automated GUI regression.
@@ -118,6 +132,23 @@ if(BUILD_TESTING)
         set_tests_properties(stage07_deployment_gui PROPERTIES
             ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
             TIMEOUT 45
+        )
+
+        # Exercise the actual GUI's human/computer turns and game lifecycle.
+        add_executable(battleships_combat_tests
+            tests/stage08_combat_gui_tests.cpp
+            tests/test_support.cpp
+            tests/test_fixtures.cpp
+            tests/gui_test_support.h
+        )
+        target_link_libraries(battleships_combat_tests PRIVATE battleships_widgets)
+        if(MSVC)
+            target_compile_options(battleships_combat_tests PRIVATE /utf-8)
+        endif()
+        add_test(NAME stage08_combat_gui COMMAND battleships_combat_tests)
+        set_tests_properties(stage08_combat_gui PROPERTIES
+            ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
+            TIMEOUT 60
         )
 
         add_test(NAME stage02_smoke COMMAND battleships --smoke-test)

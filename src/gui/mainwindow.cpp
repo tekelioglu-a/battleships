@@ -4,6 +4,7 @@
 #include "types.h"
 
 #include <QAction>
+#include <QCloseEvent>
 #include <QComboBox>
 #include <QCoreApplication>
 #include <QFont>
@@ -15,25 +16,44 @@
 #include <QMenuBar>
 #include <QMessageBox>
 #include <QPushButton>
+#include <QPlainTextEdit>
 #include <QRandomGenerator>
 #include <QShortcut>
 #include <QSignalBlocker>
 #include <QStatusBar>
+#include <QStackedWidget>
+#include <QTimer>
 #include <QString>
 #include <QVBoxLayout>
+
+#include <algorithm>
 
 using namespace battleships;
 
 MainWindow::MainWindow(QWidget *parent)
-    : QMainWindow(parent), rng_(QRandomGenerator::global()->generate())
+    : MainWindow(QRandomGenerator::global()->generate(),
+                 QRandomGenerator::global()->generate(), 350, parent)
 {
+}
+
+MainWindow::MainWindow(std::uint32_t placementSeed, std::uint32_t targetingSeed,
+    int computerDelayMs, QWidget *parent)
+    : QMainWindow(parent), rng_(placementSeed), targetingRng_(targetingSeed)
+{
+    // Use one persistent Qt-owned timer, not a new queued callback per click.
+    // Tests may request zero delay; normal games allow time to see the shot.
+    computerTimer_ = new QTimer(this);
+    computerTimer_->setObjectName(QStringLiteral("computerTurnTimer"));
+    computerTimer_->setSingleShot(true);
+    computerTimer_->setInterval(std::max(0, computerDelayMs));
+    connect(computerTimer_, &QTimer::timeout, this, &MainWindow::playComputerTurn);
     setWindowTitle(tr("Naval Battle"));
     setMinimumSize(740, 540);
     resize(1100, 740);
 
     createBoards();
     createMenus();
-    refreshDeployment();
+    refreshGame();
     statusBar()->showMessage(tr("Select a ship, hover over your board, and click to place it."));
 }
 
@@ -84,7 +104,14 @@ void MainWindow::createBoards()
     addBoard(humanBoard_, tr("Your fleet"));
     addBoard(enemyBoard_, tr("Enemy waters"));
 
-    page->addWidget(createDeploymentControls(central));
+    // Keep deployment widgets alive for New Game, and display the shot log
+    // instead of disabled deployment controls throughout combat.
+    phasePanels_ = new QStackedWidget(central);
+    deploymentPanel_ = createDeploymentControls(phasePanels_);
+    battlePanel_ = createBattlePanel(phasePanels_);
+    phasePanels_->addWidget(deploymentPanel_);
+    phasePanels_->addWidget(battlePanel_);
+    page->addWidget(phasePanels_);
     auto *legend = new QLabel(
         tr("+ Valid preview   |   ! Invalid preview   |   Steel hull: ship   |   ○ Miss   |   × Hit   |   Dark hull + × Sunk"),
         central);
@@ -92,14 +119,13 @@ void MainWindow::createBoards()
     legend->setWordWrap(true);
     page->addWidget(legend);
 
-    // Only the owner board's coordinate events can initiate placement. Enemy
-    // clicks remain read-only even after confirmation; firing is Stage 8.
+    // Owner events place/inspect; opponent clicks request a human shot only
+    // when the authoritative engine permits it.
     connect(humanBoard_, &BoardWidget::cellHovered, this, &MainWindow::hoverOwnBoard);
     connect(humanBoard_, &BoardWidget::cellClicked, this, &MainWindow::placeSelected);
     connect(enemyBoard_, &BoardWidget::cellHovered, this,
         [this](int row, int column) { describeCell(*enemyBoard_, row, column); });
-    connect(enemyBoard_, &BoardWidget::cellClicked, this,
-        [this](int row, int column) { describeCell(*enemyBoard_, row, column); });
+    connect(enemyBoard_, &BoardWidget::cellClicked, this, &MainWindow::fireAtEnemy);
     setCentralWidget(central);
 }
 
@@ -138,7 +164,7 @@ QWidget *MainWindow::createDeploymentControls(QWidget *parent)
     clearButton_->setObjectName(QStringLiteral("clearFleetButton"));
     startButton_ = new QPushButton(tr("Start Battle"), panel);
     startButton_->setObjectName(QStringLiteral("startBattleButton"));
-    startButton_->setToolTip(tr("Confirm your completed fleet and prepare the battle"));
+    startButton_->setToolTip(tr("Confirm your completed fleet and begin the battle"));
     actions->addWidget(autoButton_);
     actions->addWidget(clearButton_);
     actions->addStretch(1);
@@ -155,6 +181,156 @@ QWidget *MainWindow::createDeploymentControls(QWidget *parent)
     auto *rotateShortcut = new QShortcut(QKeySequence(Qt::Key_R), this);
     connect(rotateShortcut, &QShortcut::activated, rotateButton_, &QPushButton::click);
     return panel;
+}
+
+QWidget *MainWindow::createBattlePanel(QWidget *parent)
+{
+    auto *panel = new QGroupBox(tr("Battle log"), parent);
+    auto *layout = new QVBoxLayout(panel);
+    fleetCounts_ = new QLabel(panel);
+    fleetCounts_->setObjectName(QStringLiteral("fleetCounts"));
+    fleetCounts_->setAlignment(Qt::AlignCenter);
+    layout->addWidget(fleetCounts_);
+
+    battleLog_ = new QPlainTextEdit(panel);
+    battleLog_->setObjectName(QStringLiteral("battleLog"));
+    battleLog_->setAccessibleName(tr("Chronological battle log"));
+    battleLog_->setReadOnly(true);
+    battleLog_->setLineWrapMode(QPlainTextEdit::NoWrap);
+    battleLog_->setMaximumBlockCount(static_cast<int>(GameEngine::kHistoryCapacity));
+    // Keep both square boards large even at the documented minimum size.
+    battleLog_->setFixedHeight(84);
+    layout->addWidget(battleLog_);
+    return panel;
+}
+
+QString MainWindow::turnStatus() const
+{
+    switch (game_.phase()) {
+    case GamePhase::Deployment:
+        return tr("Deploy your fleet on the left board.");
+    case GamePhase::Battle:
+        return game_.currentTurn() == PlayerSide::Human
+            ? tr("Your turn — click an untargeted square on the enemy board.")
+            : tr("Computer's turn — Easy opponent selecting a target.");
+    case GamePhase::Finished:
+        return game_.winner() == PlayerSide::Human
+            ? tr("Victory — you win! Both fleets revealed.")
+            : tr("Defeat — computer wins. Both fleets revealed.");
+    }
+    return {};
+}
+
+QString MainWindow::shotMessage(const ShotReport &report) const
+{
+    switch (report.outcome) {
+    case ShotOutcome::InvalidPlayer: return tr("Invalid player");
+    case ShotOutcome::BattleNotActive: return tr("Battle is not active");
+    case ShotOutcome::WrongTurn: return tr("Wait for your turn");
+    case ShotOutcome::InvalidCoordinate: return tr("Target is outside the board");
+    case ShotOutcome::FleetIncomplete: return tr("Fleet incomplete");
+    case ShotOutcome::FleetDestroyed: return tr("Fleet already destroyed");
+    case ShotOutcome::AlreadyTargeted: return tr("Square already targeted — choose another");
+    case ShotOutcome::Miss: return tr("Miss");
+    case ShotOutcome::Hit: return tr("Hit");
+    case ShotOutcome::Sunk:
+        if (report.sunkShip) {
+            return tr("Sunk %1 (%2 squares)").arg(shipName(report.sunkShip->type()))
+                .arg(report.sunkShip->length());
+        }
+        return tr("Sunk");
+    }
+    return tr("Shot rejected");
+}
+
+void MainWindow::appendLastShot()
+{
+    // The engine records only accepted shots. Format that same public record;
+    // do not maintain another mutable shot history in the controller.
+    const auto count = game_.shotCount();
+    if (count == 0U) {
+        return;
+    }
+    const auto record = game_.historyAt(count - 1U);
+    if (!record) {
+        return;
+    }
+    const auto actor = record->attacker == PlayerSide::Human ? tr("You") : tr("Computer");
+    battleLog_->appendPlainText(tr("%1. %2 → %3: %4")
+        .arg(static_cast<int>(count))
+        .arg(actor, BoardWidget::coordinateLabel(record->target), shotMessage(record->report)));
+}
+
+bool MainWindow::submitShot(PlayerSide side, Coordinate target)
+{
+    // Revalidate every requested move through the real engine, including
+    // duplicate/out-of-turn coordinates; rejected moves must not be logged.
+    const auto report = game_.fire(side, target);
+    if (!report.accepted()) {
+        statusBar()->showMessage(shotMessage(report));
+        return false;
+    }
+    appendLastShot();
+    refreshGame();
+    const auto actor = side == PlayerSide::Human ? tr("You") : tr("Computer");
+    const auto summary = tr("%1 → %2: %3")
+        .arg(actor, BoardWidget::coordinateLabel(target), shotMessage(report));
+    if (game_.phase() == GamePhase::Finished) {
+        computerTimer_->stop(); // No retaliation after a winning shot.
+        humanBoard_->clearInteraction();
+        enemyBoard_->clearInteraction();
+        statusBar()->showMessage(tr("%1    %2").arg(summary, turnStatus()));
+    } else {
+        statusBar()->showMessage(summary);
+    }
+    return true;
+}
+
+void MainWindow::fireAtEnemy(int row, int column)
+{
+    if (resetting_ || closing_) {
+        return;
+    }
+    if (game_.phase() != GamePhase::Battle) {
+        describeCell(*enemyBoard_, row, column);
+        return;
+    }
+    // Engine enforces that only the human's turn and an untargeted coordinate
+    // may be accepted. A valid non-winning move transfers the turn to Easy AI.
+    if (submitShot(PlayerSide::Human, {row, column})) {
+        scheduleComputerTurn();
+    }
+}
+
+void MainWindow::scheduleComputerTurn()
+{
+    if (!resetting_ && !closing_ && game_.phase() == GamePhase::Battle
+        && game_.currentTurn() == PlayerSide::Computer && !computerTimer_->isActive()) {
+        computerTimer_->start(); // Single-shot: one accepted move, never a loop.
+    }
+}
+
+void MainWindow::playComputerTurn()
+{
+    // A stale event or a callback inside a reset/close dialog is harmless.
+    if (resetting_ || closing_ || game_.phase() != GamePhase::Battle
+        || game_.currentTurn() != PlayerSide::Computer) {
+        return;
+    }
+
+    const auto view = game_.targetingView(PlayerSide::Computer);
+    const auto target = view ? strategy_.selectTarget(*view, targetingRng_) : std::nullopt;
+    if (!target) {
+        // This cannot occur in a legal unfinished game: all squares fired
+        // would imply all ships sunk. Report rather than fabricate a shot.
+        statusBar()->showMessage(tr("No legal computer target remains. Start a new game."));
+        return;
+    }
+    // The identical GameEngine::fire path applies damage and alternates turns.
+    // Do not retry rejected shots: a rejection would indicate an invariant error.
+    if (!submitShot(PlayerSide::Computer, *target)) {
+        statusBar()->showMessage(tr("Computer target was rejected. Start a new game."));
+    }
 }
 
 std::optional<ShipType> MainWindow::selectedShip() const
@@ -198,13 +374,19 @@ QString MainWindow::placementMessage(PlacementResult result) const
  * Derive every visible state from the real GameEngine and its phase rather
  * than maintaining parallel placed flags or counting clicks in the GUI.
  */
-void MainWindow::refreshDeployment()
+void MainWindow::refreshGame()
 {
     const auto *own = game_.boardForOwner(PlayerSide::Human);
     const auto target = game_.targetingView(PlayerSide::Human);
     if (own && target) {
         humanBoard_->setOwnerBoard(*own);
-        enemyBoard_->setTargetingView(*target);
+        if (game_.finalReveal(PlayerSide::Computer)) {
+            // The engine explicitly authorizes reveal only at Finished.
+            // Copy full geometry now so surviving enemy hulls can be drawn.
+            enemyBoard_->setOwnerBoard(*game_.boardForOwner(PlayerSide::Computer));
+        } else {
+            enemyBoard_->setTargetingView(*target);
+        }
     }
     const bool editing = game_.phase() == GamePhase::Deployment;
     {
@@ -233,8 +415,17 @@ void MainWindow::refreshDeployment()
             .arg(static_cast<int>(own ? own->deployedShipCount() : 0U))
             .arg(static_cast<int>(kFleetShipCount)));
     } else {
-        phaseLabel_->setText(tr("Fleet confirmed — battle ready. Interactive firing follows in Stage 8."));
+        phaseLabel_->setText(turnStatus());
     }
+    phasePanels_->setCurrentWidget(editing ? deploymentPanel_ : battlePanel_);
+    // Enemy remaining ships is a public count derived only from sunk reports.
+    const auto sunk = target ? std::count_if(target->sunkShips.begin(), target->sunkShips.end(),
+        [](const auto &ship) { return ship.has_value(); }) : 0;
+    fleetCounts_->setText(tr("Your ships remaining: %1     |     Enemy ships remaining: %2")
+        .arg(static_cast<int>(own ? own->remainingShipCount() : 0U))
+        .arg(static_cast<int>(kFleetShipCount) - static_cast<int>(sunk)));
+    enemyBoard_->setCursor(game_.currentTurn() == PlayerSide::Human
+                           ? Qt::CrossCursor : Qt::ArrowCursor);
     refreshPreview();
 }
 
@@ -246,7 +437,7 @@ void MainWindow::selectionChanged()
     // Existing ships inherit their original orientation; unplaced ones default
     // to horizontal. A proposed rotation remains a preview until a click.
     orientation_ = ship ? ship->orientation() : Orientation::Horizontal;
-    refreshDeployment();
+    refreshGame();
 }
 
 void MainWindow::selectNextUndeployed()
@@ -272,7 +463,7 @@ void MainWindow::rotateSelected()
     }
     orientation_ = orientation_ == Orientation::Horizontal
         ? Orientation::Vertical : Orientation::Horizontal;
-    refreshDeployment();
+    refreshGame();
     if (!hovered_.isValid()) {
         statusBar()->showMessage(tr("Direction changed; hover over your board to preview."));
     }
@@ -328,7 +519,7 @@ void MainWindow::placeSelected(int row, int column)
     if (!wasPlaced) {
         selectNextUndeployed();
     }
-    refreshDeployment();
+    refreshGame();
     statusBar()->showMessage(tr("%1 %2 at %3.")
         .arg(shipName(*type), wasPlaced ? tr("moved") : tr("placed"),
              BoardWidget::coordinateLabel(origin)));
@@ -338,7 +529,7 @@ void MainWindow::removeSelected()
 {
     const auto type = selectedShip();
     if (type && game_.removeShip(PlayerSide::Human, *type)) {
-        refreshDeployment();
+        refreshGame();
         statusBar()->showMessage(tr("%1 returned to the undeployed fleet.").arg(shipName(*type)));
     }
 }
@@ -361,7 +552,7 @@ void MainWindow::clearPlacement()
 {
     if (game_.clearFleet(PlayerSide::Human)) {
         resetSelection();
-        refreshDeployment();
+        refreshGame();
         statusBar()->showMessage(tr("Fleet cleared. Select a ship to place."));
     }
 }
@@ -373,8 +564,8 @@ void MainWindow::confirmFleet()
         return; // Even a directly invoked slot must respect the start gate.
     }
     // Deploy computer only after explicit human confirmation. The same
-    // generator and engine validation apply to both sides, and no full enemy
-    // board is ever passed to the presentation layer.
+    // generator and engine validation apply to both sides. During active combat
+    // the enemy presentation receives only the sanitized targeting view.
     if (!game_.autoDeployFleet(PlayerSide::Computer, rng_)
         || game_.startBattle() != StartResult::Started) {
         statusBar()->showMessage(tr("Battle could not be prepared. Review your fleet."));
@@ -383,8 +574,9 @@ void MainWindow::confirmFleet()
     hovered_ = {};
     humanBoard_->clearInteraction();
     enemyBoard_->clearInteraction();
-    refreshDeployment();
-    statusBar()->showMessage(tr("Fleet confirmed. The human has the first turn; firing is added in Stage 8."));
+    refreshGame();
+    battleLog_->clear();
+    statusBar()->showMessage(turnStatus());
 }
 
 void MainWindow::resetSelection()
@@ -399,29 +591,51 @@ void MainWindow::resetSelection()
 
 void MainWindow::requestNewGame()
 {
+    if (resetting_ || closing_) {
+        return;
+    }
+    // A modal QMessageBox runs a nested event loop. Pause the one owned timer
+    // before opening it so cancelling never permits an unexpected old shot.
+    resetting_ = true;
+    computerTimer_->stop();
+
     const auto *own = game_.boardForOwner(PlayerSide::Human);
-    if ((own && own->deployedShipCount() != 0U) || game_.phase() != GamePhase::Deployment) {
-        // New Game is destructive: ask before replacing a partial/confirmed fleet.
+    if (game_.phase() != GamePhase::Finished
+        && ((own && own->deployedShipCount() != 0U) || game_.phase() != GamePhase::Deployment)) {
         const auto choice = QMessageBox::question(this, tr("New Game"),
             tr("Discard the current fleet and begin a new game?"),
             QMessageBox::Yes | QMessageBox::No, QMessageBox::No);
         if (choice != QMessageBox::Yes) {
+            resetting_ = false;
+            scheduleComputerTurn(); // Resume exactly one pending turn if appropriate.
             return;
         }
     }
+    if (closing_) {
+        resetting_ = false;
+        return;
+    }
     game_.reset();
+    battleLog_->clear();
     resetSelection();
-    refreshDeployment();
+    resetting_ = false;
+    refreshGame();
     statusBar()->showMessage(tr("New game. Select a ship to place."));
+}
+
+void MainWindow::closeEvent(QCloseEvent *event)
+{
+    // Both shutdown and New Game must invalidate pending computer actions.
+    closing_ = true;
+    computerTimer_->stop();
+    QMainWindow::closeEvent(event);
 }
 
 void MainWindow::describeCell(const BoardWidget &board, int row, int column)
 {
     const Coordinate coordinate{row, column};
     if (!coordinate.isValid()) {
-        statusBar()->showMessage(game_.phase() == GamePhase::Deployment
-            ? tr("Deploy your fleet on the left board.")
-            : tr("Fleet confirmed. Interactive firing follows in Stage 8."));
+        statusBar()->showMessage(turnStatus());
         return;
     }
     statusBar()->showMessage(tr("%1 — %2: %3")
@@ -462,7 +676,7 @@ void MainWindow::createMenus()
 /*
  * Preserve the original Help dialogue and obtain the board dimensions, ship
  * count and lengths from the new shared domain constants. The remainder of
- * the rules describes the headless combat engine; interactive gameplay follows later.
+ * the rules describes the now-playable combat and Easy computer strategy.
  */
 void MainWindow::showRules()
 {
@@ -477,7 +691,7 @@ void MainWindow::showRules()
            "The human player fires first. Players alternate after every "
            "valid shot, whether it hits or misses. Repeated shots are not allowed.\n\n"
            "The first player to sink all five opposing ships wins.\n\n"
-           "Deploy your fleet manually or automatically, then select Start Battle.\nInteractive firing will be added in Stage 8.")
+           "Deploy your fleet manually or automatically, then select Start Battle.\nClick an untargeted enemy square on your turn. The Easy opponent picks random untargeted squares.")
             // Keep the existing translatable rules help, but derive numerical
             // values from the core instead of maintaining a second rule table.
             .arg(battleships::kBoardRows)
@@ -496,7 +710,7 @@ void MainWindow::showAbout()
         this,
         tr("About Naval Battle"),
         tr("Naval Battle %1\n"
-           "Stage 7 — Fleet deployment\n\n"
+           "Stage 8 — Basic playable game\n\n"
            "A desktop naval strategy game developed in C++17 with Qt 6 Widgets.")
             .arg(QCoreApplication::applicationVersion()));
 }

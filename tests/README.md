@@ -1,6 +1,6 @@
 # Engine regression tests
 
-All engine tests reside in one standard C++17 executable, `battleships_regression_tests`,
+All engine and AI tests reside in one standard C++17 executable, `battleships_regression_tests`,
 with no Qt or display dependency. All checks remain enabled in Release even
 when NDEBUG is defined. Failure diagnostics identify the case, source file,
 line and expression; a failing run returns exit code 1.
@@ -13,10 +13,11 @@ line and expression; a failing run returns exit code 1.
 | stage04_rules | --suite stage04 | 6 | 113,607 |
 | stage05_exhaustive | --suite stage05 | 7 | 15,227,849 |
 | stage07_deployment_core | --suite stage07 | 3 | 464,779 |
-| All engine suites | no arguments | 21 | 15,901,102 |
+| stage08_combat_core | --suite stage08 | 2 | 254,715 |
+| All engine/AI suites | no arguments | 23 | 16,155,817 |
 
 All earlier CTest names are retained. Running the engine executable once
-with no arguments is equivalent to running the four headless CTest suites.
+with no arguments is equivalent to running the five headless CTest suites.
 
 ### Stage 3
 
@@ -62,6 +63,17 @@ five-ship fleet arrangement, integer argument, or complete sequence of shots.
 | stage07.generated_fleets | 90,205 | 512 generated fleets over 256 seeds and both owners, independent geometry checks, same-seed repeatability in this implementation. |
 | Total | 464,779 | Zero failures in Debug and Release. |
 
+### Stage 8 core combat regression
+
+| Case | Checks | Scope |
+|---|---:|---|
+| stage08.legal_random_candidates | 38,857 | Every possible sole unknown square, exhaustion, 128 complete 100-square permutations, independence from prior hit/miss outcomes. |
+| stage08.complete_random_games | 215,858 | 64 seeded complete randomized games; legal deployment, alternative turns, accepted history, no repeated targets, secrecy, win and reset. |
+| Total | 254,715 | Zero failures on the verification host. |
+
+Counts for randomized complete games may differ across standard-library
+implementations because their distribution mapping may differ.
+
 ### Stage 6 graphical board regression
 
 The separate `battleships_board_tests` executable links the actual
@@ -94,6 +106,24 @@ common GUI event/painting helpers. CTest name: `stage07_deployment_gui`.
 
 The same test passed at QT_SCALE_FACTOR=1.5. These cases do not require QtTest.
 
+### Stage 8 combat GUI regression
+
+The `battleships_combat_tests` executable tests the real MainWindow and
+BoardWidget using Qt mouse events, an independent test-owned reference
+engine, seeded random streams and public visible controls. CTest:
+`stage08_combat_gui`.
+
+| Case | Checks | Scope |
+|---|---:|---|
+| stage08.human_victory | 7,444 | Full game, both boards compared for every accepted shot, log, counts, out-of-turn/repeated clicks, final reveal and game-over reset. |
+| stage08.computer_victory | 42,190 | Full game with computer win and surviving enemy ships revealed; same board and log comparisons. |
+| stage08.timer_lifecycle | 14 | Cancel/accept restart while awaiting computer; close while pending. |
+| Total | 49,648 | Zero failures on the verification host. |
+
+Optional `--snapshot PATH` adds one check. The winning scenario and exact
+check counts depend on the library's random mapping. No private MainWindow
+engine is retrieved by tests.
+
 ### GUI smoke
 
 The retained `stage02_smoke` CTest case is registered when BATTLESHIPS_BUILD_GUI
@@ -103,14 +133,14 @@ and triggers Exit. It is separate from the engine regression count.
 ## Running the tests
 
 Run the regression executable with no arguments for all cases, or use
-`--suite stage03`, `--suite stage04`, `--suite stage05`, `--suite stage07`, `--list` or `--help`.
+`--suite stage03`, `--suite stage04`, `--suite stage05`, `--suite stage07`, `--suite stage08`, `--list` or `--help`.
 
 ```sh
 ctest --test-dir build-debug --output-on-failure
 ctest --test-dir build-release --output-on-failure
-ctest --test-dir build-debug -R '^stage07_deployment_' --output-on-failure
+ctest --test-dir build-debug -R '^stage08_combat_' --output-on-failure
 ```
 
 For multi-config generators, add `-C Debug` or `-C Release`.
 See the root README for full/independent build instructions and
-`docs/stage07-verification.md` for recorded outcomes.
+`docs/stage08-verification.md` for recorded outcomes.

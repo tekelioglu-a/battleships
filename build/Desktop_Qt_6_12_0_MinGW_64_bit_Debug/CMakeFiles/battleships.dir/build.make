@@ -97,6 +97,7 @@ battleships.exe: C:/Qt/6.12.0/mingw_64/lib/libQt6Widgets.a
 battleships.exe: C:/Qt/6.12.0/mingw_64/lib/libQt6Gui.a
 battleships.exe: C:/Qt/6.12.0/mingw_64/lib/libQt6Core.a
 battleships.exe: C:/Qt/6.12.0/mingw_64/lib/libQt6EntryPoint.a
+battleships.exe: libbattleships_ai.a
 battleships.exe: libbattleships_core.a
 battleships.exe: battleships.exe.manifest
 battleships.exe: CMakeFiles/battleships.dir/linkLibs.rsp

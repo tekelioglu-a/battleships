@@ -2,9 +2,11 @@
 #define BATTLESHIPS_MAINWINDOW_H
 
 #include "gameengine.h"
+#include "randomstrategy.h"
 
 #include <QMainWindow>
 
+#include <cstdint>
 #include <optional>
 #include <random>
 
@@ -12,13 +14,17 @@ class BoardWidget;
 class QComboBox;
 class QLabel;
 class QPushButton;
+class QPlainTextEdit;
+class QStackedWidget;
+class QTimer;
+class QCloseEvent;
 
 /**
- * @brief Qt presentation and controller for interactive fleet deployment.
+ * @brief Qt presentation and controller for deployment and turn-based combat.
  *
  * The window owns the actual GameEngine. The reusable board widgets receive
  * detached display snapshots. Rules, validation, editing and automatic fleet
- * generation remain in the standard C++ core; only the controller submit
+ * generation remain in the standard C++ core; only the controller submits
  * actions and coordinate UI state with the game phase.
  */
 class MainWindow final : public QMainWindow
@@ -31,6 +37,25 @@ public:
      * @param parent Optional parent widget.
      */
     explicit MainWindow(QWidget *parent = nullptr);
+
+    /**
+     * @brief Construct the same production window with explicit independent seeds.
+     * @param placementSeed Seed for random fleet deployment.
+     * @param targetingSeed Seed for the computer targeting strategy.
+     * @param computerDelayMs Nonnegative delay before the computer acts.
+     * @param parent Optional parent widget.
+     *
+     * Repeatable seeds and zero delay allow deterministic end-to-end tests.
+     */
+    MainWindow(std::uint32_t placementSeed, std::uint32_t targetingSeed,
+        int computerDelayMs, QWidget *parent = nullptr);
+
+protected:
+    /**
+     * @brief Stop pending computer action before closing the game window.
+     * @param event Qt close event.
+     */
+    void closeEvent(QCloseEvent *event) override;
 
 private:
     /**
@@ -48,7 +73,58 @@ private:
     /**
      * @brief Refresh snapshots, fleet list, counts and phase-dependent controls.
      */
-    void refreshDeployment();
+    void refreshGame();
+
+    /**
+     * @brief Create the battle phase's live remaining-ship counts and shot log.
+     * @param parent Owning stacked widget.
+     * @return Battle information panel.
+     */
+    QWidget *createBattlePanel(QWidget *parent);
+
+    /**
+     * @brief Process a click on the opposing board using the engine's fire API.
+     * @param row Zero-based target row.
+     * @param column Zero-based target column.
+     */
+    void fireAtEnemy(int row, int column);
+
+    /**
+     * @brief Start one owned single-shot timer if it is the computer's turn.
+     */
+    void scheduleComputerTurn();
+
+    /**
+     * @brief Select and submit one computer shot, with lifecycle guards.
+     */
+    void playComputerTurn();
+
+    /**
+     * @brief Submit a shot and update log, snapshots, phase and victory.
+     * @param side Attempting shooter.
+     * @param target Candidate coordinate.
+     * @return True if the engine accepted the shot.
+     */
+    [[nodiscard]] bool submitShot(battleships::PlayerSide side,
+        battleships::Coordinate target);
+
+    /**
+     * @brief Format the public result of an accepted or rejected shot.
+     * @param report Result including announced sunk geometry, if any.
+     * @return Localized outcome including sunk identity and length.
+     */
+    [[nodiscard]] QString shotMessage(const battleships::ShotReport &report) const;
+
+    /**
+     * @brief Append a newly accepted move from authoritative public history.
+     */
+    void appendLastShot();
+
+    /**
+     * @brief Return persistent instructions matching the current phase/turn.
+     * @return Localized guidance or final result.
+     */
+    [[nodiscard]] QString turnStatus() const;
 
     /**
      * @brief Read the selected canonical fleet identity from the combo box.
@@ -121,8 +197,7 @@ private:
 
     /**
      * @brief Validate complete human fleet, auto-deploy opponent and start battle.
-     *
-     * Stage 7 intentionally does not submit shots or run a computer strategy.
+
      */
     void confirmFleet();
 
@@ -160,12 +235,22 @@ private:
     void showAbout();
 
     battleships::GameEngine game_; // Single authoritative live game.
-    std::mt19937 rng_; // Seeded once; consumed by both automatic fleets.
+    std::mt19937 rng_; // Independent placement stream for both fleets.
+    std::mt19937 targetingRng_; // Separate targeting stream, never exposes deployment seed.
+    battleships::RandomStrategy strategy_; // Easy strategy, replaceable via common interface.
+    QTimer *computerTimer_ = nullptr; // Owned single-shot timer for exactly one computer turn.
+    bool resetting_ = false; // Prevent nested confirmation from advancing combat.
+    bool closing_ = false; // No computer actions after close.
     battleships::Orientation orientation_ = battleships::Orientation::Horizontal;
     battleships::Coordinate hovered_{};
 
     BoardWidget *humanBoard_ = nullptr; // Owned by Qt's parent hierarchy.
     BoardWidget *enemyBoard_ = nullptr;
+    QStackedWidget *phasePanels_ = nullptr;
+    QWidget *deploymentPanel_ = nullptr;
+    QWidget *battlePanel_ = nullptr;
+    QLabel *fleetCounts_ = nullptr;
+    QPlainTextEdit *battleLog_ = nullptr;
     QComboBox *shipSelector_ = nullptr;
     QLabel *phaseLabel_ = nullptr;
     QLabel *orientationLabel_ = nullptr;
