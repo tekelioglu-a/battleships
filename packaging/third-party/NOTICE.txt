@@ -1,0 +1,24 @@
+Third-party runtime information
+
+Naval Battle is separate from the Qt libraries. The Windows distribution
+uses dynamically linked Qt libraries and compiler/runtime libraries.
+Qt open-source modules are available under their applicable licenses,
+including LGPL-3.0; GNU runtime libraries may have additional exceptions.
+Multimedia backend and dependent libraries have their respective licenses.
+The GNU license texts here are reference copies, not a complete binary-
+specific licensing manifest.
+
+The Linux DEB depends on distribution-provided Qt libraries, which APT
+installs from the configured repositories; their copyright files are
+maintained under /usr/share/doc/<package>/copyright.
+
+Before distributing a Windows build, the distributor must identify the exact
+bundled libraries, preserve their copyright and license notices, and provide
+the corresponding source and any materials required by applicable terms.
+Do not assume that these general upstream links alone meet those obligations.
+Do not restrict replacement or debugging of LGPL-covered libraries.
+
+Qt 6.8.3 source: https://download.qt.io/archive/qt/6.8/6.8.3/submodules/
+Qt licensing: https://www.qt.io/development/open-source-lgpl-obligations
+GCC runtime exception: https://www.gnu.org/licenses/gcc-exception-3.1.html
+FFmpeg: https://ffmpeg.org/legal.html

@@ -1,9 +1,16 @@
 # Naval Battle (battleships)
 
-Stage 12 maintenance update — Version 0.12.1
+Stage 13 — Version 0.13.0
 
 An original cross-platform desktop naval strategy game developed in C++17,
 Qt 6 Widgets, Qt Multimedia and CMake, with one human player versus the computer.
+
+## Stage 13 — Distribution (0.13.0)
+
+The GUI application can now be packaged for installation without a Qt SDK.
+See [distribution instructions](docs/STAGE13_DISTRIBUTION.md) for the native
+Windows MSI/EXE and Ubuntu 24.04 DEB build, test and installation procedures.
+The source-only headless build is unchanged.
 
 ## Stage 12 maintenance update (0.12.1)
 

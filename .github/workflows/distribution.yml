@@ -1,0 +1,83 @@
+name: Stage 13 distribution packages
+on:
+  push:
+    branches: [stage13-packaging-0.13.0]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.8.3'
+          arch: win64_mingw
+          modules: qtmultimedia
+          tools: 'tools_mingw1310,qt.tools.win64_mingw1310'
+      - name: Build and test both configurations and generate MSI and EXE
+        shell: pwsh
+        run: |
+          $QtRoot = (Resolve-Path "$env:Qt6_DIR/../..").Path
+          $Mingw = "$QtRoot/Tools/mingw1310_64/bin"
+          if (!(Test-Path "$Mingw/g++.exe")) { throw "Matching Qt MinGW not found at $Mingw" }
+          $env:Path = "$Mingw;$env:WIX/bin;$env:Path"
+          ./packaging/build-windows.ps1 -Cxx "$Mingw/g++.exe" -Jobs 2
+      - name: Verify installation and removal using both formats
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $msi = (Get-ChildItem dist -Filter *.msi).FullName
+          $exe = (Get-ChildItem dist -Filter *-Setup.exe).FullName
+          $game = Join-Path $env:ProgramFiles "Naval Battle/bin/battleships.exe"
+          # Do not allow the installed application to accidentally use the SDK.
+          $env:Path = "$env:SystemRoot\System32;$env:SystemRoot"
+          Remove-Item Env:QT_PLUGIN_PATH,Env:QML2_IMPORT_PATH,Env:QML_IMPORT_PATH -ErrorAction SilentlyContinue
+          $env:QT_QPA_PLATFORM = "offscreen"
+          function Run([string]$program,[string]$argsLine) {
+            $p = Start-Process -FilePath $program -ArgumentList $argsLine -Wait -PassThru
+            if ($p.ExitCode -ne 0) { throw "$program exit code $($p.ExitCode)" }
+          }
+          Run msiexec.exe "/i `"$msi`" /qn /norestart /l*v `"$PWD/dist/msi-install.log`""
+          if (!(Test-Path $game)) { throw "Installed game missing: $game" }
+          Run $game "--smoke-test"
+          Run msiexec.exe "/x `"$msi`" /qn /norestart"
+          if (Test-Path $game) { throw "MSI uninstall left application binary" }
+          Run $exe "/S"
+          Run $game "--smoke-test"
+          Run msiexec.exe "/x `"$msi`" /qn /norestart"
+          if (Test-Path $game) { throw "EXE installation uninstall left application binary" }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Battleships-Windows-x64
+          path: |
+            dist/*.msi
+            dist/*-Setup.exe
+          if-no-files-found: error
+          retention-days: 30
+  ubuntu:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install developer dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build g++ qt6-base-dev qt6-multimedia-dev libxkbcommon-dev dpkg-dev
+      - name: Build, test and package
+        env:
+          BATTLESHIPS_DEB_REVISION: '1ubuntu24.04'
+        run: ./packaging/build-linux.sh
+      - name: Test package installation and removal
+        run: |
+          dpkg-deb -I dist/*.deb
+          sudo apt-get install -y ./dist/*.deb
+          QT_QPA_PLATFORM=offscreen /usr/bin/battleships --smoke-test
+          sudo apt-get remove -y battleships
+          test ! -e /usr/bin/battleships
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Battleships-Ubuntu-24.04-amd64
+          path: dist/*.deb
+          if-no-files-found: error
+          retention-days: 30

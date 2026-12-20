@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.16)
 
-project(battleships VERSION 0.12.1 LANGUAGES CXX)
+project(battleships VERSION 0.13.0 LANGUAGES CXX)
 
 # Use the same C++ language standard on Windows and Linux.
 set(CMAKE_CXX_STANDARD 17)
@@ -266,4 +266,11 @@ if(BUILD_TESTING)
             TIMEOUT 15
         )
     endif()
+endif()
+
+# Distribution is an opt-in extension of the GUI build. Headless builds and
+# normal developer builds never need installer tools or a newer Qt SDK.
+option(BATTLESHIPS_ENABLE_PACKAGING "Enable native distribution packages" OFF)
+if(BATTLESHIPS_BUILD_GUI AND BATTLESHIPS_ENABLE_PACKAGING)
+    include(cmake/Distribution.cmake)
 endif()

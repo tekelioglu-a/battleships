@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.13.0 — Stage 13 (20 December 2026)
+
+- Add optional CMake installation rules and platform-native packaging.
+- Deploy Qt and compiler runtimes with the Windows MSI; wrap it in a setup EXE.
+- Build a Debian package with automatically calculated library dependencies.
+- Install a Linux desktop menu entry and original application icon.
+- Build and test Debug and Release in isolated GitHub Actions jobs.
+- Preserve the game engine, visual assets, preferences and translations.
+
 ## 0.12.1 — Stage 12 maintenance update (20 December 2026)
 
 - Fit the initial client to the available screen, conserve vertical space,

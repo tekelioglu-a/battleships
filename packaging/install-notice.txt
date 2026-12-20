@@ -1,0 +1,9 @@
+Naval Battle / Amiral Batti
+Developer: Karen Buyukasikoglu
+Copyright (C) 2026.
+
+Installing the application does not change its copyright.
+Third-party runtime libraries have their own license terms and notices;
+see the third-party directory installed alongside the application.
+This notice does not impose restrictions on the rights granted by those
+third-party licenses. No new application license is granted by this notice.

@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Naval Battle
+Name[tr]=Amiral Battı
+Comment=Play a naval strategy game against the computer
+Comment[tr]=Bilgisayara karşı Amiral Battı oynayın
+Exec=battleships
+Icon=battleships
+Terminal=false
+Categories=Game;BoardGame;
