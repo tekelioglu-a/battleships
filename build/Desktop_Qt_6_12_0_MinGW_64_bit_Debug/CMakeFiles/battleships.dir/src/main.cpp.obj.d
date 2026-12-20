@@ -153,10 +153,10 @@ CMakeFiles/battleships.dir/src/main.cpp.obj: \
  C:/QtProjects/battleships/src/ai/difficulty.h \
  C:/QtProjects/battleships/src/ai/computerstrategy.h \
  C:/QtProjects/battleships/src/core/board.h \
- C:/Qt/6.12.0/mingw_64/include/QtWidgets/QMainWindow \
- C:/Qt/6.12.0/mingw_64/include/QtWidgets/qmainwindow.h \
- C:/Qt/6.12.0/mingw_64/include/QtWidgets/qtwidgetsglobal.h \
- C:/Qt/6.12.0/mingw_64/include/QtGui/qtguiglobal.h \
+ C:\QtProjects\battleships\src\gui/localization.h \
+ C:/Qt/6.12.0/mingw_64/include/QtCore/QString \
+ C:/Qt/6.12.0/mingw_64/include/QtCore/qstring.h \
+ C:/Qt/6.12.0/mingw_64/include/QtCore/qchar.h \
  C:/Qt/6.12.0/mingw_64/include/QtCore/qglobal.h \
  C:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/utility \
  C:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/bits/stl_relops.h \
@@ -221,14 +221,6 @@ CMakeFiles/battleships.dir/src/main.cpp.obj: \
  C:/Qt/6.12.0/mingw_64/include/QtCore/qtresource.h \
  C:/Qt/6.12.0/mingw_64/include/QtCore/qttranslation.h \
  C:/Qt/6.12.0/mingw_64/include/QtCore/qversiontagging.h \
- C:/Qt/6.12.0/mingw_64/include/QtGui/qtgui-config.h \
- C:/Qt/6.12.0/mingw_64/include/QtGui/qtguiexports.h \
- C:/Qt/6.12.0/mingw_64/include/QtWidgets/qtwidgets-config.h \
- C:/Qt/6.12.0/mingw_64/include/QtWidgets/qtwidgetsexports.h \
- C:/Qt/6.12.0/mingw_64/include/QtWidgets/qwidget.h \
- C:/Qt/6.12.0/mingw_64/include/QtGui/qwindowdefs.h \
- C:/Qt/6.12.0/mingw_64/include/QtCore/qobjectdefs.h \
- C:/Qt/6.12.0/mingw_64/include/QtCore/qnamespace.h \
  C:/Qt/6.12.0/mingw_64/include/QtCore/qcompare.h \
  C:/Qt/6.12.0/mingw_64/include/QtCore/qstdlibdetection.h \
  C:/Qt/6.12.0/mingw_64/include/QtCore/qcomparehelpers.h \
@@ -240,16 +232,25 @@ CMakeFiles/battleships.dir/src/main.cpp.obj: \
  C:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/bits/hashtable_policy.h \
  C:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/bits/node_handle.h \
  C:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/bits/erase_if.h \
+ C:/Qt/6.12.0/mingw_64/include/QtCore/qbytearray.h \
+ C:/Qt/6.12.0/mingw_64/include/QtCore/qrefcount.h \
+ C:/Qt/6.12.0/mingw_64/include/QtCore/qnamespace.h \
  C:/Qt/6.12.0/mingw_64/include/QtCore/qtmetamacros.h \
- C:/Qt/6.12.0/mingw_64/include/QtCore/qobjectdefs_impl.h \
- C:/Qt/6.12.0/mingw_64/include/QtCore/qfunctionaltools_impl.h \
- C:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/memory \
- C:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/bits/stl_raw_storage_iter.h \
- C:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/bits/align.h \
- C:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/bits/unique_ptr.h \
- C:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/bits/shared_ptr.h \
- C:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/bits/shared_ptr_base.h \
- C:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/bits/allocated_ptr.h \
+ C:/Qt/6.12.0/mingw_64/include/QtCore/qarraydata.h \
+ C:/Qt/6.12.0/mingw_64/include/QtCore/qpair.h \
+ C:/Qt/Tools/mingw1310_64/x86_64-w64-mingw32/include/string.h \
+ C:/Qt/Tools/mingw1310_64/x86_64-w64-mingw32/include/sec_api/string_s.h \
+ C:/Qt/6.12.0/mingw_64/include/QtCore/qarraydatapointer.h \
+ C:/Qt/6.12.0/mingw_64/include/QtCore/qarraydataops.h \
+ C:/Qt/6.12.0/mingw_64/include/QtCore/qcontainertools_impl.h \
+ C:/Qt/6.12.0/mingw_64/include/QtCore/qxptype_traits.h \
+ C:/Qt/6.12.0/mingw_64/include/QtCore/q23type_traits.h \
+ C:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/cstring \
+ C:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/iterator \
+ C:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/bits/stream_iterator.h \
+ C:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/bits/streambuf_iterator.h \
+ C:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/streambuf \
+ C:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/bits/ios_base.h \
  C:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/ext/atomicity.h \
  C:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/x86_64-w64-mingw32/bits/gthr.h \
  C:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/x86_64-w64-mingw32/bits/gthr-default.h \
@@ -267,37 +268,23 @@ CMakeFiles/battleships.dir/src/main.cpp.obj: \
  C:/Qt/Tools/mingw1310_64/x86_64-w64-mingw32/include/pthread_compat.h \
  C:/Qt/Tools/mingw1310_64/x86_64-w64-mingw32/include/pthread_unistd.h \
  C:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/x86_64-w64-mingw32/bits/atomic_word.h \
- C:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/ext/concurrence.h \
- C:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/bits/shared_ptr_atomic.h \
- C:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/backward/auto_ptr.h \
- C:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/pstl/glue_memory_defs.h \
- C:/Qt/6.12.0/mingw_64/include/QtGui/qwindowdefs_win.h \
- C:/Qt/6.12.0/mingw_64/include/QtCore/qobject.h \
- C:/Qt/6.12.0/mingw_64/include/QtCore/qstring.h \
- C:/Qt/6.12.0/mingw_64/include/QtCore/qchar.h \
- C:/Qt/6.12.0/mingw_64/include/QtCore/qbytearray.h \
- C:/Qt/6.12.0/mingw_64/include/QtCore/qrefcount.h \
- C:/Qt/6.12.0/mingw_64/include/QtCore/qarraydata.h \
- C:/Qt/6.12.0/mingw_64/include/QtCore/qpair.h \
- C:/Qt/Tools/mingw1310_64/x86_64-w64-mingw32/include/string.h \
- C:/Qt/Tools/mingw1310_64/x86_64-w64-mingw32/include/sec_api/string_s.h \
- C:/Qt/6.12.0/mingw_64/include/QtCore/qarraydatapointer.h \
- C:/Qt/6.12.0/mingw_64/include/QtCore/qarraydataops.h \
- C:/Qt/6.12.0/mingw_64/include/QtCore/qcontainertools_impl.h \
- C:/Qt/6.12.0/mingw_64/include/QtCore/qxptype_traits.h \
- C:/Qt/6.12.0/mingw_64/include/QtCore/q23type_traits.h \
- C:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/cstring \
- C:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/iterator \
- C:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/bits/stream_iterator.h \
- C:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/bits/streambuf_iterator.h \
- C:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/streambuf \
- C:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/bits/ios_base.h \
  C:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/bits/locale_classes.h \
  C:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/bits/locale_classes.tcc \
  C:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/system_error \
  C:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/x86_64-w64-mingw32/bits/error_constants.h \
  C:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/stdexcept \
  C:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/bits/streambuf.tcc \
+ C:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/memory \
+ C:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/bits/stl_raw_storage_iter.h \
+ C:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/bits/align.h \
+ C:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/bits/unique_ptr.h \
+ C:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/bits/shared_ptr.h \
+ C:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/bits/shared_ptr_base.h \
+ C:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/bits/allocated_ptr.h \
+ C:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/ext/concurrence.h \
+ C:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/bits/shared_ptr_atomic.h \
+ C:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/backward/auto_ptr.h \
+ C:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/pstl/glue_memory_defs.h \
  C:/Qt/6.12.0/mingw_64/include/QtCore/q20functional.h \
  C:/Qt/6.12.0/mingw_64/include/QtCore/q20memory.h \
  C:/Qt/6.12.0/mingw_64/include/QtCore/q17memory.h \
@@ -316,16 +303,32 @@ CMakeFiles/battleships.dir/src/main.cpp.obj: \
  C:/Qt/6.12.0/mingw_64/include/QtCore/qstringbuilder.h \
  C:/Qt/6.12.0/mingw_64/include/QtCore/qstringconverter.h \
  C:/Qt/6.12.0/mingw_64/include/QtCore/qstringconverter_base.h \
+ C:/Qt/6.12.0/mingw_64/include/QtCore/QStringList \
+ C:/Qt/6.12.0/mingw_64/include/QtCore/qstringlist.h \
  C:/Qt/6.12.0/mingw_64/include/QtCore/qlist.h \
  C:/Qt/6.12.0/mingw_64/include/QtCore/qhashfunctions.h \
  C:/Qt/6.12.0/mingw_64/include/QtCore/qbitarray.h \
  C:/Qt/6.12.0/mingw_64/include/QtCore/qiterator.h \
  C:/Qt/6.12.0/mingw_64/include/QtCore/qscopeguard.h \
  C:/Qt/6.12.0/mingw_64/include/QtCore/qbytearraylist.h \
- C:/Qt/6.12.0/mingw_64/include/QtCore/qstringlist.h \
  C:/Qt/6.12.0/mingw_64/include/QtCore/qalgorithms.h \
  C:/Qt/6.12.0/mingw_64/include/QtCore/q20bit.h \
  C:/Qt/6.12.0/mingw_64/include/QtCore/qstringmatcher.h \
+ C:/Qt/6.12.0/mingw_64/include/QtWidgets/QMainWindow \
+ C:/Qt/6.12.0/mingw_64/include/QtWidgets/qmainwindow.h \
+ C:/Qt/6.12.0/mingw_64/include/QtWidgets/qtwidgetsglobal.h \
+ C:/Qt/6.12.0/mingw_64/include/QtGui/qtguiglobal.h \
+ C:/Qt/6.12.0/mingw_64/include/QtGui/qtgui-config.h \
+ C:/Qt/6.12.0/mingw_64/include/QtGui/qtguiexports.h \
+ C:/Qt/6.12.0/mingw_64/include/QtWidgets/qtwidgets-config.h \
+ C:/Qt/6.12.0/mingw_64/include/QtWidgets/qtwidgetsexports.h \
+ C:/Qt/6.12.0/mingw_64/include/QtWidgets/qwidget.h \
+ C:/Qt/6.12.0/mingw_64/include/QtGui/qwindowdefs.h \
+ C:/Qt/6.12.0/mingw_64/include/QtCore/qobjectdefs.h \
+ C:/Qt/6.12.0/mingw_64/include/QtCore/qobjectdefs_impl.h \
+ C:/Qt/6.12.0/mingw_64/include/QtCore/qfunctionaltools_impl.h \
+ C:/Qt/6.12.0/mingw_64/include/QtGui/qwindowdefs_win.h \
+ C:/Qt/6.12.0/mingw_64/include/QtCore/qobject.h \
  C:/Qt/6.12.0/mingw_64/include/QtCore/qscopedpointer.h \
  C:/Qt/6.12.0/mingw_64/include/QtCore/qmetatype.h \
  C:/Qt/6.12.0/mingw_64/include/QtCore/qdatastream.h \
@@ -404,6 +407,7 @@ CMakeFiles/battleships.dir/src/main.cpp.obj: \
  C:/Qt/6.12.0/mingw_64/include/QtGui/qcursor.h \
  C:/Qt/6.12.0/mingw_64/include/QtGui/qbitmap.h \
  C:/Qt/6.12.0/mingw_64/include/QtWidgets/qtabwidget.h \
+ C:\QtProjects\battleships\src\gui/localization.h \
  C:/Qt/6.12.0/mingw_64/include/QtGui/QAction \
  C:/Qt/6.12.0/mingw_64/include/QtWidgets/QApplication \
  C:/Qt/6.12.0/mingw_64/include/QtWidgets/qapplication.h \
@@ -424,6 +428,5 @@ CMakeFiles/battleships.dir/src/main.cpp.obj: \
  C:/Qt/6.12.0/mingw_64/include/QtWidgets/qmenu.h \
  C:/Qt/6.12.0/mingw_64/include/QtWidgets/QMenuBar \
  C:/Qt/6.12.0/mingw_64/include/QtWidgets/qmenubar.h \
- C:/Qt/6.12.0/mingw_64/include/QtCore/QStringList \
  C:/Qt/6.12.0/mingw_64/include/QtCore/QTimer \
  C:/Qt/6.12.0/mingw_64/include/QtCore/qtimer.h

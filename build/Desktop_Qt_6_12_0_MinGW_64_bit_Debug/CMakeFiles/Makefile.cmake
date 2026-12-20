@@ -226,6 +226,7 @@ set(CMAKE_MAKEFILE_DEPENDS
   "CMakeFiles/3.30.5/CMakeCXXCompiler.cmake"
   "CMakeFiles/3.30.5/CMakeRCCompiler.cmake"
   "CMakeFiles/3.30.5/CMakeSystem.cmake"
+  "C:/QtProjects/battleships/translations/battleships_translations.qrc"
   )
 
 # The corresponding makefile is:
@@ -239,6 +240,7 @@ set(CMAKE_MAKEFILE_PRODUCTS
   "DartConfiguration.tcl"
   "battleships.exe.manifest"
   "CMakeFiles/battleships_widgets_autogen.dir/AutogenInfo.json"
+  "CMakeFiles/battleships_widgets_autogen.dir/AutoRcc_battleships_translations_YTRUC5LEIS_Info.json"
   ".qt/QtDeploySupport.cmake"
   ".qt/QtDeployTargets.cmake"
   "CMakeFiles/CMakeDirectoryInformation.cmake"
@@ -283,6 +285,7 @@ set(CMAKE_DEPEND_INFO_FILES
   "CMakeFiles/battleships_deployment_tests.dir/DependInfo.cmake"
   "CMakeFiles/battleships_combat_tests.dir/DependInfo.cmake"
   "CMakeFiles/battleships_heatmap_tests.dir/DependInfo.cmake"
+  "CMakeFiles/battleships_i18n_tests.dir/DependInfo.cmake"
   "CMakeFiles/battleships_widgets_autogen_timestamp_deps.dir/DependInfo.cmake"
   "CMakeFiles/battleships_widgets_autogen.dir/DependInfo.cmake"
   )

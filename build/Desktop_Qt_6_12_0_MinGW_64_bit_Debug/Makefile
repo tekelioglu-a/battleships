@@ -607,6 +607,19 @@ battleships_heatmap_tests/fast:
 .PHONY : battleships_heatmap_tests/fast
 
 #=============================================================================
+# Target rules for targets named battleships_i18n_tests
+
+# Build rule for target.
+battleships_i18n_tests: cmake_check_build_system
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\Makefile2 battleships_i18n_tests
+.PHONY : battleships_i18n_tests
+
+# fast build rule for target.
+battleships_i18n_tests/fast:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_i18n_tests.dir\build.make CMakeFiles/battleships_i18n_tests.dir/build
+.PHONY : battleships_i18n_tests/fast
+
+#=============================================================================
 # Target rules for targets named battleships_widgets_autogen_timestamp_deps
 
 # Build rule for target.
@@ -631,6 +644,30 @@ battleships_widgets_autogen: cmake_check_build_system
 battleships_widgets_autogen/fast:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_widgets_autogen.dir\build.make CMakeFiles/battleships_widgets_autogen.dir/build
 .PHONY : battleships_widgets_autogen/fast
+
+battleships_widgets_autogen/YTRUC5LEIS/qrc_battleships_translations.obj: battleships_widgets_autogen/YTRUC5LEIS/qrc_battleships_translations.cpp.obj
+.PHONY : battleships_widgets_autogen/YTRUC5LEIS/qrc_battleships_translations.obj
+
+# target to build an object file
+battleships_widgets_autogen/YTRUC5LEIS/qrc_battleships_translations.cpp.obj:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_widgets.dir\build.make CMakeFiles/battleships_widgets.dir/battleships_widgets_autogen/YTRUC5LEIS/qrc_battleships_translations.cpp.obj
+.PHONY : battleships_widgets_autogen/YTRUC5LEIS/qrc_battleships_translations.cpp.obj
+
+battleships_widgets_autogen/YTRUC5LEIS/qrc_battleships_translations.i: battleships_widgets_autogen/YTRUC5LEIS/qrc_battleships_translations.cpp.i
+.PHONY : battleships_widgets_autogen/YTRUC5LEIS/qrc_battleships_translations.i
+
+# target to preprocess a source file
+battleships_widgets_autogen/YTRUC5LEIS/qrc_battleships_translations.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_widgets.dir\build.make CMakeFiles/battleships_widgets.dir/battleships_widgets_autogen/YTRUC5LEIS/qrc_battleships_translations.cpp.i
+.PHONY : battleships_widgets_autogen/YTRUC5LEIS/qrc_battleships_translations.cpp.i
+
+battleships_widgets_autogen/YTRUC5LEIS/qrc_battleships_translations.s: battleships_widgets_autogen/YTRUC5LEIS/qrc_battleships_translations.cpp.s
+.PHONY : battleships_widgets_autogen/YTRUC5LEIS/qrc_battleships_translations.s
+
+# target to generate assembly for a file
+battleships_widgets_autogen/YTRUC5LEIS/qrc_battleships_translations.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_widgets.dir\build.make CMakeFiles/battleships_widgets.dir/battleships_widgets_autogen/YTRUC5LEIS/qrc_battleships_translations.cpp.s
+.PHONY : battleships_widgets_autogen/YTRUC5LEIS/qrc_battleships_translations.cpp.s
 
 battleships_widgets_autogen/mocs_compilation.obj: battleships_widgets_autogen/mocs_compilation.cpp.obj
 .PHONY : battleships_widgets_autogen/mocs_compilation.obj
@@ -919,6 +956,30 @@ src/gui/heatmapdialog.s: src/gui/heatmapdialog.cpp.s
 src/gui/heatmapdialog.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_widgets.dir\build.make CMakeFiles/battleships_widgets.dir/src/gui/heatmapdialog.cpp.s
 .PHONY : src/gui/heatmapdialog.cpp.s
+
+src/gui/localization.obj: src/gui/localization.cpp.obj
+.PHONY : src/gui/localization.obj
+
+# target to build an object file
+src/gui/localization.cpp.obj:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_widgets.dir\build.make CMakeFiles/battleships_widgets.dir/src/gui/localization.cpp.obj
+.PHONY : src/gui/localization.cpp.obj
+
+src/gui/localization.i: src/gui/localization.cpp.i
+.PHONY : src/gui/localization.i
+
+# target to preprocess a source file
+src/gui/localization.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_widgets.dir\build.make CMakeFiles/battleships_widgets.dir/src/gui/localization.cpp.i
+.PHONY : src/gui/localization.cpp.i
+
+src/gui/localization.s: src/gui/localization.cpp.s
+.PHONY : src/gui/localization.s
+
+# target to generate assembly for a file
+src/gui/localization.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_widgets.dir\build.make CMakeFiles/battleships_widgets.dir/src/gui/localization.cpp.s
+.PHONY : src/gui/localization.cpp.s
 
 src/gui/mainwindow.obj: src/gui/mainwindow.cpp.obj
 .PHONY : src/gui/mainwindow.obj
@@ -1256,6 +1317,30 @@ tests/stage10_probability_tests.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_regression_tests.dir\build.make CMakeFiles/battleships_regression_tests.dir/tests/stage10_probability_tests.cpp.s
 .PHONY : tests/stage10_probability_tests.cpp.s
 
+tests/stage10a_i18n_gui_tests.obj: tests/stage10a_i18n_gui_tests.cpp.obj
+.PHONY : tests/stage10a_i18n_gui_tests.obj
+
+# target to build an object file
+tests/stage10a_i18n_gui_tests.cpp.obj:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_i18n_tests.dir\build.make CMakeFiles/battleships_i18n_tests.dir/tests/stage10a_i18n_gui_tests.cpp.obj
+.PHONY : tests/stage10a_i18n_gui_tests.cpp.obj
+
+tests/stage10a_i18n_gui_tests.i: tests/stage10a_i18n_gui_tests.cpp.i
+.PHONY : tests/stage10a_i18n_gui_tests.i
+
+# target to preprocess a source file
+tests/stage10a_i18n_gui_tests.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_i18n_tests.dir\build.make CMakeFiles/battleships_i18n_tests.dir/tests/stage10a_i18n_gui_tests.cpp.i
+.PHONY : tests/stage10a_i18n_gui_tests.cpp.i
+
+tests/stage10a_i18n_gui_tests.s: tests/stage10a_i18n_gui_tests.cpp.s
+.PHONY : tests/stage10a_i18n_gui_tests.s
+
+# target to generate assembly for a file
+tests/stage10a_i18n_gui_tests.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_i18n_tests.dir\build.make CMakeFiles/battleships_i18n_tests.dir/tests/stage10a_i18n_gui_tests.cpp.s
+.PHONY : tests/stage10a_i18n_gui_tests.cpp.s
+
 tests/test_fixtures.obj: tests/test_fixtures.cpp.obj
 .PHONY : tests/test_fixtures.obj
 
@@ -1299,6 +1384,7 @@ tests/test_support.cpp.obj:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_deployment_tests.dir\build.make CMakeFiles/battleships_deployment_tests.dir/tests/test_support.cpp.obj
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_combat_tests.dir\build.make CMakeFiles/battleships_combat_tests.dir/tests/test_support.cpp.obj
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_heatmap_tests.dir\build.make CMakeFiles/battleships_heatmap_tests.dir/tests/test_support.cpp.obj
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_i18n_tests.dir\build.make CMakeFiles/battleships_i18n_tests.dir/tests/test_support.cpp.obj
 .PHONY : tests/test_support.cpp.obj
 
 tests/test_support.i: tests/test_support.cpp.i
@@ -1311,6 +1397,7 @@ tests/test_support.cpp.i:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_deployment_tests.dir\build.make CMakeFiles/battleships_deployment_tests.dir/tests/test_support.cpp.i
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_combat_tests.dir\build.make CMakeFiles/battleships_combat_tests.dir/tests/test_support.cpp.i
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_heatmap_tests.dir\build.make CMakeFiles/battleships_heatmap_tests.dir/tests/test_support.cpp.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_i18n_tests.dir\build.make CMakeFiles/battleships_i18n_tests.dir/tests/test_support.cpp.i
 .PHONY : tests/test_support.cpp.i
 
 tests/test_support.s: tests/test_support.cpp.s
@@ -1323,6 +1410,7 @@ tests/test_support.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_deployment_tests.dir\build.make CMakeFiles/battleships_deployment_tests.dir/tests/test_support.cpp.s
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_combat_tests.dir\build.make CMakeFiles/battleships_combat_tests.dir/tests/test_support.cpp.s
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_heatmap_tests.dir\build.make CMakeFiles/battleships_heatmap_tests.dir/tests/test_support.cpp.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_i18n_tests.dir\build.make CMakeFiles/battleships_i18n_tests.dir/tests/test_support.cpp.s
 .PHONY : tests/test_support.cpp.s
 
 # Help Target
@@ -1371,8 +1459,12 @@ help:
 	@echo ... battleships_core
 	@echo ... battleships_deployment_tests
 	@echo ... battleships_heatmap_tests
+	@echo ... battleships_i18n_tests
 	@echo ... battleships_regression_tests
 	@echo ... battleships_widgets
+	@echo ... battleships_widgets_autogen/YTRUC5LEIS/qrc_battleships_translations.obj
+	@echo ... battleships_widgets_autogen/YTRUC5LEIS/qrc_battleships_translations.i
+	@echo ... battleships_widgets_autogen/YTRUC5LEIS/qrc_battleships_translations.s
 	@echo ... battleships_widgets_autogen/mocs_compilation.obj
 	@echo ... battleships_widgets_autogen/mocs_compilation.i
 	@echo ... battleships_widgets_autogen/mocs_compilation.s
@@ -1409,6 +1501,9 @@ help:
 	@echo ... src/gui/heatmapdialog.obj
 	@echo ... src/gui/heatmapdialog.i
 	@echo ... src/gui/heatmapdialog.s
+	@echo ... src/gui/localization.obj
+	@echo ... src/gui/localization.i
+	@echo ... src/gui/localization.s
 	@echo ... src/gui/mainwindow.obj
 	@echo ... src/gui/mainwindow.i
 	@echo ... src/gui/mainwindow.s
@@ -1451,6 +1546,9 @@ help:
 	@echo ... tests/stage10_probability_tests.obj
 	@echo ... tests/stage10_probability_tests.i
 	@echo ... tests/stage10_probability_tests.s
+	@echo ... tests/stage10a_i18n_gui_tests.obj
+	@echo ... tests/stage10a_i18n_gui_tests.i
+	@echo ... tests/stage10a_i18n_gui_tests.s
 	@echo ... tests/test_fixtures.obj
 	@echo ... tests/test_fixtures.i
 	@echo ... tests/test_fixtures.s

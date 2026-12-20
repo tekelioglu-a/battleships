@@ -51,6 +51,9 @@ public:
      */
     void clearObservations();
 
+    /** @brief Translate existing widgets and scores without losing observations. */
+    void retranslateUi();
+
 protected:
     /**
      * @brief Repaint using the latest snapshot even if updated while hidden.

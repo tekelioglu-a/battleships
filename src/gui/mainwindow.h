@@ -3,6 +3,7 @@
 
 #include "gameengine.h"
 #include "difficulty.h"
+#include "localization.h"
 
 #include <QMainWindow>
 
@@ -123,6 +124,11 @@ private:
      */
     void appendLastShot();
 
+    /** @brief Format one accepted history record in the current language.
+     * @param index Zero-based index in the authoritative history.
+     */
+    void appendShot(std::size_t index);
+
     /**
      * @brief Return persistent instructions matching the current phase/turn.
      * @return Localized guidance or final result.
@@ -226,6 +232,14 @@ private:
      * @brief Create the Game, Settings and Help menus and connect actions.
      */
     void createMenus();
+
+    /** @brief Apply a language preference immediately and persist it.
+     * @param language Selected interface language.
+     */
+    void selectLanguage(battleships::i18n::Language language);
+
+    /** @brief Translate existing controls and history without changing the game. */
+    void retranslateUi();
 
     /**
      * @brief Present the optional read-only inspector in a Hard battle.

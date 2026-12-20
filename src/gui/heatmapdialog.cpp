@@ -1,10 +1,12 @@
 #include "heatmapdialog.h"
+#include "localization.h"
 #include "boardwidget.h"
 
 #include <QAbstractItemView>
 #include <QColor>
 #include <QComboBox>
 #include <QDialogButtonBox>
+#include <QPushButton>
 #include <QFont>
 #include <QHeaderView>
 #include <QHBoxLayout>
@@ -66,7 +68,6 @@ HeatmapDialog::HeatmapDialog(QWidget *parent)
     : QDialog(parent)
 {
     setObjectName(QStringLiteral("heatmapDialog"));
-    setWindowTitle(tr("Hard AI — targeting heatmap"));
     setModal(false);
     resize(610, 665);
     setMinimumSize(480, 500);
@@ -74,15 +75,13 @@ HeatmapDialog::HeatmapDialog(QWidget *parent)
     auto *controls = new QHBoxLayout;
     snapshotSelector_ = new QComboBox(this);
     snapshotSelector_->setObjectName(QStringLiteral("heatmapSnapshot"));
-    snapshotSelector_->setAccessibleName(tr("Observation time"));
-    snapshotSelector_->addItem(tr("Current observations"));
-    snapshotSelector_->addItem(tr("Last computer decision"));
+    snapshotSelector_->addItem(QString());
+    snapshotSelector_->addItem(QString());
     scoreSelector_ = new QComboBox(this);
     scoreSelector_->setObjectName(QStringLiteral("heatmapScoreMode"));
-    scoreSelector_->setAccessibleName(tr("Score map"));
-    scoreSelector_->addItem(tr("Active targeting score"));
-    scoreSelector_->addItem(tr("All compatible placements"));
-    scoreSelector_->addItem(tr("Hit-supporting placements"));
+    scoreSelector_->addItem(QString());
+    scoreSelector_->addItem(QString());
+    scoreSelector_->addItem(QString());
     controls->addWidget(snapshotSelector_, 1);
     controls->addWidget(scoreSelector_, 1);
     page->addLayout(controls);
@@ -103,7 +102,6 @@ HeatmapDialog::HeatmapDialog(QWidget *parent)
     // Use one cell per real coordinate; no editable or game-action cells.
     grid_ = new QTableWidget(kBoardRows, kBoardColumns, this);
     grid_->setObjectName(QStringLiteral("heatmapGrid"));
-    grid_->setAccessibleName(tr("Computer public placement counts"));
     grid_->setEditTriggers(QAbstractItemView::NoEditTriggers);
     grid_->setSelectionMode(QAbstractItemView::NoSelection);
     grid_->setFocusPolicy(Qt::NoFocus);
@@ -132,21 +130,49 @@ HeatmapDialog::HeatmapDialog(QWidget *parent)
     ramp->setStyleSheet(QStringLiteral(
         "background: qlineargradient(x1:0,y1:0,x2:1,y2:0,stop:0 #e8f4fb,stop:1 #0f4c81);"
         "border: 1px solid #9caebc;"));
-    scale->addWidget(new QLabel(tr("Lower likelihood"), this));
+    auto *lower = new QLabel(this);
+    lower->setObjectName(QStringLiteral("heatmapLower"));
+    scale->addWidget(lower);
     scale->addWidget(ramp, 1);
-    scale->addWidget(new QLabel(tr("Higher likelihood"), this));
+    auto *higher = new QLabel(this);
+    higher->setObjectName(QStringLiteral("heatmapHigher"));
+    scale->addWidget(higher);
     scale->addWidget(scaleLabel_);
     page->addLayout(scale);
-    auto *legend = new QLabel(tr("M = miss   H = hit   S = sunk   * = actual selected target\n"
-        "Numbers are placement counts, not exact probabilities. Based only on the computer's public shots."), this);
+    auto *legend = new QLabel(this);
+    legend->setObjectName(QStringLiteral("heatmapLegend"));
     legend->setWordWrap(true);
     page->addWidget(legend);
     auto *buttons = new QDialogButtonBox(QDialogButtonBox::Close, this);
+    buttons->setObjectName(QStringLiteral("heatmapButtons"));
     connect(buttons, &QDialogButtonBox::rejected, this, &QDialog::close);
     page->addWidget(buttons);
     connect(snapshotSelector_, &QComboBox::currentIndexChanged, this, &HeatmapDialog::refresh);
     connect(scoreSelector_, &QComboBox::currentIndexChanged, this, &HeatmapDialog::refresh);
-    clearGrid();
+    retranslateUi();
+}
+
+void HeatmapDialog::retranslateUi()
+{
+    setWindowTitle(i18n::text("heatmap.title"));
+    // Preserve the selected observation and score mode. Changing text does
+    // not select a new coordinate or alter the detached observations.
+    const QSignalBlocker snapshotBlock(snapshotSelector_);
+    const QSignalBlocker scoreBlock(scoreSelector_);
+    snapshotSelector_->setAccessibleName(i18n::text("heatmap.observation_time"));
+    snapshotSelector_->setItemText(0, i18n::text("heatmap.current"));
+    snapshotSelector_->setItemText(1, i18n::text("heatmap.last"));
+    scoreSelector_->setAccessibleName(i18n::text("heatmap.score_map"));
+    scoreSelector_->setItemText(0, i18n::text("heatmap.active"));
+    scoreSelector_->setItemText(1, i18n::text("heatmap.all"));
+    scoreSelector_->setItemText(2, i18n::text("heatmap.hit_support"));
+    grid_->setAccessibleName(i18n::text("heatmap.grid_accessible"));
+    findChild<QLabel *>(QStringLiteral("heatmapLower"))->setText(i18n::text("heatmap.lower"));
+    findChild<QLabel *>(QStringLiteral("heatmapHigher"))->setText(i18n::text("heatmap.higher"));
+    findChild<QLabel *>(QStringLiteral("heatmapLegend"))->setText(i18n::text("heatmap.legend"));
+    findChild<QDialogButtonBox *>(QStringLiteral("heatmapButtons"))
+        ->button(QDialogButtonBox::Close)->setText(i18n::text("common.close"));
+    refresh();
 }
 
 void HeatmapDialog::setObservations(const TargetingView &view)
@@ -190,10 +216,10 @@ void HeatmapDialog::showEvent(QShowEvent *event)
  */
 void HeatmapDialog::clearGrid()
 {
-    modeLabel_->setText(tr("No observation available."));
+    modeLabel_->setText(i18n::text("heatmap.no_observation"));
     summaryLabel_->clear();
     selectionLabel_->clear();
-    scaleLabel_->setText(tr("0–0"));
+    scaleLabel_->setText(i18n::text("heatmap.zero_scale"));
     for (int row = 0; row < kBoardRows; ++row) {
         for (int col = 0; col < kBoardColumns; ++col) {
             auto *item = grid_->item(row, col);
@@ -229,19 +255,19 @@ void HeatmapDialog::refresh()
         : scoreSelector_->currentIndex() == 2 ? analysis.followingHit : active;
 
     modeLabel_->setText(analysis.usesHitSupport()
-        ? tr("Hard decision rule: maximize hit-supporting placement counts.")
-        : tr("Hard decision rule: maximize all compatible placement counts."));
+        ? i18n::text("heatmap.max_hit")
+        : i18n::text("heatmap.max_all"));
     const int total = std::accumulate(analysis.compatiblePlacements.begin(),
                                       analysis.compatiblePlacements.end(), 0);
     const int hitTotal = std::accumulate(analysis.hitSupportingPlacements.begin(),
                                          analysis.hitSupportingPlacements.end(), 0);
-    summaryLabel_->setText(tr("Compatible placements: %1   |   Hit-supporting placements: %2").arg(total).arg(hitTotal));
+    summaryLabel_->setText(i18n::text("heatmap.summary").arg(total).arg(hitTotal));
     if (showLast && last_->target.isValid()) {
         const auto p = last_->target;
-        selectionLabel_->setText(tr("Actual selected target: %1   |   Active score: %2")
+        selectionLabel_->setText(i18n::text("heatmap.selected")
             .arg(BoardWidget::coordinateLabel(p)).arg(active[p.row][p.column]));
     } else {
-        selectionLabel_->setText(tr("Current public observations (no predicted random tie-break)."));
+        selectionLabel_->setText(i18n::text("heatmap.current_note"));
     }
 
     int maximum = 0;
@@ -252,7 +278,7 @@ void HeatmapDialog::refresh()
             }
         }
     }
-    scaleLabel_->setText(tr("0–%1").arg(maximum));
+    scaleLabel_->setText(i18n::text("heatmap.scale").arg(maximum));
 
     for (int row = 0; row < kBoardRows; ++row) {
         for (int col = 0; col < kBoardColumns; ++col) {
@@ -270,7 +296,7 @@ void HeatmapDialog::refresh()
                 item->setBackground(background);
                 item->setForeground(contrastingText(background));
                 font.setBold(chosen || (maximum > 0 && n == maximum));
-                item->setToolTip(tr("%1 — All: %2; hit-supported: %3; active: %4")
+                item->setToolTip(i18n::text("heatmap.cell_score")
                     .arg(coordinate).arg(analysis.all[row][col])
                     .arg(analysis.followingHit[row][col]).arg(active[row][col]));
             } else {
@@ -278,10 +304,11 @@ void HeatmapDialog::refresh()
                 // neutral/shot palette distinct from the blue likelihood ramp.
                 const bool missed = state == TargetCellState::Miss;
                 const bool hit = state == TargetCellState::Hit;
-                item->setText(missed ? QStringLiteral("M") : hit ? QStringLiteral("H") : QStringLiteral("S"));
+                item->setText(missed ? i18n::text("heatmap.miss_marker") : hit
+                    ? i18n::text("heatmap.hit_marker") : i18n::text("heatmap.sunk_marker"));
                 item->setBackground(missed ? QColor(225, 229, 233) : hit ? QColor(255, 214, 150) : QColor(175, 58, 68));
                 item->setForeground(!missed && !hit ? QColor(Qt::white) : QColor(40, 43, 48));
-                item->setToolTip(tr("%1 — Already targeted").arg(coordinate));
+                item->setToolTip(i18n::text("heatmap.targeted").arg(coordinate));
                 font.setBold(true);
             }
             item->setFont(font);

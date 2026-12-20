@@ -1,0 +1,6 @@
+<RCC>
+    <qresource prefix="/i18n">
+        <file>battleships_en.ts</file>
+        <file>battleships_tr.ts</file>
+    </qresource>
+</RCC>

@@ -188,6 +188,21 @@ Optional `--snapshot PATH` adds two checks (image capture and existence of
 a captured hit-supporting decision). Counts can vary with standard-library
 random mapping. No inspection of MainWindow's private engine occurs.
 
+### Stage 10a localization regression
+
+The `battleships_i18n_tests` executable checks the production embedded XML
+catalogs and real GUI. It isolates QSettings in a temporary directory.
+
+| Case | Checks | Scope |
+|---|---:|---|
+| stage10a.catalogs_and_preferences | 542 | Catalog consistency, all 132 IDs, Turkish Unicode, placeholders, default and persisted selection. |
+| stage10a.live_language | 141 | Live deployment, pending computer turn, battle-log retranslation, unchanged board snapshots and heatmap scores, translated rules and confirmation. |
+| Total | 683 | Zero failures on the verification host. |
+
+The optional `--snapshot PATH` argument captures the real Turkish combat
+window and adds one image-save assertion. Run the GUI with QT_QPA_PLATFORM=offscreen
+on a system without a display. CTest entry: `stage10a_i18n_gui`.
+
 ### GUI smoke
 
 The retained `stage02_smoke` CTest case is registered when BATTLESHIPS_BUILD_GUI
@@ -207,4 +222,4 @@ ctest --test-dir build-debug -R '^stage10_' --output-on-failure
 
 For multi-config generators, add `-C Debug` or `-C Release`.
 See the root README for full/independent build instructions and
-`docs/stage10-verification.md` for recorded outcomes.
+`docs/stage10a-verification.md` for recorded outcomes.

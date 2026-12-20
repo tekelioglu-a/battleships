@@ -1,4 +1,5 @@
 #include "boardwidget.h"
+#include "localization.h"
 
 #include <QColor>
 #include <QEvent>
@@ -31,7 +32,7 @@ BoardWidget::BoardWidget(QWidget *parent)
     // Mouse movement must be delivered even with no button held.
     setMouseTracking(true);
     setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
-    setAccessibleName(tr("Naval board"));
+    setAccessibleName(battleships::i18n::text("board.name"));
 }
 
 BoardWidget::DisplayCell BoardWidget::fromOwner(battleships::CellState state)
@@ -218,12 +219,12 @@ QString BoardWidget::cellDescription(Coordinate coordinate) const
         return {};
     }
     switch (*state) {
-    case DisplayCell::Unknown: return tr("Unknown");
-    case DisplayCell::Water: return tr("Water");
-    case DisplayCell::Ship: return tr("Ship");
-    case DisplayCell::Miss: return tr("Miss");
-    case DisplayCell::Hit: return tr("Hit");
-    case DisplayCell::Sunk: return tr("Sunk");
+    case DisplayCell::Unknown: return battleships::i18n::text("cell.unknown");
+    case DisplayCell::Water: return battleships::i18n::text("cell.water");
+    case DisplayCell::Ship: return battleships::i18n::text("cell.ship");
+    case DisplayCell::Miss: return battleships::i18n::text("cell.miss");
+    case DisplayCell::Hit: return battleships::i18n::text("cell.hit");
+    case DisplayCell::Sunk: return battleships::i18n::text("cell.sunk");
     }
     return {};
 }

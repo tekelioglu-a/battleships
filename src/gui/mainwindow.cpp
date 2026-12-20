@@ -1,9 +1,11 @@
 #include "mainwindow.h"
+#include "localization.h"
 #include "boardwidget.h"
 #include "heatmapdialog.h"
 #include "coordinate.h"
 #include "types.h"
 
+#include <QAbstractButton>
 #include <QAction>
 #include <QActionGroup>
 #include <QCloseEvent>
@@ -49,14 +51,13 @@ MainWindow::MainWindow(std::uint32_t placementSeed, std::uint32_t targetingSeed,
     computerTimer_->setSingleShot(true);
     computerTimer_->setInterval(std::max(0, computerDelayMs));
     connect(computerTimer_, &QTimer::timeout, this, &MainWindow::playComputerTurn);
-    setWindowTitle(tr("Naval Battle"));
     setMinimumSize(740, 540);
     resize(1100, 740);
 
     createBoards();
     createMenus();
-    refreshGame();
-    statusBar()->showMessage(tr("Select a ship, hover over your board, and click to place it."));
+    retranslateUi();
+    statusBar()->showMessage(i18n::text("deployment.instructions"));
 }
 
 /*
@@ -85,13 +86,12 @@ void MainWindow::createBoards()
     enemyBoard_ = new BoardWidget(central);
     humanBoard_->setObjectName(QStringLiteral("humanBoard"));
     enemyBoard_->setObjectName(QStringLiteral("enemyBoard"));
-    humanBoard_->setAccessibleName(tr("Your fleet"));
-    enemyBoard_->setAccessibleName(tr("Enemy waters"));
 
     // Use the same layout construction for each board and equal stretch.
-    const auto addBoard = [central, boards](BoardWidget *board, const QString &title) {
+    const auto addBoard = [central, boards](BoardWidget *board) {
         auto *column = new QVBoxLayout;
-        auto *heading = new QLabel(title, central);
+        auto *heading = new QLabel(central);
+        heading->setObjectName(board->objectName() + QStringLiteral("Heading"));
         QFont headingFont = heading->font();
         headingFont.setBold(true);
         if (headingFont.pointSize() > 0) {
@@ -103,8 +103,8 @@ void MainWindow::createBoards()
         column->addWidget(board, 1);
         boards->addLayout(column, 1);
     };
-    addBoard(humanBoard_, tr("Your fleet"));
-    addBoard(enemyBoard_, tr("Enemy waters"));
+    addBoard(humanBoard_);
+    addBoard(enemyBoard_);
 
     // Keep deployment widgets alive for New Game, and display the shot log
     // instead of disabled deployment controls throughout combat.
@@ -114,9 +114,8 @@ void MainWindow::createBoards()
     phasePanels_->addWidget(deploymentPanel_);
     phasePanels_->addWidget(battlePanel_);
     page->addWidget(phasePanels_);
-    auto *legend = new QLabel(
-        tr("+ Valid preview   |   ! Invalid preview   |   Steel hull: ship   |   ○ Miss   |   × Hit   |   Dark hull + × Sunk"),
-        central);
+    auto *legend = new QLabel(central);
+    legend->setObjectName(QStringLiteral("boardLegend"));
     legend->setAlignment(Qt::AlignCenter);
     legend->setWordWrap(true);
     page->addWidget(legend);
@@ -133,13 +132,13 @@ void MainWindow::createBoards()
 
 QWidget *MainWindow::createDeploymentControls(QWidget *parent)
 {
-    auto *panel = new QGroupBox(tr("Fleet deployment"), parent);
+    auto *panel = new QGroupBox(parent);
     auto *layout = new QVBoxLayout(panel);
     auto *selection = new QHBoxLayout;
-    auto *shipLabel = new QLabel(tr("&Ship:"), panel);
+    auto *shipLabel = new QLabel(panel);
+    shipLabel->setObjectName(QStringLiteral("shipLabel"));
     shipSelector_ = new QComboBox(panel);
     shipSelector_->setObjectName(QStringLiteral("shipSelector"));
-    shipSelector_->setAccessibleName(tr("Ship selection"));
     shipLabel->setBuddy(shipSelector_);
     // One item per canonical identity; cruiser/submarine stay distinct.
     for (const auto &definition : kFleetDefinitions) {
@@ -147,9 +146,9 @@ QWidget *MainWindow::createDeploymentControls(QWidget *parent)
     }
     orientationLabel_ = new QLabel(panel);
     orientationLabel_->setObjectName(QStringLiteral("orientationLabel"));
-    rotateButton_ = new QPushButton(tr("Rotate (R)"), panel);
+    rotateButton_ = new QPushButton(panel);
     rotateButton_->setObjectName(QStringLiteral("rotateButton"));
-    removeButton_ = new QPushButton(tr("Remove ship"), panel);
+    removeButton_ = new QPushButton(panel);
     removeButton_->setObjectName(QStringLiteral("removeButton"));
     selection->addWidget(shipLabel);
     selection->addWidget(shipSelector_, 1);
@@ -159,14 +158,12 @@ QWidget *MainWindow::createDeploymentControls(QWidget *parent)
     layout->addLayout(selection);
 
     auto *actions = new QHBoxLayout;
-    autoButton_ = new QPushButton(tr("Auto-place fleet"), panel);
+    autoButton_ = new QPushButton(panel);
     autoButton_->setObjectName(QStringLiteral("autoPlaceButton"));
-    autoButton_->setToolTip(tr("Replace all current placements with a random legal fleet"));
-    clearButton_ = new QPushButton(tr("Clear fleet"), panel);
+    clearButton_ = new QPushButton(panel);
     clearButton_->setObjectName(QStringLiteral("clearFleetButton"));
-    startButton_ = new QPushButton(tr("Start Battle"), panel);
+    startButton_ = new QPushButton(panel);
     startButton_->setObjectName(QStringLiteral("startBattleButton"));
-    startButton_->setToolTip(tr("Confirm your completed fleet and begin the battle"));
     actions->addWidget(autoButton_);
     actions->addWidget(clearButton_);
     actions->addStretch(1);
@@ -187,7 +184,7 @@ QWidget *MainWindow::createDeploymentControls(QWidget *parent)
 
 QWidget *MainWindow::createBattlePanel(QWidget *parent)
 {
-    auto *panel = new QGroupBox(tr("Battle log"), parent);
+    auto *panel = new QGroupBox(parent);
     auto *layout = new QVBoxLayout(panel);
     fleetCounts_ = new QLabel(panel);
     fleetCounts_->setObjectName(QStringLiteral("fleetCounts"));
@@ -196,7 +193,6 @@ QWidget *MainWindow::createBattlePanel(QWidget *parent)
 
     battleLog_ = new QPlainTextEdit(panel);
     battleLog_->setObjectName(QStringLiteral("battleLog"));
-    battleLog_->setAccessibleName(tr("Chronological battle log"));
     battleLog_->setReadOnly(true);
     battleLog_->setLineWrapMode(QPlainTextEdit::NoWrap);
     battleLog_->setMaximumBlockCount(static_cast<int>(GameEngine::kHistoryCapacity));
@@ -210,15 +206,15 @@ QString MainWindow::turnStatus() const
 {
     switch (game_.phase()) {
     case GamePhase::Deployment:
-        return tr("Deploy your fleet on the left board.");
+        return i18n::text("status.deploy");
     case GamePhase::Battle:
         return game_.currentTurn() == PlayerSide::Human
-            ? tr("Your turn — click an untargeted square on the enemy board.")
-            : tr("Computer's turn — %1 opponent selecting a target.").arg(difficultyName(difficulty_));
+            ? i18n::text("status.human_turn")
+            : i18n::text("status.computer_turn").arg(difficultyName(difficulty_));
     case GamePhase::Finished:
         return game_.winner() == PlayerSide::Human
-            ? tr("Victory — you win! Both fleets revealed.")
-            : tr("Defeat — computer wins. Both fleets revealed.");
+            ? i18n::text("status.victory")
+            : i18n::text("status.defeat");
     }
     return {};
 }
@@ -226,23 +222,23 @@ QString MainWindow::turnStatus() const
 QString MainWindow::shotMessage(const ShotReport &report) const
 {
     switch (report.outcome) {
-    case ShotOutcome::InvalidPlayer: return tr("Invalid player");
-    case ShotOutcome::BattleNotActive: return tr("Battle is not active");
-    case ShotOutcome::WrongTurn: return tr("Wait for your turn");
-    case ShotOutcome::InvalidCoordinate: return tr("Target is outside the board");
-    case ShotOutcome::FleetIncomplete: return tr("Fleet incomplete");
-    case ShotOutcome::FleetDestroyed: return tr("Fleet already destroyed");
-    case ShotOutcome::AlreadyTargeted: return tr("Square already targeted — choose another");
-    case ShotOutcome::Miss: return tr("Miss");
-    case ShotOutcome::Hit: return tr("Hit");
+    case ShotOutcome::InvalidPlayer: return i18n::text("shot.invalid_player");
+    case ShotOutcome::BattleNotActive: return i18n::text("shot.inactive");
+    case ShotOutcome::WrongTurn: return i18n::text("shot.wrong_turn");
+    case ShotOutcome::InvalidCoordinate: return i18n::text("shot.outside");
+    case ShotOutcome::FleetIncomplete: return i18n::text("shot.incomplete");
+    case ShotOutcome::FleetDestroyed: return i18n::text("shot.destroyed");
+    case ShotOutcome::AlreadyTargeted: return i18n::text("shot.repeated");
+    case ShotOutcome::Miss: return i18n::text("cell.miss");
+    case ShotOutcome::Hit: return i18n::text("cell.hit");
     case ShotOutcome::Sunk:
         if (report.sunkShip) {
-            return tr("Sunk %1 (%2 squares)").arg(shipName(report.sunkShip->type()))
+            return i18n::text("shot.sunk_ship").arg(shipName(report.sunkShip->type()))
                 .arg(report.sunkShip->length());
         }
-        return tr("Sunk");
+        return i18n::text("cell.sunk");
     }
-    return tr("Shot rejected");
+    return i18n::text("shot.rejected");
 }
 
 void MainWindow::appendLastShot()
@@ -250,16 +246,20 @@ void MainWindow::appendLastShot()
     // The engine records only accepted shots. Format that same public record;
     // do not maintain another mutable shot history in the controller.
     const auto count = game_.shotCount();
-    if (count == 0U) {
-        return;
+    if (count != 0U) {
+        appendShot(count - 1U);
     }
-    const auto record = game_.historyAt(count - 1U);
+}
+
+void MainWindow::appendShot(std::size_t index)
+{
+    const auto record = game_.historyAt(index);
     if (!record) {
         return;
     }
-    const auto actor = record->attacker == PlayerSide::Human ? tr("You") : tr("Computer");
-    battleLog_->appendPlainText(tr("%1. %2 → %3: %4")
-        .arg(static_cast<int>(count))
+    const auto actor = record->attacker == PlayerSide::Human ? i18n::text("actor.human") : i18n::text("actor.computer");
+    battleLog_->appendPlainText(i18n::text("battle.log_entry")
+        .arg(static_cast<int>(index + 1U))
         .arg(actor, BoardWidget::coordinateLabel(record->target), shotMessage(record->report)));
 }
 
@@ -274,14 +274,14 @@ bool MainWindow::submitShot(PlayerSide side, Coordinate target)
     }
     appendLastShot();
     refreshGame();
-    const auto actor = side == PlayerSide::Human ? tr("You") : tr("Computer");
-    const auto summary = tr("%1 → %2: %3")
+    const auto actor = side == PlayerSide::Human ? i18n::text("actor.human") : i18n::text("actor.computer");
+    const auto summary = i18n::text("battle.shot_summary")
         .arg(actor, BoardWidget::coordinateLabel(target), shotMessage(report));
     if (game_.phase() == GamePhase::Finished) {
         computerTimer_->stop(); // No retaliation after a winning shot.
         humanBoard_->clearInteraction();
         enemyBoard_->clearInteraction();
-        statusBar()->showMessage(tr("%1    %2").arg(summary, turnStatus()));
+        statusBar()->showMessage(i18n::text("battle.final_summary").arg(summary, turnStatus()));
     } else {
         statusBar()->showMessage(summary);
     }
@@ -325,13 +325,13 @@ void MainWindow::playComputerTurn()
     if (!target) {
         // This cannot occur in a legal unfinished game: all squares fired
         // would imply all ships sunk. Report rather than fabricate a shot.
-        statusBar()->showMessage(tr("No legal computer target remains. Start a new game."));
+        statusBar()->showMessage(i18n::text("ai.no_target"));
         return;
     }
     // The identical GameEngine::fire path applies damage and alternates turns.
     // Do not retry rejected shots: a rejection would indicate an invariant error.
     if (!submitShot(PlayerSide::Computer, *target)) {
-        statusBar()->showMessage(tr("Computer target was rejected. Start a new game."));
+        statusBar()->showMessage(i18n::text("ai.rejected"));
     } else if (difficulty_ == Difficulty::Hard) {
         // Capture the accepted decision using the detached pre-shot view,
         // not the updated board or a second random draw.
@@ -352,28 +352,28 @@ QString MainWindow::shipName(ShipType type) const
 {
     // Keep visible text translatable; lengths come separately from the core.
     switch (type) {
-    case ShipType::AircraftCarrier: return tr("Aircraft carrier");
-    case ShipType::Battleship: return tr("Battleship");
-    case ShipType::Cruiser: return tr("Cruiser");
-    case ShipType::Submarine: return tr("Submarine");
-    case ShipType::Destroyer: return tr("Destroyer");
+    case ShipType::AircraftCarrier: return i18n::text("ship.carrier");
+    case ShipType::Battleship: return i18n::text("ship.battleship");
+    case ShipType::Cruiser: return i18n::text("ship.cruiser");
+    case ShipType::Submarine: return i18n::text("ship.submarine");
+    case ShipType::Destroyer: return i18n::text("ship.destroyer");
     }
-    return tr("Unknown ship");
+    return i18n::text("ship.unknown");
 }
 
 QString MainWindow::placementMessage(PlacementResult result) const
 {
     switch (result) {
-    case PlacementResult::Success: return tr("Valid placement");
-    case PlacementResult::InvalidShipType: return tr("Invalid ship type");
-    case PlacementResult::InvalidOrientation: return tr("Invalid direction");
-    case PlacementResult::AlreadyPlaced: return tr("Ship already placed");
-    case PlacementResult::OutOfBounds: return tr("Ship extends outside the board");
-    case PlacementResult::Overlap: return tr("Ship overlaps another ship");
-    case PlacementResult::InvalidPlayer: return tr("Invalid fleet owner");
-    case PlacementResult::DeploymentClosed: return tr("Fleet is confirmed; placement is closed");
+    case PlacementResult::Success: return i18n::text("placement.valid");
+    case PlacementResult::InvalidShipType: return i18n::text("placement.ship_type");
+    case PlacementResult::InvalidOrientation: return i18n::text("placement.orientation");
+    case PlacementResult::AlreadyPlaced: return i18n::text("placement.already_placed");
+    case PlacementResult::OutOfBounds: return i18n::text("placement.outside");
+    case PlacementResult::Overlap: return i18n::text("placement.overlap");
+    case PlacementResult::InvalidPlayer: return i18n::text("placement.invalid_owner");
+    case PlacementResult::DeploymentClosed: return i18n::text("placement.closed");
     }
-    return tr("Invalid placement");
+    return i18n::text("placement.invalid");
 }
 
 /*
@@ -402,12 +402,12 @@ void MainWindow::refreshGame()
             const auto &definition = kFleetDefinitions[i];
             const bool placed = own && own->shipOfType(definition.type);
             shipSelector_->setItemText(static_cast<int>(i),
-                tr("%1 (%2) — %3").arg(shipName(definition.type))
-                .arg(definition.length).arg(placed ? tr("Placed") : tr("Not placed")));
+                i18n::text("deployment.ship_item").arg(shipName(definition.type))
+                .arg(definition.length).arg(placed ? i18n::text("deployment.placed") : i18n::text("deployment.not_placed")));
         }
     }
     orientationLabel_->setText(orientation_ == Orientation::Horizontal
-        ? tr("Horizontal →") : tr("Vertical ↓"));
+        ? i18n::text("deployment.horizontal") : i18n::text("deployment.vertical"));
     shipSelector_->setEnabled(editing);
     rotateButton_->setEnabled(editing && selectedShip().has_value());
     const auto selected = selectedShip();
@@ -417,7 +417,7 @@ void MainWindow::refreshGame()
     startButton_->setEnabled(editing && own && own->isFleetComplete());
 
     if (editing) {
-        phaseLabel_->setText(tr("Deploy your fleet — %1 of %2 ships placed")
+        phaseLabel_->setText(i18n::text("deployment.progress")
             .arg(static_cast<int>(own ? own->deployedShipCount() : 0U))
             .arg(static_cast<int>(kFleetShipCount)));
     } else {
@@ -425,13 +425,13 @@ void MainWindow::refreshGame()
     }
     // Keep the active level visible at every phase. It is immutable after
     // confirmation, including while a computer turn or modal reset is pending.
-    phaseLabel_->setText(tr("%1   |   Difficulty: %2").arg(phaseLabel_->text(), difficultyName(difficulty_)));
+    phaseLabel_->setText(i18n::text("status.phase_difficulty").arg(phaseLabel_->text(), difficultyName(difficulty_)));
     difficultyActions_->setEnabled(editing && !resetting_ && !closing_);
     phasePanels_->setCurrentWidget(editing ? deploymentPanel_ : battlePanel_);
     // Enemy remaining ships is a public count derived only from sunk reports.
     const auto sunk = target ? std::count_if(target->sunkShips.begin(), target->sunkShips.end(),
         [](const auto &ship) { return ship.has_value(); }) : 0;
-    fleetCounts_->setText(tr("Your ships remaining: %1     |     Enemy ships remaining: %2")
+    fleetCounts_->setText(i18n::text("battle.fleet_counts")
         .arg(static_cast<int>(own ? own->remainingShipCount() : 0U))
         .arg(static_cast<int>(kFleetShipCount) - static_cast<int>(sunk)));
     enemyBoard_->setCursor(game_.currentTurn() == PlayerSide::Human
@@ -476,7 +476,7 @@ void MainWindow::rotateSelected()
         ? Orientation::Vertical : Orientation::Horizontal;
     refreshGame();
     if (!hovered_.isValid()) {
-        statusBar()->showMessage(tr("Direction changed; hover over your board to preview."));
+        statusBar()->showMessage(i18n::text("deployment.rotated"));
     }
 }
 
@@ -489,7 +489,7 @@ void MainWindow::refreshPreview()
     }
     const auto result = game_.canSetShipPlacement(PlayerSide::Human, *type, hovered_, orientation_);
     humanBoard_->setPlacementPreview(*type, hovered_, orientation_, result);
-    statusBar()->showMessage(tr("%1 — %2: %3")
+    statusBar()->showMessage(i18n::text("status.cell_details")
         .arg(shipName(*type), BoardWidget::coordinateLabel(hovered_), placementMessage(result)));
 }
 
@@ -502,7 +502,7 @@ void MainWindow::hoverOwnBoard(int row, int column)
     hovered_ = {row, column};
     refreshPreview();
     if (!hovered_.isValid()) {
-        statusBar()->showMessage(tr("Select a ship, hover over your board, and click to place it."));
+        statusBar()->showMessage(i18n::text("deployment.instructions"));
     }
 }
 
@@ -523,7 +523,7 @@ void MainWindow::placeSelected(int row, int column)
     // Validate again at commit time rather than trusting a cached preview.
     const auto result = game_.setShipPlacement(PlayerSide::Human, *type, origin, orientation_);
     if (result != PlacementResult::Success) {
-        statusBar()->showMessage(tr("%1 — %2").arg(shipName(*type), placementMessage(result)));
+        statusBar()->showMessage(i18n::text("deployment.placement_error").arg(shipName(*type), placementMessage(result)));
         refreshPreview();
         return;
     }
@@ -531,8 +531,8 @@ void MainWindow::placeSelected(int row, int column)
         selectNextUndeployed();
     }
     refreshGame();
-    statusBar()->showMessage(tr("%1 %2 at %3.")
-        .arg(shipName(*type), wasPlaced ? tr("moved") : tr("placed"),
+    statusBar()->showMessage(i18n::text("deployment.placement_done")
+        .arg(shipName(*type), wasPlaced ? i18n::text("deployment.moved_verb") : i18n::text("deployment.placed_verb"),
              BoardWidget::coordinateLabel(origin)));
 }
 
@@ -541,7 +541,7 @@ void MainWindow::removeSelected()
     const auto type = selectedShip();
     if (type && game_.removeShip(PlayerSide::Human, *type)) {
         refreshGame();
-        statusBar()->showMessage(tr("%1 returned to the undeployed fleet.").arg(shipName(*type)));
+        statusBar()->showMessage(i18n::text("deployment.removed").arg(shipName(*type)));
     }
 }
 
@@ -553,9 +553,9 @@ void MainWindow::autoPlace()
     if (game_.autoDeployFleet(PlayerSide::Human, rng_)) {
         resetSelection();
         selectionChanged(); // Derive the new selected ship's actual orientation.
-        statusBar()->showMessage(tr("Complete fleet placed automatically. Review or start battle."));
+        statusBar()->showMessage(i18n::text("deployment.auto_success"));
     } else {
-        statusBar()->showMessage(tr("Automatic placement failed; previous fleet retained."));
+        statusBar()->showMessage(i18n::text("deployment.auto_failure"));
     }
 }
 
@@ -564,7 +564,7 @@ void MainWindow::clearPlacement()
     if (game_.clearFleet(PlayerSide::Human)) {
         resetSelection();
         refreshGame();
-        statusBar()->showMessage(tr("Fleet cleared. Select a ship to place."));
+        statusBar()->showMessage(i18n::text("deployment.cleared"));
     }
 }
 
@@ -579,7 +579,7 @@ void MainWindow::confirmFleet()
     // the enemy presentation receives only the sanitized targeting view.
     if (!game_.autoDeployFleet(PlayerSide::Computer, rng_)
         || game_.startBattle() != StartResult::Started) {
-        statusBar()->showMessage(tr("Battle could not be prepared. Review your fleet."));
+        statusBar()->showMessage(i18n::text("deployment.start_failure"));
         return;
     }
     hovered_ = {};
@@ -614,9 +614,12 @@ void MainWindow::requestNewGame()
     const auto *own = game_.boardForOwner(PlayerSide::Human);
     if (game_.phase() != GamePhase::Finished
         && ((own && own->deployedShipCount() != 0U) || game_.phase() != GamePhase::Deployment)) {
-        const auto choice = QMessageBox::question(this, tr("New Game"),
-            tr("Discard the current fleet and begin a new game?"),
-            QMessageBox::Yes | QMessageBox::No, QMessageBox::No);
+        QMessageBox question(QMessageBox::Question, i18n::text("game.new_title"),
+            i18n::text("game.new_confirm"), QMessageBox::Yes | QMessageBox::No, this);
+        question.setDefaultButton(QMessageBox::No);
+        question.button(QMessageBox::Yes)->setText(i18n::text("common.yes"));
+        question.button(QMessageBox::No)->setText(i18n::text("common.no"));
+        const auto choice = question.exec();
         if (choice != QMessageBox::Yes) {
             resetting_ = false;
             difficultyActions_->setEnabled(game_.phase() == GamePhase::Deployment && !closing_);
@@ -634,7 +637,7 @@ void MainWindow::requestNewGame()
     resetSelection();
     resetting_ = false;
     refreshGame();
-    statusBar()->showMessage(tr("New game. Select a ship to place."));
+    statusBar()->showMessage(i18n::text("game.new_status"));
 }
 
 void MainWindow::closeEvent(QCloseEvent *event)
@@ -653,38 +656,37 @@ void MainWindow::describeCell(const BoardWidget &board, int row, int column)
         statusBar()->showMessage(turnStatus());
         return;
     }
-    statusBar()->showMessage(tr("%1 — %2: %3")
+    statusBar()->showMessage(i18n::text("status.cell_details")
         .arg(board.accessibleName(), BoardWidget::coordinateLabel(coordinate),
              board.cellDescription(coordinate)));
 }
 
 void MainWindow::createMenus()
 {
-    auto *gameMenu = menuBar()->addMenu(tr("&Game"));
+    auto *gameMenu = menuBar()->addMenu(QString());
     gameMenu->setObjectName(QStringLiteral("gameMenu"));
 
-    auto *newGameAction = gameMenu->addAction(tr("&New Game"));
+    auto *newGameAction = gameMenu->addAction(QString());
     newGameAction->setObjectName(QStringLiteral("newGameAction"));
     newGameAction->setShortcut(QKeySequence(QKeySequence::New));
-    newGameAction->setStatusTip(tr("Start a new fleet deployment"));
     connect(newGameAction, &QAction::triggered, this, &MainWindow::requestNewGame);
 
     gameMenu->addSeparator();
 
-    auto *exitAction = gameMenu->addAction(tr("E&xit"));
+    auto *exitAction = gameMenu->addAction(QString());
     exitAction->setObjectName(QStringLiteral("exitAction"));
     exitAction->setShortcut(QKeySequence(QStringLiteral("Ctrl+Q")));
     connect(exitAction, &QAction::triggered, this, &QWidget::close);
 
-    auto *settingsMenu = menuBar()->addMenu(tr("&Settings"));
+    auto *settingsMenu = menuBar()->addMenu(QString());
     settingsMenu->setObjectName(QStringLiteral("settingsMenu"));
-    auto *difficultyMenu = settingsMenu->addMenu(tr("&Difficulty"));
+    auto *difficultyMenu = settingsMenu->addMenu(QString());
     difficultyMenu->setObjectName(QStringLiteral("difficultyMenu"));
     difficultyActions_ = new QActionGroup(this);
     difficultyActions_->setExclusive(true);
     // Stable IDs keep GUI tests independent of translated captions.
     const auto addDifficulty = [this, difficultyMenu](Difficulty level, const char *name) {
-        auto *action = difficultyMenu->addAction(difficultyName(level));
+        auto *action = difficultyMenu->addAction(QString());
         action->setObjectName(QString::fromLatin1(name));
         action->setCheckable(true);
         difficultyActions_->addAction(action);
@@ -695,22 +697,109 @@ void MainWindow::createMenus()
     addDifficulty(Difficulty::Medium, "mediumDifficultyAction");
     addDifficulty(Difficulty::Hard, "hardDifficultyAction");
 
+    auto *languageMenu = settingsMenu->addMenu(QString());
+    languageMenu->setObjectName(QStringLiteral("languageMenu"));
+    auto *languageActions = new QActionGroup(this);
+    languageActions->setExclusive(true);
+    const auto addLanguage = [this, languageMenu, languageActions](
+        i18n::Language language, const char *objectName) {
+        auto *action = languageMenu->addAction(QString());
+        action->setObjectName(QString::fromLatin1(objectName));
+        action->setCheckable(true);
+        languageActions->addAction(action);
+        action->setChecked(language == i18n::currentLanguage());
+        connect(action, &QAction::triggered, this, [this, language]() { selectLanguage(language); });
+    };
+    addLanguage(i18n::Language::English, "englishLanguageAction");
+    addLanguage(i18n::Language::Turkish, "turkishLanguageAction");
+
     settingsMenu->addSeparator();
-    heatmapAction_ = settingsMenu->addAction(tr("Computer targeting &heatmap…"));
+    heatmapAction_ = settingsMenu->addAction(QString());
     heatmapAction_->setObjectName(QStringLiteral("heatmapAction"));
     heatmapDialog_ = new HeatmapDialog(this);
     connect(heatmapAction_, &QAction::triggered, this, &MainWindow::showHeatmap);
 
-    auto *helpMenu = menuBar()->addMenu(tr("&Help"));
+    auto *helpMenu = menuBar()->addMenu(QString());
     helpMenu->setObjectName(QStringLiteral("helpMenu"));
 
-    auto *rulesAction = helpMenu->addAction(tr("&Rules"));
+    auto *rulesAction = helpMenu->addAction(QString());
     rulesAction->setObjectName(QStringLiteral("rulesAction"));
     connect(rulesAction, &QAction::triggered, this, &MainWindow::showRules);
 
-    auto *aboutAction = helpMenu->addAction(tr("&About Naval Battle"));
+    auto *aboutAction = helpMenu->addAction(QString());
     aboutAction->setObjectName(QStringLiteral("aboutAction"));
     connect(aboutAction, &QAction::triggered, this, &MainWindow::showAbout);
+}
+
+
+void MainWindow::selectLanguage(i18n::Language language)
+{
+    // No engine transition, target selection, or timer manipulation occurs.
+    i18n::setLanguage(language);
+    retranslateUi();
+    if (!i18n::savePreferredLanguage()) {
+        statusBar()->showMessage(i18n::text("language.save_failed"));
+    }
+}
+
+void MainWindow::retranslateUi()
+{
+    setWindowTitle(i18n::text("app.title"));
+    humanBoard_->setAccessibleName(i18n::text("board.human"));
+    enemyBoard_->setAccessibleName(i18n::text("board.enemy"));
+
+    // The object names identify existing widgets, not their visible captions.
+    const auto label = [this](const char *name, const char *id) {
+        findChild<QLabel *>(QString::fromLatin1(name))->setText(i18n::text(id));
+    };
+    const auto menu = [this](const char *name, const char *id) {
+        findChild<QMenu *>(QString::fromLatin1(name))->setTitle(i18n::text(id));
+    };
+    const auto action = [this](const char *name, const char *id) {
+        findChild<QAction *>(QString::fromLatin1(name))->setText(i18n::text(id));
+    };
+    label("humanBoardHeading", "board.human");
+    label("enemyBoardHeading", "board.enemy");
+    label("boardLegend", "board.legend");
+    label("shipLabel", "deployment.ship_label");
+    qobject_cast<QGroupBox *>(deploymentPanel_)->setTitle(i18n::text("deployment.title"));
+    qobject_cast<QGroupBox *>(battlePanel_)->setTitle(i18n::text("battle.log"));
+    shipSelector_->setAccessibleName(i18n::text("deployment.ship_selection"));
+    rotateButton_->setText(i18n::text("deployment.rotate"));
+    removeButton_->setText(i18n::text("deployment.remove"));
+    autoButton_->setText(i18n::text("deployment.auto"));
+    autoButton_->setToolTip(i18n::text("deployment.auto_tip"));
+    clearButton_->setText(i18n::text("deployment.clear"));
+    startButton_->setText(i18n::text("deployment.start"));
+    startButton_->setToolTip(i18n::text("deployment.start_tip"));
+    battleLog_->setAccessibleName(i18n::text("battle.log_accessible"));
+
+    menu("gameMenu", "menu.game");
+    menu("settingsMenu", "menu.settings");
+    menu("helpMenu", "menu.help");
+    menu("difficultyMenu", "menu.difficulty");
+    menu("languageMenu", "menu.language");
+    action("newGameAction", "menu.new");
+    findChild<QAction *>(QStringLiteral("newGameAction"))->setStatusTip(i18n::text("menu.new_tip"));
+    action("exitAction", "menu.exit");
+    action("easyDifficultyAction", "difficulty.easy");
+    action("mediumDifficultyAction", "difficulty.medium");
+    action("hardDifficultyAction", "difficulty.hard");
+    action("englishLanguageAction", "language.english");
+    action("turkishLanguageAction", "language.turkish");
+    heatmapAction_->setText(i18n::text("menu.heatmap"));
+    action("rulesAction", "menu.rules");
+    action("aboutAction", "menu.about");
+
+    // Reformat accepted moves from the existing engine history. The old
+    // strings are presentation only, and never parsed or fed back to the AI.
+    battleLog_->clear();
+    for (std::size_t i = 0; i < game_.shotCount(); ++i) {
+        appendShot(i);
+    }
+    statusBar()->showMessage(turnStatus());
+    refreshGame();
+    heatmapDialog_->retranslateUi();
 }
 
 /*
@@ -757,11 +846,11 @@ void MainWindow::selectDifficulty(Difficulty difficulty)
 QString MainWindow::difficultyName(Difficulty difficulty) const
 {
     switch (difficulty) {
-    case Difficulty::Easy: return tr("Easy");
-    case Difficulty::Medium: return tr("Medium");
-    case Difficulty::Hard: return tr("Hard");
+    case Difficulty::Easy: return i18n::text("difficulty.easy");
+    case Difficulty::Medium: return i18n::text("difficulty.medium");
+    case Difficulty::Hard: return i18n::text("difficulty.hard");
     }
-    return tr("Unknown");
+    return i18n::text("cell.unknown");
 }
 
 /*
@@ -771,18 +860,8 @@ QString MainWindow::difficultyName(Difficulty difficulty) const
  */
 void MainWindow::showRules()
 {
-    QMessageBox::information(
-        this,
-        tr("Game rules"),
-        tr("Each player has a %1 × %2 board and a %3-ship fleet:\n"
-           "Carrier (%4), battleship (%5), cruiser (%6), submarine (%7), "
-           "and destroyer (%8).\n\n"
-           "Ships are placed horizontally or vertically. They may touch, "
-           "but must not overlap or extend beyond the board.\n\n"
-           "The human player fires first. Players alternate after every "
-           "valid shot, whether it hits or misses. Repeated shots are not allowed.\n\n"
-           "The first player to sink all five opposing ships wins.\n\n"
-           "Deploy your fleet manually or automatically, then select Start Battle.\nClick an untargeted enemy square on your turn. Choose Settings > Difficulty before starting battle. Easy fires randomly, Medium hunts and follows hits, and Hard scores possible remaining ship placements.")
+    QMessageBox dialog(QMessageBox::Information, i18n::text("help.rules_title"),
+        i18n::text("help.rules_body")
             // Keep the existing translatable rules help, but derive numerical
             // values from the core instead of maintaining a second rule table.
             .arg(battleships::kBoardRows)
@@ -792,16 +871,16 @@ void MainWindow::showRules()
             .arg(battleships::shipLength(battleships::ShipType::Battleship))
             .arg(battleships::shipLength(battleships::ShipType::Cruiser))
             .arg(battleships::shipLength(battleships::ShipType::Submarine))
-            .arg(battleships::shipLength(battleships::ShipType::Destroyer)));
+            .arg(battleships::shipLength(battleships::ShipType::Destroyer)), QMessageBox::Ok, this);
+    dialog.button(QMessageBox::Ok)->setText(i18n::text("common.ok"));
+    dialog.exec();
 }
 
 void MainWindow::showAbout()
 {
-    QMessageBox::about(
-        this,
-        tr("About Naval Battle"),
-        tr("Naval Battle %1\n"
-           "Stage 10 — Placement-count targeting heatmap\n\n"
-           "A desktop naval strategy game developed in C++17 with Qt 6 Widgets.")
-            .arg(QCoreApplication::applicationVersion()));
+    QMessageBox dialog(QMessageBox::Information, i18n::text("help.about_title"),
+        i18n::text("help.about_body")
+            .arg(QCoreApplication::applicationVersion()), QMessageBox::Ok, this);
+    dialog.button(QMessageBox::Ok)->setText(i18n::text("common.ok"));
+    dialog.exec();
 }

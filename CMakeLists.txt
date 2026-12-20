@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.16)
 
-project(battleships VERSION 0.10.0 LANGUAGES CXX)
+project(battleships VERSION 0.10.1 LANGUAGES CXX)
 
 # Use the same C++ language standard on Windows and Linux.
 set(CMAKE_CXX_STANDARD 17)
@@ -61,8 +61,11 @@ if(BATTLESHIPS_BUILD_GUI)
         src/gui/mainwindow.cpp
         src/gui/heatmapdialog.h
         src/gui/heatmapdialog.cpp
+        src/gui/localization.h
+        src/gui/localization.cpp
+        translations/battleships_translations.qrc
     )
-    set_target_properties(battleships_widgets PROPERTIES AUTOMOC ON)
+    set_target_properties(battleships_widgets PROPERTIES AUTOMOC ON AUTORCC ON)
     target_include_directories(battleships_widgets PUBLIC
         "${CMAKE_CURRENT_SOURCE_DIR}/src/gui"
     )
@@ -180,6 +183,21 @@ if(BUILD_TESTING)
         add_test(NAME stage10_heatmap_gui COMMAND battleships_heatmap_tests)
         set_tests_properties(stage10_heatmap_gui PROPERTIES
             ENVIRONMENT "QT_QPA_PLATFORM=offscreen" TIMEOUT 60
+        )
+
+        # Verify both embedded catalogs, persistent preferences and live translation.
+        add_executable(battleships_i18n_tests
+            tests/stage10a_i18n_gui_tests.cpp
+            tests/test_support.cpp
+            tests/gui_test_support.h
+        )
+        target_link_libraries(battleships_i18n_tests PRIVATE battleships_widgets)
+        if(MSVC)
+            target_compile_options(battleships_i18n_tests PRIVATE /utf-8)
+        endif()
+        add_test(NAME stage10a_i18n_gui COMMAND battleships_i18n_tests)
+        set_tests_properties(stage10a_i18n_gui PROPERTIES
+            ENVIRONMENT "QT_QPA_PLATFORM=offscreen" TIMEOUT 30
         )
 
         add_test(NAME stage02_smoke COMMAND battleships --smoke-test)

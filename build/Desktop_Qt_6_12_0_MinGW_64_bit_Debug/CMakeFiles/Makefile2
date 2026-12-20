@@ -71,6 +71,7 @@ all: CMakeFiles/battleships_board_tests.dir/all
 all: CMakeFiles/battleships_deployment_tests.dir/all
 all: CMakeFiles/battleships_combat_tests.dir/all
 all: CMakeFiles/battleships_heatmap_tests.dir/all
+all: CMakeFiles/battleships_i18n_tests.dir/all
 .PHONY : all
 
 # The main recursive "preinstall" target.
@@ -115,6 +116,7 @@ clean: CMakeFiles/battleships_board_tests.dir/clean
 clean: CMakeFiles/battleships_deployment_tests.dir/clean
 clean: CMakeFiles/battleships_combat_tests.dir/clean
 clean: CMakeFiles/battleships_heatmap_tests.dir/clean
+clean: CMakeFiles/battleships_i18n_tests.dir/clean
 clean: CMakeFiles/battleships_widgets_autogen_timestamp_deps.dir/clean
 clean: CMakeFiles/battleships_widgets_autogen.dir/clean
 .PHONY : clean
@@ -175,18 +177,18 @@ CMakeFiles/battleships_ai.dir/clean:
 # Target rules for target CMakeFiles/battleships_widgets.dir
 
 # All Build rule for target.
-CMakeFiles/battleships_widgets.dir/all: CMakeFiles/battleships_core.dir/all
 CMakeFiles/battleships_widgets.dir/all: CMakeFiles/battleships_ai.dir/all
-CMakeFiles/battleships_widgets.dir/all: CMakeFiles/battleships_widgets_autogen_timestamp_deps.dir/all
+CMakeFiles/battleships_widgets.dir/all: CMakeFiles/battleships_core.dir/all
 CMakeFiles/battleships_widgets.dir/all: CMakeFiles/battleships_widgets_autogen.dir/all
+CMakeFiles/battleships_widgets.dir/all: CMakeFiles/battleships_widgets_autogen_timestamp_deps.dir/all
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_widgets.dir\build.make CMakeFiles/battleships_widgets.dir/depend
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_widgets.dir\build.make CMakeFiles/battleships_widgets.dir/build
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=C:\QtProjects\battleships\build\Desktop_Qt_6_12_0_MinGW_64_bit_Debug\CMakeFiles --progress-num=40,41,42,43,44,45 "Built target battleships_widgets"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=C:\QtProjects\battleships\build\Desktop_Qt_6_12_0_MinGW_64_bit_Debug\CMakeFiles --progress-num=43,44,45,46,47,48,49,50,51 "Built target battleships_widgets"
 .PHONY : CMakeFiles/battleships_widgets.dir/all
 
 # Build rule for subdir invocation for target.
 CMakeFiles/battleships_widgets.dir/rule: cmake_check_build_system
-	$(CMAKE_COMMAND) -E cmake_progress_start C:\QtProjects\battleships\build\Desktop_Qt_6_12_0_MinGW_64_bit_Debug\CMakeFiles 18
+	$(CMAKE_COMMAND) -E cmake_progress_start C:\QtProjects\battleships\build\Desktop_Qt_6_12_0_MinGW_64_bit_Debug\CMakeFiles 21
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\Makefile2 CMakeFiles/battleships_widgets.dir/all
 	$(CMAKE_COMMAND) -E cmake_progress_start C:\QtProjects\battleships\build\Desktop_Qt_6_12_0_MinGW_64_bit_Debug\CMakeFiles 0
 .PHONY : CMakeFiles/battleships_widgets.dir/rule
@@ -204,9 +206,9 @@ CMakeFiles/battleships_widgets.dir/clean:
 # Target rules for target CMakeFiles/battleships.dir
 
 # All Build rule for target.
-CMakeFiles/battleships.dir/all: CMakeFiles/battleships_core.dir/all
-CMakeFiles/battleships.dir/all: CMakeFiles/battleships_widgets.dir/all
 CMakeFiles/battleships.dir/all: CMakeFiles/battleships_ai.dir/all
+CMakeFiles/battleships.dir/all: CMakeFiles/battleships_widgets.dir/all
+CMakeFiles/battleships.dir/all: CMakeFiles/battleships_core.dir/all
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships.dir\build.make CMakeFiles/battleships.dir/depend
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships.dir\build.make CMakeFiles/battleships.dir/build
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=C:\QtProjects\battleships\build\Desktop_Qt_6_12_0_MinGW_64_bit_Debug\CMakeFiles --progress-num=1,2 "Built target battleships"
@@ -214,7 +216,7 @@ CMakeFiles/battleships.dir/all: CMakeFiles/battleships_ai.dir/all
 
 # Build rule for subdir invocation for target.
 CMakeFiles/battleships.dir/rule: cmake_check_build_system
-	$(CMAKE_COMMAND) -E cmake_progress_start C:\QtProjects\battleships\build\Desktop_Qt_6_12_0_MinGW_64_bit_Debug\CMakeFiles 20
+	$(CMAKE_COMMAND) -E cmake_progress_start C:\QtProjects\battleships\build\Desktop_Qt_6_12_0_MinGW_64_bit_Debug\CMakeFiles 23
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\Makefile2 CMakeFiles/battleships.dir/all
 	$(CMAKE_COMMAND) -E cmake_progress_start C:\QtProjects\battleships\build\Desktop_Qt_6_12_0_MinGW_64_bit_Debug\CMakeFiles 0
 .PHONY : CMakeFiles/battleships.dir/rule
@@ -960,11 +962,11 @@ CMakeFiles/ContinuousSubmit.dir/clean:
 # Target rules for target CMakeFiles/battleships_regression_tests.dir
 
 # All Build rule for target.
-CMakeFiles/battleships_regression_tests.dir/all: CMakeFiles/battleships_core.dir/all
 CMakeFiles/battleships_regression_tests.dir/all: CMakeFiles/battleships_ai.dir/all
+CMakeFiles/battleships_regression_tests.dir/all: CMakeFiles/battleships_core.dir/all
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_regression_tests.dir\build.make CMakeFiles/battleships_regression_tests.dir/depend
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_regression_tests.dir\build.make CMakeFiles/battleships_regression_tests.dir/build
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=C:\QtProjects\battleships\build\Desktop_Qt_6_12_0_MinGW_64_bit_Debug\CMakeFiles --progress-num=29,30,31,32,33,34,35,36,37,38,39 "Built target battleships_regression_tests"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=C:\QtProjects\battleships\build\Desktop_Qt_6_12_0_MinGW_64_bit_Debug\CMakeFiles --progress-num=32,33,34,35,36,37,38,39,40,41,42 "Built target battleships_regression_tests"
 .PHONY : CMakeFiles/battleships_regression_tests.dir/all
 
 # Build rule for subdir invocation for target.
@@ -987,9 +989,9 @@ CMakeFiles/battleships_regression_tests.dir/clean:
 # Target rules for target CMakeFiles/battleships_board_tests.dir
 
 # All Build rule for target.
-CMakeFiles/battleships_board_tests.dir/all: CMakeFiles/battleships_core.dir/all
-CMakeFiles/battleships_board_tests.dir/all: CMakeFiles/battleships_widgets.dir/all
 CMakeFiles/battleships_board_tests.dir/all: CMakeFiles/battleships_ai.dir/all
+CMakeFiles/battleships_board_tests.dir/all: CMakeFiles/battleships_widgets.dir/all
+CMakeFiles/battleships_board_tests.dir/all: CMakeFiles/battleships_core.dir/all
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_board_tests.dir\build.make CMakeFiles/battleships_board_tests.dir/depend
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_board_tests.dir\build.make CMakeFiles/battleships_board_tests.dir/build
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=C:\QtProjects\battleships\build\Desktop_Qt_6_12_0_MinGW_64_bit_Debug\CMakeFiles --progress-num=9,10,11,12 "Built target battleships_board_tests"
@@ -997,7 +999,7 @@ CMakeFiles/battleships_board_tests.dir/all: CMakeFiles/battleships_ai.dir/all
 
 # Build rule for subdir invocation for target.
 CMakeFiles/battleships_board_tests.dir/rule: cmake_check_build_system
-	$(CMAKE_COMMAND) -E cmake_progress_start C:\QtProjects\battleships\build\Desktop_Qt_6_12_0_MinGW_64_bit_Debug\CMakeFiles 22
+	$(CMAKE_COMMAND) -E cmake_progress_start C:\QtProjects\battleships\build\Desktop_Qt_6_12_0_MinGW_64_bit_Debug\CMakeFiles 25
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\Makefile2 CMakeFiles/battleships_board_tests.dir/all
 	$(CMAKE_COMMAND) -E cmake_progress_start C:\QtProjects\battleships\build\Desktop_Qt_6_12_0_MinGW_64_bit_Debug\CMakeFiles 0
 .PHONY : CMakeFiles/battleships_board_tests.dir/rule
@@ -1015,9 +1017,9 @@ CMakeFiles/battleships_board_tests.dir/clean:
 # Target rules for target CMakeFiles/battleships_deployment_tests.dir
 
 # All Build rule for target.
-CMakeFiles/battleships_deployment_tests.dir/all: CMakeFiles/battleships_core.dir/all
-CMakeFiles/battleships_deployment_tests.dir/all: CMakeFiles/battleships_widgets.dir/all
 CMakeFiles/battleships_deployment_tests.dir/all: CMakeFiles/battleships_ai.dir/all
+CMakeFiles/battleships_deployment_tests.dir/all: CMakeFiles/battleships_widgets.dir/all
+CMakeFiles/battleships_deployment_tests.dir/all: CMakeFiles/battleships_core.dir/all
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_deployment_tests.dir\build.make CMakeFiles/battleships_deployment_tests.dir/depend
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_deployment_tests.dir\build.make CMakeFiles/battleships_deployment_tests.dir/build
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=C:\QtProjects\battleships\build\Desktop_Qt_6_12_0_MinGW_64_bit_Debug\CMakeFiles --progress-num=22,23,24 "Built target battleships_deployment_tests"
@@ -1025,7 +1027,7 @@ CMakeFiles/battleships_deployment_tests.dir/all: CMakeFiles/battleships_ai.dir/a
 
 # Build rule for subdir invocation for target.
 CMakeFiles/battleships_deployment_tests.dir/rule: cmake_check_build_system
-	$(CMAKE_COMMAND) -E cmake_progress_start C:\QtProjects\battleships\build\Desktop_Qt_6_12_0_MinGW_64_bit_Debug\CMakeFiles 21
+	$(CMAKE_COMMAND) -E cmake_progress_start C:\QtProjects\battleships\build\Desktop_Qt_6_12_0_MinGW_64_bit_Debug\CMakeFiles 24
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\Makefile2 CMakeFiles/battleships_deployment_tests.dir/all
 	$(CMAKE_COMMAND) -E cmake_progress_start C:\QtProjects\battleships\build\Desktop_Qt_6_12_0_MinGW_64_bit_Debug\CMakeFiles 0
 .PHONY : CMakeFiles/battleships_deployment_tests.dir/rule
@@ -1043,9 +1045,9 @@ CMakeFiles/battleships_deployment_tests.dir/clean:
 # Target rules for target CMakeFiles/battleships_combat_tests.dir
 
 # All Build rule for target.
-CMakeFiles/battleships_combat_tests.dir/all: CMakeFiles/battleships_core.dir/all
-CMakeFiles/battleships_combat_tests.dir/all: CMakeFiles/battleships_widgets.dir/all
 CMakeFiles/battleships_combat_tests.dir/all: CMakeFiles/battleships_ai.dir/all
+CMakeFiles/battleships_combat_tests.dir/all: CMakeFiles/battleships_widgets.dir/all
+CMakeFiles/battleships_combat_tests.dir/all: CMakeFiles/battleships_core.dir/all
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_combat_tests.dir\build.make CMakeFiles/battleships_combat_tests.dir/depend
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_combat_tests.dir\build.make CMakeFiles/battleships_combat_tests.dir/build
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=C:\QtProjects\battleships\build\Desktop_Qt_6_12_0_MinGW_64_bit_Debug\CMakeFiles --progress-num=13,14,15,16 "Built target battleships_combat_tests"
@@ -1053,7 +1055,7 @@ CMakeFiles/battleships_combat_tests.dir/all: CMakeFiles/battleships_ai.dir/all
 
 # Build rule for subdir invocation for target.
 CMakeFiles/battleships_combat_tests.dir/rule: cmake_check_build_system
-	$(CMAKE_COMMAND) -E cmake_progress_start C:\QtProjects\battleships\build\Desktop_Qt_6_12_0_MinGW_64_bit_Debug\CMakeFiles 22
+	$(CMAKE_COMMAND) -E cmake_progress_start C:\QtProjects\battleships\build\Desktop_Qt_6_12_0_MinGW_64_bit_Debug\CMakeFiles 25
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\Makefile2 CMakeFiles/battleships_combat_tests.dir/all
 	$(CMAKE_COMMAND) -E cmake_progress_start C:\QtProjects\battleships\build\Desktop_Qt_6_12_0_MinGW_64_bit_Debug\CMakeFiles 0
 .PHONY : CMakeFiles/battleships_combat_tests.dir/rule
@@ -1071,9 +1073,9 @@ CMakeFiles/battleships_combat_tests.dir/clean:
 # Target rules for target CMakeFiles/battleships_heatmap_tests.dir
 
 # All Build rule for target.
-CMakeFiles/battleships_heatmap_tests.dir/all: CMakeFiles/battleships_core.dir/all
-CMakeFiles/battleships_heatmap_tests.dir/all: CMakeFiles/battleships_widgets.dir/all
 CMakeFiles/battleships_heatmap_tests.dir/all: CMakeFiles/battleships_ai.dir/all
+CMakeFiles/battleships_heatmap_tests.dir/all: CMakeFiles/battleships_widgets.dir/all
+CMakeFiles/battleships_heatmap_tests.dir/all: CMakeFiles/battleships_core.dir/all
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_heatmap_tests.dir\build.make CMakeFiles/battleships_heatmap_tests.dir/depend
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_heatmap_tests.dir\build.make CMakeFiles/battleships_heatmap_tests.dir/build
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=C:\QtProjects\battleships\build\Desktop_Qt_6_12_0_MinGW_64_bit_Debug\CMakeFiles --progress-num=25,26,27,28 "Built target battleships_heatmap_tests"
@@ -1081,7 +1083,7 @@ CMakeFiles/battleships_heatmap_tests.dir/all: CMakeFiles/battleships_ai.dir/all
 
 # Build rule for subdir invocation for target.
 CMakeFiles/battleships_heatmap_tests.dir/rule: cmake_check_build_system
-	$(CMAKE_COMMAND) -E cmake_progress_start C:\QtProjects\battleships\build\Desktop_Qt_6_12_0_MinGW_64_bit_Debug\CMakeFiles 22
+	$(CMAKE_COMMAND) -E cmake_progress_start C:\QtProjects\battleships\build\Desktop_Qt_6_12_0_MinGW_64_bit_Debug\CMakeFiles 25
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\Makefile2 CMakeFiles/battleships_heatmap_tests.dir/all
 	$(CMAKE_COMMAND) -E cmake_progress_start C:\QtProjects\battleships\build\Desktop_Qt_6_12_0_MinGW_64_bit_Debug\CMakeFiles 0
 .PHONY : CMakeFiles/battleships_heatmap_tests.dir/rule
@@ -1096,11 +1098,39 @@ CMakeFiles/battleships_heatmap_tests.dir/clean:
 .PHONY : CMakeFiles/battleships_heatmap_tests.dir/clean
 
 #=============================================================================
+# Target rules for target CMakeFiles/battleships_i18n_tests.dir
+
+# All Build rule for target.
+CMakeFiles/battleships_i18n_tests.dir/all: CMakeFiles/battleships_ai.dir/all
+CMakeFiles/battleships_i18n_tests.dir/all: CMakeFiles/battleships_widgets.dir/all
+CMakeFiles/battleships_i18n_tests.dir/all: CMakeFiles/battleships_core.dir/all
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_i18n_tests.dir\build.make CMakeFiles/battleships_i18n_tests.dir/depend
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_i18n_tests.dir\build.make CMakeFiles/battleships_i18n_tests.dir/build
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=C:\QtProjects\battleships\build\Desktop_Qt_6_12_0_MinGW_64_bit_Debug\CMakeFiles --progress-num=29,30,31 "Built target battleships_i18n_tests"
+.PHONY : CMakeFiles/battleships_i18n_tests.dir/all
+
+# Build rule for subdir invocation for target.
+CMakeFiles/battleships_i18n_tests.dir/rule: cmake_check_build_system
+	$(CMAKE_COMMAND) -E cmake_progress_start C:\QtProjects\battleships\build\Desktop_Qt_6_12_0_MinGW_64_bit_Debug\CMakeFiles 24
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\Makefile2 CMakeFiles/battleships_i18n_tests.dir/all
+	$(CMAKE_COMMAND) -E cmake_progress_start C:\QtProjects\battleships\build\Desktop_Qt_6_12_0_MinGW_64_bit_Debug\CMakeFiles 0
+.PHONY : CMakeFiles/battleships_i18n_tests.dir/rule
+
+# Convenience name for target.
+battleships_i18n_tests: CMakeFiles/battleships_i18n_tests.dir/rule
+.PHONY : battleships_i18n_tests
+
+# clean rule for target.
+CMakeFiles/battleships_i18n_tests.dir/clean:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_i18n_tests.dir\build.make CMakeFiles/battleships_i18n_tests.dir/clean
+.PHONY : CMakeFiles/battleships_i18n_tests.dir/clean
+
+#=============================================================================
 # Target rules for target CMakeFiles/battleships_widgets_autogen_timestamp_deps.dir
 
 # All Build rule for target.
-CMakeFiles/battleships_widgets_autogen_timestamp_deps.dir/all: CMakeFiles/battleships_core.dir/all
 CMakeFiles/battleships_widgets_autogen_timestamp_deps.dir/all: CMakeFiles/battleships_ai.dir/all
+CMakeFiles/battleships_widgets_autogen_timestamp_deps.dir/all: CMakeFiles/battleships_core.dir/all
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_widgets_autogen_timestamp_deps.dir\build.make CMakeFiles/battleships_widgets_autogen_timestamp_deps.dir/depend
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_widgets_autogen_timestamp_deps.dir\build.make CMakeFiles/battleships_widgets_autogen_timestamp_deps.dir/build
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=C:\QtProjects\battleships\build\Desktop_Qt_6_12_0_MinGW_64_bit_Debug\CMakeFiles --progress-num= "Built target battleships_widgets_autogen_timestamp_deps"
@@ -1129,7 +1159,7 @@ CMakeFiles/battleships_widgets_autogen_timestamp_deps.dir/clean:
 CMakeFiles/battleships_widgets_autogen.dir/all: CMakeFiles/battleships_widgets_autogen_timestamp_deps.dir/all
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_widgets_autogen.dir\build.make CMakeFiles/battleships_widgets_autogen.dir/depend
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_widgets_autogen.dir\build.make CMakeFiles/battleships_widgets_autogen.dir/build
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=C:\QtProjects\battleships\build\Desktop_Qt_6_12_0_MinGW_64_bit_Debug\CMakeFiles --progress-num=46 "Built target battleships_widgets_autogen"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=C:\QtProjects\battleships\build\Desktop_Qt_6_12_0_MinGW_64_bit_Debug\CMakeFiles --progress-num=52 "Built target battleships_widgets_autogen"
 .PHONY : CMakeFiles/battleships_widgets_autogen.dir/all
 
 # Build rule for subdir invocation for target.

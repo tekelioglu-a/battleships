@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.10.1 — Stage 10a (20 December 2026)
+
+- Add separate UTF-8 English and Turkish TS 2.1 XML catalogs with 132 stable IDs.
+- Add Settings > Language, immediate retranslation and persistent QSettings preference.
+- Retranslate deployment, gameplay, existing shot history, help and heatmap without
+  modifying game engine or AI state.
+- Embed catalogs as Qt resources and validate ID/placeholder consistency.
+- Add bilingual GUI regression covering language changes and persistence.
+
+No source files removed; all core and AI production files remain identical.
+
 ## 0.10.0 — Stage 10 (20 December 2026)
 
 - Extend Hard placement analysis with compatible and hit-supporting placement

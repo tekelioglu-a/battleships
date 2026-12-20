@@ -1,4 +1,5 @@
 #include "gui/mainwindow.h"
+#include "gui/localization.h"
 
 #include <QAction>
 #include <QApplication>
@@ -64,6 +65,12 @@ int main(int argc, char *argv[])
     QApplication app(argc, argv);
     QCoreApplication::setApplicationName(QStringLiteral("battleships"));
     QCoreApplication::setApplicationVersion(QStringLiteral(BATTLESHIPS_VERSION));
+
+    // The smoke test is independent of any real user preference.
+    using namespace battleships::i18n;
+    if (!app.arguments().contains(QStringLiteral("--smoke-test"))) {
+        setLanguage(loadPreferredLanguage());
+    }
 
     MainWindow window;
     window.show();
