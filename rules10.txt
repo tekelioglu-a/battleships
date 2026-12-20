@@ -1,0 +1,18 @@
+1. Use the latest source code as the authoritative baseline to be modified with new functions. The latest code can be accessed online at github https://github.com/tekelioglu-a/battleships/ or in an attached zip file. For the first step, there is no baseline!
+
+
+2. Every new stage builds upon the preceding stage. No existing design element or architectural decision may be removed or altered without approval. Keep changes restricted to the current development stage but be sure to prune and remove code made redundant by the current change. No backward compatibility is required in the development stage. Use caution, do not introduce unrelated features or silently redesign earlier components.
+
+3. Separate new functionality into independent C or C++ files. However, group closely related functions in cohesive, appropriately named source files. Do not create independent implementation files for trivial helper functions unless there is a demonstrable architectural, portability, reuse or testing benefit.
+
+4. We should document everything thoroughly. Comment almost every line unless it is totally obvious. Comments should explain what the code does and, more importantly, why it does it. Each function and major section requires a multiline explanatory comment describing its purpose, operation and relevant technical considerations. Before each function declaration, write a Doxygen compatible comment section explaining the purpose of the function, then the details of the function parameters and the return value. 
+
+6. Deliver complete, compilable source files. No placeholders, missing functions or instructions to reconstruct code from fragments. Compilation and relevant functionality should be tested, with any testing limitations disclosed.
+
+7. All executables should have the executable flag set.
+
+8. Each operating system platform client must build with every other GUI platform directory absent. Shared GUI and engine code may depend only on common interfaces; platform entry points select their own implementations explicitly. Verify source-graph isolation and run independent native Debug and Release builds before accepting a release.
+
+9. Single-point code maintenance wherever possible.
+
+10. Advise me about obsolete and redundant code left behind. 

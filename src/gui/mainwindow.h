@@ -14,6 +14,10 @@ public:
 
 private:
     void createMenus();
+    /**
+     * @brief Display the game rules using numerical fleet/board values from
+     *        the shared model and the existing translatable help text.
+     */
     void showRules();
     void showAbout();
 };

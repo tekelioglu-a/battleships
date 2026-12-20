@@ -387,6 +387,8 @@ CMakeFiles/battleships.dir/src/gui/mainwindow.cpp.obj: \
  C:/Qt/6.12.0/mingw_64/include/QtGui/qcursor.h \
  C:/Qt/6.12.0/mingw_64/include/QtGui/qbitmap.h \
  C:/Qt/6.12.0/mingw_64/include/QtWidgets/qtabwidget.h \
+ C:/QtProjects/battleships/src/core/coordinate.h \
+ C:/QtProjects/battleships/src/core/types.h \
  C:/Qt/6.12.0/mingw_64/include/QtGui/QAction \
  C:/Qt/6.12.0/mingw_64/include/QtCore/QCoreApplication \
  C:/Qt/6.12.0/mingw_64/include/QtCore/qcoreapplication.h \
@@ -414,4 +416,5 @@ CMakeFiles/battleships.dir/src/gui/mainwindow.cpp.obj: \
  C:/Qt/6.12.0/mingw_64/include/QtWidgets/qdialog.h \
  C:/Qt/6.12.0/mingw_64/include/QtWidgets/qdialogbuttonbox.h \
  C:/Qt/6.12.0/mingw_64/include/QtWidgets/QStatusBar \
- C:/Qt/6.12.0/mingw_64/include/QtWidgets/qstatusbar.h
+ C:/Qt/6.12.0/mingw_64/include/QtWidgets/qstatusbar.h \
+ C:/Qt/6.12.0/mingw_64/include/QtCore/QString

@@ -1,4 +1,6 @@
 #include "mainwindow.h"
+#include "coordinate.h"
+#include "types.h"
 
 #include <QAction>
 #include <QCoreApplication>
@@ -8,6 +10,7 @@
 #include <QMenuBar>
 #include <QMessageBox>
 #include <QStatusBar>
+#include <QString>
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
@@ -23,7 +26,7 @@ MainWindow::MainWindow(QWidget *parent)
     setCentralWidget(placeholder);
 
     createMenus();
-    statusBar()->showMessage(tr("Ready — Stage 2 project skeleton"));
+    statusBar()->showMessage(tr("Ready — Stage 3 board and ship representation"));
 }
 
 void MainWindow::createMenus()
@@ -57,20 +60,35 @@ void MainWindow::createMenus()
     connect(aboutAction, &QAction::triggered, this, &MainWindow::showAbout);
 }
 
+/*
+ * Preserve the original Help dialogue and obtain the board dimensions, ship
+ * count and lengths from the new shared domain constants. The remainder of
+ * the rules describes later gameplay; Stage 3 only implements deployment.
+ */
 void MainWindow::showRules()
 {
     QMessageBox::information(
         this,
         tr("Game rules"),
-        tr("Each player has a 10 × 10 board and a five-ship fleet:\n"
-           "Carrier (5), battleship (4), cruiser (3), submarine (3), "
-           "and destroyer (2).\n\n"
+        tr("Each player has a %1 × %2 board and a %3-ship fleet:\n"
+           "Carrier (%4), battleship (%5), cruiser (%6), submarine (%7), "
+           "and destroyer (%8).\n\n"
            "Ships are placed horizontally or vertically. They may touch, "
            "but must not overlap or extend beyond the board.\n\n"
            "The human player fires first. Players alternate after every "
            "valid shot, whether it hits or misses. Repeated shots are not allowed.\n\n"
            "The first player to sink all five opposing ships wins.\n\n"
-           "Gameplay will be added in subsequent development stages."));
+           "Gameplay will be added in subsequent development stages.")
+            // Keep the existing translatable rules help, but derive numerical
+            // values from the core instead of maintaining a second rule table.
+            .arg(battleships::kBoardRows)
+            .arg(battleships::kBoardColumns)
+            .arg(static_cast<int>(battleships::kFleetShipCount))
+            .arg(battleships::shipLength(battleships::ShipType::AircraftCarrier))
+            .arg(battleships::shipLength(battleships::ShipType::Battleship))
+            .arg(battleships::shipLength(battleships::ShipType::Cruiser))
+            .arg(battleships::shipLength(battleships::ShipType::Submarine))
+            .arg(battleships::shipLength(battleships::ShipType::Destroyer)));
 }
 
 void MainWindow::showAbout()
@@ -79,7 +97,7 @@ void MainWindow::showAbout()
         this,
         tr("About Naval Battle"),
         tr("Naval Battle %1\n"
-           "Stage 2 — Qt 6 project skeleton\n\n"
+           "Stage 3 — Board and ship representation\n\n"
            "A desktop naval strategy game developed in C++17 with Qt 6 Widgets.")
             .arg(QCoreApplication::applicationVersion()));
 }

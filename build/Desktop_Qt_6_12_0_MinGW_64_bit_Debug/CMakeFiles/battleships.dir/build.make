@@ -133,6 +133,7 @@ battleships.exe: CMakeFiles/battleships.dir/src/main.cpp.obj
 battleships.exe: CMakeFiles/battleships.dir/src/gui/mainwindow.cpp.obj
 battleships.exe: CMakeFiles/battleships.dir/build.make
 battleships.exe: C:/Qt/6.12.0/mingw_64/lib/libQt6Widgets.a
+battleships.exe: libbattleships_core.a
 battleships.exe: C:/Qt/6.12.0/mingw_64/lib/libQt6Gui.a
 battleships.exe: C:/Qt/6.12.0/mingw_64/lib/libQt6Core.a
 battleships.exe: C:/Qt/6.12.0/mingw_64/lib/libQt6EntryPoint.a

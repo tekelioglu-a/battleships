@@ -14,6 +14,9 @@
 # EXTERNAL cache entries
 ########################
 
+//Build the Qt 6 Widgets desktop application
+BATTLESHIPS_BUILD_GUI:BOOL=ON
+
 //Build the testing tree.
 BUILD_TESTING:BOOL=ON
 
@@ -198,13 +201,13 @@ CMAKE_PROJECT_INCLUDE_BEFORE:FILEPATH=C:/QtProjects/battleships/build/Desktop_Qt
 CMAKE_PROJECT_NAME:STATIC=battleships
 
 //Value Computed by CMake
-CMAKE_PROJECT_VERSION:STATIC=0.2.0
+CMAKE_PROJECT_VERSION:STATIC=0.3.0
 
 //Value Computed by CMake
 CMAKE_PROJECT_VERSION_MAJOR:STATIC=0
 
 //Value Computed by CMake
-CMAKE_PROJECT_VERSION_MINOR:STATIC=2
+CMAKE_PROJECT_VERSION_MINOR:STATIC=3
 
 //Value Computed by CMake
 CMAKE_PROJECT_VERSION_PATCH:STATIC=0
