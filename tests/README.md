@@ -14,10 +14,11 @@ line and expression; a failing run returns exit code 1.
 | stage05_exhaustive | --suite stage05 | 7 | 15,227,849 |
 | stage07_deployment_core | --suite stage07 | 3 | 464,779 |
 | stage08_combat_core | --suite stage08 | 2 | 254,715 |
-| All engine/AI suites | no arguments | 23 | 16,155,817 |
+| stage09_ai | --suite stage09 | 5 | 225,892 |
+| All engine/AI suites | no arguments | 28 | 16,381,709 |
 
 All earlier CTest names are retained. Running the engine executable once
-with no arguments is equivalent to running the five headless CTest suites.
+with no arguments is equivalent to running the six headless CTest suites.
 
 ### Stage 3
 
@@ -74,6 +75,21 @@ five-ship fleet arrangement, integer argument, or complete sequence of shots.
 Counts for randomized complete games may differ across standard-library
 implementations because their distribution mapping may differ.
 
+### Stage 9 computer strategy regression
+
+| Case | Checks | Scope |
+|---|---:|---|
+| stage09.legal_targets | 14,764 | All last candidates and exhausted masks for all levels, deterministic public-information selection and complete no-repeat sequences. |
+| stage09.medium_hunt_target | 640 | Checkerboard hunt, corner hits, alignment, blocked-axis fallback, sunk cells and gap bridging. |
+| stage09.hard_placement_scores | 27,267 | Analytic counts, independently enumerated candidate score oracle, actual public board snapshots, touching/sunk and equal length identities. |
+| stage09.identical_fleet_benchmark | 74,894 | 128 identical randomized fleets per level independently attacked until sunk; report shots and latency. |
+| stage09.balanced_battles | 108,327 | 32 pairs per strategy pairing, swapped sides (192 games), verify legal moves and report wins, shots and elapsed selection time. |
+| Total | 225,892 | Zero failures on verification host. |
+
+Timing is measured only around selection, not fleet generation, engine
+actions or the UI delay; wall-clock results vary with machine load. Results
+are empirical, not guaranteed skill rankings. See the verification report.
+
 ### Stage 6 graphical board regression
 
 The separate `battleships_board_tests` executable links the actual
@@ -115,14 +131,32 @@ engine, seeded random streams and public visible controls. CTest:
 
 | Case | Checks | Scope |
 |---|---:|---|
-| stage08.human_victory | 7,444 | Full game, both boards compared for every accepted shot, log, counts, out-of-turn/repeated clicks, final reveal and game-over reset. |
-| stage08.computer_victory | 42,190 | Full game with computer win and surviving enemy ships revealed; same board and log comparisons. |
-| stage08.timer_lifecycle | 14 | Cancel/accept restart while awaiting computer; close while pending. |
-| Total | 49,648 | Zero failures on the verification host. |
+| stage08.human_victory | 7,460 | Full game, both boards compared for every accepted shot, log, counts, out-of-turn/repeated clicks, final reveal and game-over reset. |
+| stage08.computer_victory | 42,206 | Full game with computer win and surviving enemy ships revealed; same board and log comparisons. |
+| stage08.timer_lifecycle | 15 | Cancel/accept restart while awaiting computer; close while pending. |
+| Total | 49,681 | Zero failures on the verification host. |
 
 Optional `--snapshot PATH` adds one check. The winning scenario and exact
 check counts depend on the library's random mapping. No private MainWindow
 engine is retrieved by tests.
+
+### Stage 9 difficulty GUI regression
+
+The shared `battleships_combat_tests` executable accepts
+`--suite stage08` or `--suite stage09` (no selector runs both). Stage 8
+explicitly selects Easy, preserving the earlier random-opponent regression
+under the now-Medium default. It now executes 49,681 checks on the verification
+host, including the shared level-selection/lock checks.
+
+| Case | Checks | Scope |
+|---|---:|---|
+| stage09.difficulty_selection | 11 | Default Medium, exclusive selection, visible label, preserve fleet. |
+| stage09.medium_game | 18,597 | Complete actual GUI game and reference trajectory for Medium, locked selection and restart. |
+| stage09.hard_game | 25,152 | Complete actual GUI game and reference trajectory for Hard, locked selection and restart. |
+| Total | 43,760 | Zero failures on verification host. |
+
+Snapshot capture optionally adds one check. Counts may vary with the runtime
+standard-library random distribution and resulting game length.
 
 ### GUI smoke
 
@@ -133,14 +167,14 @@ and triggers Exit. It is separate from the engine regression count.
 ## Running the tests
 
 Run the regression executable with no arguments for all cases, or use
-`--suite stage03`, `--suite stage04`, `--suite stage05`, `--suite stage07`, `--suite stage08`, `--list` or `--help`.
+`--suite stage03`, `--suite stage04`, `--suite stage05`, `--suite stage07`, `--suite stage08`, `--suite stage09`, `--list` or `--help`.
 
 ```sh
 ctest --test-dir build-debug --output-on-failure
 ctest --test-dir build-release --output-on-failure
-ctest --test-dir build-debug -R '^stage08_combat_' --output-on-failure
+ctest --test-dir build-debug -R '^stage09_' --output-on-failure
 ```
 
 For multi-config generators, add `-C Debug` or `-C Release`.
 See the root README for full/independent build instructions and
-`docs/stage08-verification.md` for recorded outcomes.
+`docs/stage09-verification.md` for recorded outcomes.

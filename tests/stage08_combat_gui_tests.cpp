@@ -1,6 +1,6 @@
 #include "mainwindow.h"
 #include "gui_test_support.h"
-#include "randomstrategy.h"
+#include "difficulty.h"
 #include "test_fixtures.h"
 
 #include <QAbstractButton>
@@ -182,24 +182,36 @@ void checkLastLog(const Controls &c, const GameEngine &reference)
 }
 
 /**
- * @brief Find a seed allowing a computer win in a water-first human game.
- * @return Seed with all human ship squares targeted before the 100th shot.
- * Distribution implementation may differ across native standard libraries.
+ * @brief Resolve one Settings > Difficulty action by stable object name.
+ * @param window Actual production MainWindow. @param level Desired policy.
+ * @return Action pointer, or nullptr if the control does not exist.
  */
-std::optional<unsigned> winningSeed()
+QAction *difficultyAction(MainWindow &window, Difficulty level)
 {
-    RandomStrategy strategy;
+    const char *name = level == Difficulty::Easy ? "easyDifficultyAction"
+        : level == Difficulty::Medium ? "mediumDifficultyAction" : "hardDifficultyAction";
+    return window.findChild<QAction *>(QString::fromLatin1(name));
+}
+
+/**
+ * @brief Find a reproducible seed permitting a computer win in a water-first game.
+ * @param level Strategy being exercised.
+ * @return Seed sinking the reference fleet before the 100th computer shot.
+ * The real Board supplies actual hit/sunk information for smart policies.
+ */
+std::optional<unsigned> winningSeed(Difficulty level)
+{
+    const auto &strategy = strategyFor(level);
     for (unsigned seed = 0; seed < 64; ++seed) {
         std::mt19937 rng(seed);
-        TargetingView view{};
-        int occupied = 0;
+        Board board;
+        deploy(board, fleetA);
         for (int shot = 0; shot < 99; ++shot) {
-            const auto target = strategy.selectTarget(view, rng);
-            if (!target) {
+            const auto target = strategy.selectTarget(board.targetingView(), rng);
+            if (!target || !board.receiveShot(*target).accepted()) {
                 break;
             }
-            view.cells[target->row][target->column] = TargetCellState::Miss;
-            if (expectedShip(fleetA, *target) && ++occupied == 17) {
+            if (board.allShipsSunk()) {
                 return seed;
             }
         }
@@ -210,18 +222,24 @@ std::optional<unsigned> winningSeed()
 /**
  * @brief Drive a full live game with a guaranteed chosen winner.
  * @param humanWins Ship-first target order wins for human; water-first loses.
+ * @param level Policy selected through the actual Settings menu.
  * The test deliberately knows the opponent layout; production GUI and AI do not.
  */
-void playGame(bool humanWins)
+void playGame(bool humanWins, Difficulty level)
 {
     constexpr unsigned placementSeed = 808;
-    const auto seed = winningSeed();
+    const auto seed = winningSeed(level);
     REQUIRE(seed);
     MainWindow window(placementSeed, *seed, 0);
     window.show();
     QApplication::processEvents();
     Controls c(window);
     REQUIRE(c.valid());
+
+    auto *action = difficultyAction(window, level);
+    REQUIRE(action && action->isEnabled());
+    action->trigger();
+    CHECK(action->isChecked());
 
     // Manually deploy the reference layout without consuming placement randomness.
     for (const auto &ship : fleetA) {
@@ -234,6 +252,13 @@ void playGame(bool humanWins)
     c.start->click();
     CHECK(c.phase->text().contains("Your turn"));
     CHECK(!c.timer->isActive());
+    // The exclusive choice cannot be changed by a disabled menu action
+    // during the battle, even in between the human and computer moves.
+    auto *other = difficultyAction(window, level == Difficulty::Hard ? Difficulty::Easy : Difficulty::Hard);
+    REQUIRE(other);
+    CHECK(!other->isEnabled() && !action->isEnabled());
+    other->trigger();
+    CHECK(action->isChecked() && !other->isChecked());
 
     GameEngine reference;
     std::mt19937 placement(placementSeed), targeting(*seed);
@@ -252,7 +277,7 @@ void playGame(bool humanWins)
             }
         }
     }
-    const RandomStrategy strategy;
+    const auto &strategy = strategyFor(level);
     for (const auto target : targets) {
         REQUIRE(reference.phase() == GamePhase::Battle);
         const auto ownerBefore = snapshot(*c.own);
@@ -288,15 +313,18 @@ void playGame(bool humanWins)
             break;
         }
         CHECK(c.phase->text().contains("Your turn"));
+        // Capture a developed battle before the deliberate rejected repeat,
+        // so the screenshot illustrates actual shot results and its difficulty.
+        const auto captureAt = level == Difficulty::Hard ? 60U : 20U;
+        if ((humanWins || level == Difficulty::Hard) && reference.shotCount() == captureAt && !screenshotPath.isEmpty()) {
+            QApplication::processEvents();
+            CHECK(window.grab().save(screenshotPath));
+        }
         // Same coordinate on the next human turn is a rejected repeat.
         clickCell(*c.enemy, target);
         CHECK(c.logCount() == reference.shotCount());
         CHECK(!c.timer->isActive());
         CHECK(c.phase->text().contains("Your turn"));
-        if (humanWins && reference.shotCount() == 20U && !screenshotPath.isEmpty()) {
-            QApplication::processEvents();
-            CHECK(window.grab().save(screenshotPath));
-        }
     }
 
     CHECK(reference.phase() == GamePhase::Finished);
@@ -314,13 +342,14 @@ void playGame(bool humanWins)
     CHECK(c.logCount() == 0U && c.own->visibleShipCount() == 0U && c.enemy->visibleShipCount() == 0U);
     CHECK(!c.start->isEnabled() && c.automatic->isEnabled());
     CHECK(c.phase->text().contains("Deploy"));
+    CHECK(action->isChecked() && action->isEnabled() && other->isEnabled());
 }
 
 /** @brief Run the guaranteed human victory scenario. */
-void testHumanVictory() { playGame(true); }
+void testHumanVictory() { playGame(true, Difficulty::Easy); }
 
 /** @brief Run the guaranteed computer victory scenario. */
-void testComputerVictory() { playGame(false); }
+void testComputerVictory() { playGame(false, Difficulty::Easy); }
 
 /**
  * @brief Verify modal cancellation, accepted reset and shutdown invalidate old turns.
@@ -335,6 +364,9 @@ void testTimerLifecycle()
     QApplication::processEvents();
     Controls c(window);
     REQUIRE(c.valid());
+    auto *easy = difficultyAction(window, Difficulty::Easy);
+    REQUIRE(easy);
+    easy->trigger();
     c.automatic->click();
     c.start->click();
     clickCell(*c.enemy, {0, 0});
@@ -382,11 +414,47 @@ void testTimerLifecycle()
     CHECK(c.logCount() == 1U && !c.timer->isActive());
 }
 
+/**
+ * @brief Verify the default, exclusive menu selection and unchanged fleet on switch.
+ */
+void testDifficultySelection()
+{
+    MainWindow window(1909, 2909, 0);
+    window.show();
+    QApplication::processEvents();
+    Controls c(window);
+    REQUIRE(c.valid());
+    auto *easy = difficultyAction(window, Difficulty::Easy);
+    auto *medium = difficultyAction(window, Difficulty::Medium);
+    auto *hard = difficultyAction(window, Difficulty::Hard);
+    REQUIRE(easy && medium && hard);
+    CHECK(medium->isChecked() && !easy->isChecked() && !hard->isChecked());
+    CHECK(c.phase->text().contains("Difficulty: Medium"));
+    c.automatic->click();
+    const auto before = snapshot(*c.own);
+    easy->trigger();
+    CHECK(easy->isChecked() && !medium->isChecked() && !hard->isChecked());
+    CHECK(c.phase->text().contains("Difficulty: Easy"));
+    CHECK(snapshot(*c.own) == before && c.start->isEnabled());
+    hard->trigger();
+    CHECK(hard->isChecked() && !medium->isChecked() && !easy->isChecked());
+    CHECK(c.phase->text().contains("Difficulty: Hard"));
+    CHECK(snapshot(*c.own) == before && c.start->isEnabled());
+    medium->trigger();
+    CHECK(medium->isChecked() && !hard->isChecked() && !easy->isChecked());
+}
+
+/** @brief Complete a real GUI game with the Medium computer as winner. */
+void testMediumGame() { playGame(false, Difficulty::Medium); }
+
+/** @brief Complete a real GUI game with the Hard computer as winner. */
+void testHardGame() { playGame(false, Difficulty::Hard); }
+
 } // namespace
 
 /**
  * @brief Run actual widgets under Qt's offscreen platform.
- * @param argc Argument count. @param argv Optional --snapshot PATH.
+ * @param argc Argument count. @param argv Optional --suite stage08|stage09 and --snapshot PATH.
  * @return Success only if every case passes.
  */
 int main(int argc, char *argv[])
@@ -394,16 +462,32 @@ int main(int argc, char *argv[])
     QApplication app(argc, argv);
     app.setQuitOnLastWindowClosed(false);
     const auto args = app.arguments();
-    if (args.size() == 3 && args.at(1) == "--snapshot") {
-        screenshotPath = args.at(2);
-    } else if (args.size() != 1) {
-        std::cerr << "Usage: battleships_combat_tests [--snapshot PATH]\n";
+    QString suite;
+    for (int i = 1; i < args.size(); ++i) {
+        if (args.at(i) == "--snapshot" && i + 1 < args.size()) {
+            screenshotPath = args.at(++i);
+        } else if (args.at(i) == "--suite" && i + 1 < args.size()) {
+            suite = args.at(++i);
+        } else {
+            std::cerr << "Usage: battleships_combat_tests [--suite stage08|stage09] [--snapshot PATH]\n";
+            return EXIT_FAILURE;
+        }
+    }
+    if (!suite.isEmpty() && suite != "stage08" && suite != "stage09") {
+        std::cerr << "Unknown combat GUI suite\n";
         return EXIT_FAILURE;
     }
     Runner runner;
-    runner.runCase("stage08.human_victory", testHumanVictory);
-    runner.runCase("stage08.computer_victory", testComputerVictory);
-    runner.runCase("stage08.timer_lifecycle", testTimerLifecycle);
+    if (suite.isEmpty() || suite == "stage08") {
+        runner.runCase("stage08.human_victory", testHumanVictory);
+        runner.runCase("stage08.computer_victory", testComputerVictory);
+        runner.runCase("stage08.timer_lifecycle", testTimerLifecycle);
+    }
+    if (suite.isEmpty() || suite == "stage09") {
+        runner.runCase("stage09.difficulty_selection", testDifficultySelection);
+        runner.runCase("stage09.medium_game", testMediumGame);
+        runner.runCase("stage09.hard_game", testHardGame);
+    }
     const auto result = runner.summary();
     std::cout << "Combat GUI summary: " << result.cases << " cases, "
               << result.failedCases << " failed cases, " << result.checks << " checks, "

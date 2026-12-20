@@ -422,7 +422,7 @@ CMakeFiles/battleships.dir/src/main.cpp.obj
  C:/Qt/Tools/mingw1310_64/x86_64-w64-mingw32/include/vadefs.h
  C:/Qt/Tools/mingw1310_64/x86_64-w64-mingw32/include/wchar.h
  C:/QtProjects/battleships/src/ai/computerstrategy.h
- C:/QtProjects/battleships/src/ai/randomstrategy.h
+ C:/QtProjects/battleships/src/ai/difficulty.h
  C:/QtProjects/battleships/src/core/board.h
  C:/QtProjects/battleships/src/core/coordinate.h
  C:/QtProjects/battleships/src/core/gameengine.h

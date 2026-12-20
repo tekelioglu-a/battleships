@@ -83,6 +83,11 @@ void runStage07(Runner &runner);
  */
 void runStage08(Runner &runner);
 
+/** @brief Register Stage 9 strategy correctness and comparative simulations.
+ * @param runner Shared test runner.
+ */
+void runStage09(Runner &runner);
+
 } // namespace battleships::tests
 
 // Variadic expressions support braced coordinates without macro comma issues.

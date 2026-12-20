@@ -643,6 +643,78 @@ battleships_widgets_autogen/mocs_compilation.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_widgets.dir\build.make CMakeFiles/battleships_widgets.dir/battleships_widgets_autogen/mocs_compilation.cpp.s
 .PHONY : battleships_widgets_autogen/mocs_compilation.cpp.s
 
+src/ai/difficulty.obj: src/ai/difficulty.cpp.obj
+.PHONY : src/ai/difficulty.obj
+
+# target to build an object file
+src/ai/difficulty.cpp.obj:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_ai.dir\build.make CMakeFiles/battleships_ai.dir/src/ai/difficulty.cpp.obj
+.PHONY : src/ai/difficulty.cpp.obj
+
+src/ai/difficulty.i: src/ai/difficulty.cpp.i
+.PHONY : src/ai/difficulty.i
+
+# target to preprocess a source file
+src/ai/difficulty.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_ai.dir\build.make CMakeFiles/battleships_ai.dir/src/ai/difficulty.cpp.i
+.PHONY : src/ai/difficulty.cpp.i
+
+src/ai/difficulty.s: src/ai/difficulty.cpp.s
+.PHONY : src/ai/difficulty.s
+
+# target to generate assembly for a file
+src/ai/difficulty.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_ai.dir\build.make CMakeFiles/battleships_ai.dir/src/ai/difficulty.cpp.s
+.PHONY : src/ai/difficulty.cpp.s
+
+src/ai/hunttargetstrategy.obj: src/ai/hunttargetstrategy.cpp.obj
+.PHONY : src/ai/hunttargetstrategy.obj
+
+# target to build an object file
+src/ai/hunttargetstrategy.cpp.obj:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_ai.dir\build.make CMakeFiles/battleships_ai.dir/src/ai/hunttargetstrategy.cpp.obj
+.PHONY : src/ai/hunttargetstrategy.cpp.obj
+
+src/ai/hunttargetstrategy.i: src/ai/hunttargetstrategy.cpp.i
+.PHONY : src/ai/hunttargetstrategy.i
+
+# target to preprocess a source file
+src/ai/hunttargetstrategy.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_ai.dir\build.make CMakeFiles/battleships_ai.dir/src/ai/hunttargetstrategy.cpp.i
+.PHONY : src/ai/hunttargetstrategy.cpp.i
+
+src/ai/hunttargetstrategy.s: src/ai/hunttargetstrategy.cpp.s
+.PHONY : src/ai/hunttargetstrategy.s
+
+# target to generate assembly for a file
+src/ai/hunttargetstrategy.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_ai.dir\build.make CMakeFiles/battleships_ai.dir/src/ai/hunttargetstrategy.cpp.s
+.PHONY : src/ai/hunttargetstrategy.cpp.s
+
+src/ai/placementstrategy.obj: src/ai/placementstrategy.cpp.obj
+.PHONY : src/ai/placementstrategy.obj
+
+# target to build an object file
+src/ai/placementstrategy.cpp.obj:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_ai.dir\build.make CMakeFiles/battleships_ai.dir/src/ai/placementstrategy.cpp.obj
+.PHONY : src/ai/placementstrategy.cpp.obj
+
+src/ai/placementstrategy.i: src/ai/placementstrategy.cpp.i
+.PHONY : src/ai/placementstrategy.i
+
+# target to preprocess a source file
+src/ai/placementstrategy.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_ai.dir\build.make CMakeFiles/battleships_ai.dir/src/ai/placementstrategy.cpp.i
+.PHONY : src/ai/placementstrategy.cpp.i
+
+src/ai/placementstrategy.s: src/ai/placementstrategy.cpp.s
+.PHONY : src/ai/placementstrategy.s
+
+# target to generate assembly for a file
+src/ai/placementstrategy.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_ai.dir\build.make CMakeFiles/battleships_ai.dir/src/ai/placementstrategy.cpp.s
+.PHONY : src/ai/placementstrategy.cpp.s
+
 src/ai/randomstrategy.obj: src/ai/randomstrategy.cpp.obj
 .PHONY : src/ai/randomstrategy.obj
 
@@ -666,6 +738,30 @@ src/ai/randomstrategy.s: src/ai/randomstrategy.cpp.s
 src/ai/randomstrategy.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_ai.dir\build.make CMakeFiles/battleships_ai.dir/src/ai/randomstrategy.cpp.s
 .PHONY : src/ai/randomstrategy.cpp.s
+
+src/ai/targetselection.obj: src/ai/targetselection.cpp.obj
+.PHONY : src/ai/targetselection.obj
+
+# target to build an object file
+src/ai/targetselection.cpp.obj:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_ai.dir\build.make CMakeFiles/battleships_ai.dir/src/ai/targetselection.cpp.obj
+.PHONY : src/ai/targetselection.cpp.obj
+
+src/ai/targetselection.i: src/ai/targetselection.cpp.i
+.PHONY : src/ai/targetselection.i
+
+# target to preprocess a source file
+src/ai/targetselection.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_ai.dir\build.make CMakeFiles/battleships_ai.dir/src/ai/targetselection.cpp.i
+.PHONY : src/ai/targetselection.cpp.i
+
+src/ai/targetselection.s: src/ai/targetselection.cpp.s
+.PHONY : src/ai/targetselection.s
+
+# target to generate assembly for a file
+src/ai/targetselection.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_ai.dir\build.make CMakeFiles/battleships_ai.dir/src/ai/targetselection.cpp.s
+.PHONY : src/ai/targetselection.cpp.s
 
 src/core/board.obj: src/core/board.cpp.obj
 .PHONY : src/core/board.obj
@@ -1051,6 +1147,30 @@ tests/stage08_combat_gui_tests.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_combat_tests.dir\build.make CMakeFiles/battleships_combat_tests.dir/tests/stage08_combat_gui_tests.cpp.s
 .PHONY : tests/stage08_combat_gui_tests.cpp.s
 
+tests/stage09_ai_tests.obj: tests/stage09_ai_tests.cpp.obj
+.PHONY : tests/stage09_ai_tests.obj
+
+# target to build an object file
+tests/stage09_ai_tests.cpp.obj:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_regression_tests.dir\build.make CMakeFiles/battleships_regression_tests.dir/tests/stage09_ai_tests.cpp.obj
+.PHONY : tests/stage09_ai_tests.cpp.obj
+
+tests/stage09_ai_tests.i: tests/stage09_ai_tests.cpp.i
+.PHONY : tests/stage09_ai_tests.i
+
+# target to preprocess a source file
+tests/stage09_ai_tests.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_regression_tests.dir\build.make CMakeFiles/battleships_regression_tests.dir/tests/stage09_ai_tests.cpp.i
+.PHONY : tests/stage09_ai_tests.cpp.i
+
+tests/stage09_ai_tests.s: tests/stage09_ai_tests.cpp.s
+.PHONY : tests/stage09_ai_tests.s
+
+# target to generate assembly for a file
+tests/stage09_ai_tests.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_regression_tests.dir\build.make CMakeFiles/battleships_regression_tests.dir/tests/stage09_ai_tests.cpp.s
+.PHONY : tests/stage09_ai_tests.cpp.s
+
 tests/test_fixtures.obj: tests/test_fixtures.cpp.obj
 .PHONY : tests/test_fixtures.obj
 
@@ -1164,9 +1284,21 @@ help:
 	@echo ... battleships_widgets_autogen/mocs_compilation.obj
 	@echo ... battleships_widgets_autogen/mocs_compilation.i
 	@echo ... battleships_widgets_autogen/mocs_compilation.s
+	@echo ... src/ai/difficulty.obj
+	@echo ... src/ai/difficulty.i
+	@echo ... src/ai/difficulty.s
+	@echo ... src/ai/hunttargetstrategy.obj
+	@echo ... src/ai/hunttargetstrategy.i
+	@echo ... src/ai/hunttargetstrategy.s
+	@echo ... src/ai/placementstrategy.obj
+	@echo ... src/ai/placementstrategy.i
+	@echo ... src/ai/placementstrategy.s
 	@echo ... src/ai/randomstrategy.obj
 	@echo ... src/ai/randomstrategy.i
 	@echo ... src/ai/randomstrategy.s
+	@echo ... src/ai/targetselection.obj
+	@echo ... src/ai/targetselection.i
+	@echo ... src/ai/targetselection.s
 	@echo ... src/core/board.obj
 	@echo ... src/core/board.i
 	@echo ... src/core/board.s
@@ -1215,6 +1347,9 @@ help:
 	@echo ... tests/stage08_combat_gui_tests.obj
 	@echo ... tests/stage08_combat_gui_tests.i
 	@echo ... tests/stage08_combat_gui_tests.s
+	@echo ... tests/stage09_ai_tests.obj
+	@echo ... tests/stage09_ai_tests.i
+	@echo ... tests/stage09_ai_tests.s
 	@echo ... tests/test_fixtures.obj
 	@echo ... tests/test_fixtures.i
 	@echo ... tests/test_fixtures.s

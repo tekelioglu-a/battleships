@@ -2,7 +2,7 @@
 #define BATTLESHIPS_MAINWINDOW_H
 
 #include "gameengine.h"
-#include "randomstrategy.h"
+#include "difficulty.h"
 
 #include <QMainWindow>
 
@@ -11,6 +11,7 @@
 #include <random>
 
 class BoardWidget;
+class QActionGroup;
 class QComboBox;
 class QLabel;
 class QPushButton;
@@ -220,9 +221,22 @@ private:
     void describeCell(const BoardWidget &board, int row, int column);
 
     /**
-     * @brief Create the Game and Help menus and connect their actions.
+     * @brief Create the Game, Settings and Help menus and connect actions.
      */
     void createMenus();
+
+    /**
+     * @brief Select the strategy for the current deployment only.
+     * @param difficulty Requested policy; ignored outside deployment.
+     */
+    void selectDifficulty(battleships::Difficulty difficulty);
+
+    /**
+     * @brief Translate a difficulty into its visible label.
+     * @param difficulty Policy being displayed.
+     * @return Localized level name.
+     */
+    [[nodiscard]] QString difficultyName(battleships::Difficulty difficulty) const;
 
     /**
      * @brief Display the game rules using the shared domain constants.
@@ -237,7 +251,8 @@ private:
     battleships::GameEngine game_; // Single authoritative live game.
     std::mt19937 rng_; // Independent placement stream for both fleets.
     std::mt19937 targetingRng_; // Separate targeting stream, never exposes deployment seed.
-    battleships::RandomStrategy strategy_; // Easy strategy, replaceable via common interface.
+    battleships::Difficulty difficulty_ = battleships::kDefaultDifficulty; // Locked after Start Battle.
+    QActionGroup *difficultyActions_ = nullptr; // Exclusive radio actions, Qt-owned.
     QTimer *computerTimer_ = nullptr; // Owned single-shot timer for exactly one computer turn.
     bool resetting_ = false; // Prevent nested confirmation from advancing combat.
     bool closing_ = false; // No computer actions after close.

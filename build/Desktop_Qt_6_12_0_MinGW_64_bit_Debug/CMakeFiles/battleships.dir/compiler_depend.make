@@ -421,7 +421,7 @@ CMakeFiles/battleships.dir/src/main.cpp.obj: C:/QtProjects/battleships/src/main.
   C:/Qt/Tools/mingw1310_64/x86_64-w64-mingw32/include/vadefs.h \
   C:/Qt/Tools/mingw1310_64/x86_64-w64-mingw32/include/wchar.h \
   C:/QtProjects/battleships/src/ai/computerstrategy.h \
-  C:/QtProjects/battleships/src/ai/randomstrategy.h \
+  C:/QtProjects/battleships/src/ai/difficulty.h \
   C:/QtProjects/battleships/src/core/board.h \
   C:/QtProjects/battleships/src/core/coordinate.h \
   C:/QtProjects/battleships/src/core/gameengine.h \
@@ -795,8 +795,6 @@ C:/Qt/6.12.0/mingw_64/include/QtCore/qsysinfo.h:
 C:/Qt/6.12.0/mingw_64/include/QtCore/qtmetamacros.h:
 
 C:/Qt/6.12.0/mingw_64/include/QtCore/qsystemdetection.h:
-
-C:/QtProjects/battleships/src/ai/randomstrategy.h:
 
 C:/Qt/6.12.0/mingw_64/include/QtCore/qtclasshelpermacros.h:
 
@@ -1275,6 +1273,8 @@ C:/Qt/Tools/mingw1310_64/x86_64-w64-mingw32/include/sys/timeb.h:
 C:/Qt/Tools/mingw1310_64/x86_64-w64-mingw32/include/time.h:
 
 C:/Qt/Tools/mingw1310_64/x86_64-w64-mingw32/include/vadefs.h:
+
+C:/QtProjects/battleships/src/ai/difficulty.h:
 
 C:/QtProjects/battleships/src/core/coordinate.h:
 

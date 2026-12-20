@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.16)
 
-project(battleships VERSION 0.8.0 LANGUAGES CXX)
+project(battleships VERSION 0.9.0 LANGUAGES CXX)
 
 # Use the same C++ language standard on Windows and Linux.
 set(CMAKE_CXX_STANDARD 17)
@@ -31,6 +31,14 @@ add_library(battleships_ai STATIC
     src/ai/computerstrategy.h
     src/ai/randomstrategy.h
     src/ai/randomstrategy.cpp
+    src/ai/targetselection.h
+    src/ai/targetselection.cpp
+    src/ai/hunttargetstrategy.h
+    src/ai/hunttargetstrategy.cpp
+    src/ai/placementstrategy.h
+    src/ai/placementstrategy.cpp
+    src/ai/difficulty.h
+    src/ai/difficulty.cpp
 )
 target_include_directories(battleships_ai PUBLIC
     "${CMAKE_CURRENT_SOURCE_DIR}/src/ai"
@@ -73,7 +81,7 @@ if(BATTLESHIPS_BUILD_GUI)
     )
 endif()
 
-# One shared headless regression runner contains all five engine/AI suites.
+# One shared headless regression runner contains all six engine/AI suites.
 # Keep the earlier CTest names so targeted regression runs remain available.
 include(CTest)
 if(BUILD_TESTING)
@@ -88,6 +96,7 @@ if(BUILD_TESTING)
         tests/stage05_exhaustive_tests.cpp
         tests/stage07_deployment_core_tests.cpp
         tests/stage08_combat_core_tests.cpp
+        tests/stage09_ai_tests.cpp
     )
     target_link_libraries(battleships_regression_tests PRIVATE battleships_core battleships_ai)
 
@@ -96,9 +105,10 @@ if(BUILD_TESTING)
     add_test(NAME stage05_exhaustive COMMAND battleships_regression_tests --suite stage05)
     add_test(NAME stage07_deployment_core COMMAND battleships_regression_tests --suite stage07)
     add_test(NAME stage08_combat_core COMMAND battleships_regression_tests --suite stage08)
+    add_test(NAME stage09_ai COMMAND battleships_regression_tests --suite stage09)
     # More headroom for exhaustive Debug runs on slower target machines.
     set_tests_properties(stage03_core stage04_rules PROPERTIES TIMEOUT 60)
-    set_tests_properties(stage05_exhaustive stage07_deployment_core stage08_combat_core PROPERTIES TIMEOUT 240)
+    set_tests_properties(stage05_exhaustive stage07_deployment_core stage08_combat_core stage09_ai PROPERTIES TIMEOUT 240)
 
     if(BATTLESHIPS_BUILD_GUI)
         # Use the same production widget library for automated GUI regression.
@@ -145,8 +155,9 @@ if(BUILD_TESTING)
         if(MSVC)
             target_compile_options(battleships_combat_tests PRIVATE /utf-8)
         endif()
-        add_test(NAME stage08_combat_gui COMMAND battleships_combat_tests)
-        set_tests_properties(stage08_combat_gui PROPERTIES
+        add_test(NAME stage08_combat_gui COMMAND battleships_combat_tests --suite stage08)
+        add_test(NAME stage09_difficulty_gui COMMAND battleships_combat_tests --suite stage09)
+        set_tests_properties(stage08_combat_gui stage09_difficulty_gui PROPERTIES
             ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
             TIMEOUT 60
         )

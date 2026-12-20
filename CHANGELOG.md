@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.9.0 — Stage 9 (20 December 2026)
+
+- Add Medium checkerboard hunt and unresolved-hit neighbour/orientation targeting.
+- Add Hard compatible-placement scoring for remaining ship identities, with
+  hit-supported placement priority and unbiased random tie-breaking.
+- Share legal candidate filtering and tie selection among the three strategies;
+  retain Easy uniform random behaviour and all existing game rules.
+- Add Settings > Difficulty exclusive selection, Medium initial default, visible
+  level and battle lock. Retain selected level on New Game.
+- Add five headless AI cases including identical-fleet and paired benchmarks,
+  and three additional GUI cases through the shared combat test executable.
+- Preserve all ten core production files and the previous GUI board implementation.
+
+No tracked source files removed. Windows and target Ubuntu desktop builds remain pending.
+
 ## 0.8.0 — Stage 8 (20 December 2026)
 
 - Connect enemy board clicks to GameEngine::fire and render accepted human and

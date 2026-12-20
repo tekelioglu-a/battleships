@@ -4,6 +4,7 @@
 #include "types.h"
 
 #include <QAction>
+#include <QActionGroup>
 #include <QCloseEvent>
 #include <QComboBox>
 #include <QCoreApplication>
@@ -212,7 +213,7 @@ QString MainWindow::turnStatus() const
     case GamePhase::Battle:
         return game_.currentTurn() == PlayerSide::Human
             ? tr("Your turn — click an untargeted square on the enemy board.")
-            : tr("Computer's turn — Easy opponent selecting a target.");
+            : tr("Computer's turn — %1 opponent selecting a target.").arg(difficultyName(difficulty_));
     case GamePhase::Finished:
         return game_.winner() == PlayerSide::Human
             ? tr("Victory — you win! Both fleets revealed.")
@@ -296,7 +297,7 @@ void MainWindow::fireAtEnemy(int row, int column)
         return;
     }
     // Engine enforces that only the human's turn and an untargeted coordinate
-    // may be accepted. A valid non-winning move transfers the turn to Easy AI.
+    // may be accepted. A valid non-winning move transfers the turn to the selected AI.
     if (submitShot(PlayerSide::Human, {row, column})) {
         scheduleComputerTurn();
     }
@@ -319,7 +320,7 @@ void MainWindow::playComputerTurn()
     }
 
     const auto view = game_.targetingView(PlayerSide::Computer);
-    const auto target = view ? strategy_.selectTarget(*view, targetingRng_) : std::nullopt;
+    const auto target = view ? strategyFor(difficulty_).selectTarget(*view, targetingRng_) : std::nullopt;
     if (!target) {
         // This cannot occur in a legal unfinished game: all squares fired
         // would imply all ships sunk. Report rather than fabricate a shot.
@@ -417,6 +418,10 @@ void MainWindow::refreshGame()
     } else {
         phaseLabel_->setText(turnStatus());
     }
+    // Keep the active level visible at every phase. It is immutable after
+    // confirmation, including while a computer turn or modal reset is pending.
+    phaseLabel_->setText(tr("%1   |   Difficulty: %2").arg(phaseLabel_->text(), difficultyName(difficulty_)));
+    difficultyActions_->setEnabled(editing && !resetting_ && !closing_);
     phasePanels_->setCurrentWidget(editing ? deploymentPanel_ : battlePanel_);
     // Enemy remaining ships is a public count derived only from sunk reports.
     const auto sunk = target ? std::count_if(target->sunkShips.begin(), target->sunkShips.end(),
@@ -597,6 +602,7 @@ void MainWindow::requestNewGame()
     // A modal QMessageBox runs a nested event loop. Pause the one owned timer
     // before opening it so cancelling never permits an unexpected old shot.
     resetting_ = true;
+    difficultyActions_->setEnabled(false);
     computerTimer_->stop();
 
     const auto *own = game_.boardForOwner(PlayerSide::Human);
@@ -607,6 +613,7 @@ void MainWindow::requestNewGame()
             QMessageBox::Yes | QMessageBox::No, QMessageBox::No);
         if (choice != QMessageBox::Yes) {
             resetting_ = false;
+            difficultyActions_->setEnabled(game_.phase() == GamePhase::Deployment && !closing_);
             scheduleComputerTurn(); // Resume exactly one pending turn if appropriate.
             return;
         }
@@ -661,6 +668,25 @@ void MainWindow::createMenus()
     exitAction->setShortcut(QKeySequence(QStringLiteral("Ctrl+Q")));
     connect(exitAction, &QAction::triggered, this, &QWidget::close);
 
+    auto *settingsMenu = menuBar()->addMenu(tr("&Settings"));
+    settingsMenu->setObjectName(QStringLiteral("settingsMenu"));
+    auto *difficultyMenu = settingsMenu->addMenu(tr("&Difficulty"));
+    difficultyMenu->setObjectName(QStringLiteral("difficultyMenu"));
+    difficultyActions_ = new QActionGroup(this);
+    difficultyActions_->setExclusive(true);
+    // Stable IDs keep GUI tests independent of translated captions.
+    const auto addDifficulty = [this, difficultyMenu](Difficulty level, const char *name) {
+        auto *action = difficultyMenu->addAction(difficultyName(level));
+        action->setObjectName(QString::fromLatin1(name));
+        action->setCheckable(true);
+        difficultyActions_->addAction(action);
+        action->setChecked(level == difficulty_);
+        connect(action, &QAction::triggered, this, [this, level]() { selectDifficulty(level); });
+    };
+    addDifficulty(Difficulty::Easy, "easyDifficultyAction");
+    addDifficulty(Difficulty::Medium, "mediumDifficultyAction");
+    addDifficulty(Difficulty::Hard, "hardDifficultyAction");
+
     auto *helpMenu = menuBar()->addMenu(tr("&Help"));
     helpMenu->setObjectName(QStringLiteral("helpMenu"));
 
@@ -674,9 +700,32 @@ void MainWindow::createMenus()
 }
 
 /*
+ * Difficulty remains a deployment choice. New Game retains the selected
+ * policy and re-enables its actions; changing it never edits fleet geometry.
+ */
+void MainWindow::selectDifficulty(Difficulty difficulty)
+{
+    if (game_.phase() != GamePhase::Deployment || resetting_ || closing_) {
+        return;
+    }
+    difficulty_ = difficulty;
+    refreshGame();
+}
+
+QString MainWindow::difficultyName(Difficulty difficulty) const
+{
+    switch (difficulty) {
+    case Difficulty::Easy: return tr("Easy");
+    case Difficulty::Medium: return tr("Medium");
+    case Difficulty::Hard: return tr("Hard");
+    }
+    return tr("Unknown");
+}
+
+/*
  * Preserve the original Help dialogue and obtain the board dimensions, ship
  * count and lengths from the new shared domain constants. The remainder of
- * the rules describes the now-playable combat and Easy computer strategy.
+ * the rules explains the selectable computer strategies.
  */
 void MainWindow::showRules()
 {
@@ -691,7 +740,7 @@ void MainWindow::showRules()
            "The human player fires first. Players alternate after every "
            "valid shot, whether it hits or misses. Repeated shots are not allowed.\n\n"
            "The first player to sink all five opposing ships wins.\n\n"
-           "Deploy your fleet manually or automatically, then select Start Battle.\nClick an untargeted enemy square on your turn. The Easy opponent picks random untargeted squares.")
+           "Deploy your fleet manually or automatically, then select Start Battle.\nClick an untargeted enemy square on your turn. Choose Settings > Difficulty before starting battle. Easy fires randomly, Medium hunts and follows hits, and Hard scores possible remaining ship placements.")
             // Keep the existing translatable rules help, but derive numerical
             // values from the core instead of maintaining a second rule table.
             .arg(battleships::kBoardRows)
@@ -710,7 +759,7 @@ void MainWindow::showAbout()
         this,
         tr("About Naval Battle"),
         tr("Naval Battle %1\n"
-           "Stage 8 — Basic playable game\n\n"
+           "Stage 9 — Computer opponent AI\n\n"
            "A desktop naval strategy game developed in C++17 with Qt 6 Widgets.")
             .arg(QCoreApplication::applicationVersion()));
 }
