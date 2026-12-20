@@ -2,6 +2,7 @@
 #define BATTLESHIPS_BOARDWIDGET_H
 
 #include "board.h"
+#include "visualeffects.h"
 
 #include <QPointF>
 #include <QRect>
@@ -75,6 +76,23 @@ public:
      * @brief Clear hover, click selection and preview on a reset or phase change.
      */
     void clearInteraction();
+
+    /** @brief Apply the reduced-motion preference without modifying the snapshot. */
+    void setAnimationsEnabled(bool enabled);
+    /** @brief Count transient effects for regression tests. */
+    [[nodiscard]] std::size_t activeEffectCount() const { return effects_.activeCount(); }
+    /** @brief Present a successful placement at its public owner origin. */
+    void animatePlacement(battleships::Coordinate origin);
+    /** @brief Highlight and animate an accepted shot; rejected outcomes are ignored. */
+    void showShot(battleships::Coordinate target, battleships::ShotOutcome outcome);
+    /** @brief Restore a persistent last-shot marker without replaying effects. */
+    void setLastShot(battleships::Coordinate target);
+    /** @brief Present the final result with a short, optional animation. */
+    void animateResult(bool won);
+    /** @brief Highlight the board receiving the current turn. */
+    void setActiveTurn(bool active);
+    /** @brief Cancel transient effects without changing interaction or snapshot. */
+    void clearEffects();
 
     /**
      * @brief Inspect the current preview result for testing or controllers.
@@ -245,6 +263,9 @@ private:
     bool ownerView_ = false; // Chooses water appearance independently of hidden data.
     battleships::Coordinate hovered_{};
     battleships::Coordinate selected_{};
+    battleships::Coordinate lastShot_{};
+    bool activeTurn_ = false;
+    battleships::visual::VisualEffects effects_;
 };
 
 #endif // BATTLESHIPS_BOARDWIDGET_H

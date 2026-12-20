@@ -19,6 +19,24 @@ namespace battleships::preferences {
  */
 [[nodiscard]] bool saveDifficulty(Difficulty level);
 
+/**
+ * @brief Independent, per-user presentation preferences.
+ * These are never included in saved game state or AI decisions.
+ */
+struct AudioVisual
+{
+    bool sound = true;
+    int volume = 70;
+    bool ambient = false;
+    bool animations = true;
+};
+
+/** @brief Read saved presentation preferences, with safe defaults. */
+[[nodiscard]] AudioVisual loadAudioVisual();
+
+/** @brief Write presentation preferences in the existing per-user INI file. */
+[[nodiscard]] bool saveAudioVisual(const AudioVisual &value);
+
 /** @brief Return the local history file beside the per-user settings. */
 [[nodiscard]] QString historyPath();
 

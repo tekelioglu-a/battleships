@@ -36,7 +36,7 @@ void testCatalogs()
 {
     CHECK(catalogsValid());
     const auto ids = messageIds();
-    CHECK(ids.size() == 164);
+    CHECK(ids.size() == 175);
     for (const auto &id : ids) {
         const auto key = id.toLatin1();
         CHECK(text(Language::English, key.constData()) != id);

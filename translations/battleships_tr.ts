@@ -23,6 +23,46 @@
             <source>Naval Battle</source>
             <translation>Deniz Savaşı</translation>
         </message>
+        <message id="av.ambient">
+            <source>Play ambient ocean sound</source>
+            <translation>Deniz ortam sesini çal</translation>
+        </message>
+        <message id="av.animations">
+            <source>Enable animations</source>
+            <translation>Animasyonları etkinleştir</translation>
+        </message>
+        <message id="av.cancel">
+            <source>Cancel</source>
+            <translation>İptal</translation>
+        </message>
+        <message id="av.defeat">
+            <source>Defeat</source>
+            <translation>Yenilgi</translation>
+        </message>
+        <message id="av.remaining">
+            <source>Not sunk</source>
+            <translation>Batırılmadı</translation>
+        </message>
+        <message id="av.save_failed">
+            <source>Preferences could not be saved. Changes apply to this session.</source>
+            <translation>Tercihler kaydedilemedi. Değişiklikler bu oturum için geçerli.</translation>
+        </message>
+        <message id="av.sound">
+            <source>Enable sound effects</source>
+            <translation>Ses efektlerini etkinleştir</translation>
+        </message>
+        <message id="av.title">
+            <source>Audio and visual preferences</source>
+            <translation>Ses ve görüntü tercihleri</translation>
+        </message>
+        <message id="av.victory">
+            <source>Victory!</source>
+            <translation>Zafer!</translation>
+        </message>
+        <message id="av.volume">
+            <source>Master volume</source>
+            <translation>Ana ses düzeyi</translation>
+        </message>
         <message id="battle.final_summary">
             <source>%1    %2</source>
             <translation>%1    %2</translation>
@@ -383,11 +423,11 @@ Sayılar tam olasılık değil, yerleşim adetleridir. Yalnızca bilgisayarın b
         </message>
         <message id="help.about_body">
             <source>Naval Battle %1
-Stage 11 — AI benchmarking and game management
+Stage 12 — Audiovisual enhancements
 
 A desktop naval strategy game developed in C++17 with Qt 6 Widgets.</source>
             <translation>Deniz Savaşı %1
-Aşama 11 — Yapay zekâ kıyaslaması ve oyun yönetimi
+Aşama 12 — Görsel ve işitsel geliştirmeler
 
 C++17 ve Qt 6 Widgets ile geliştirilmiş bir masaüstü deniz strateji oyunu.</translation>
         </message>
@@ -506,6 +546,10 @@ Sıranızda, düşman tahtasında atış yapılmamış bir kareye tıklayın. Sa
         <message id="menu.about">
             <source>&amp;About Naval Battle</source>
             <translation>Deniz Savaşı &amp;hakkında</translation>
+        </message>
+        <message id="menu.av">
+            <source>Audio and visual preferences…</source>
+            <translation>Ses ve görüntü tercihleri…</translation>
         </message>
         <message id="menu.difficulty">
             <source>&amp;Difficulty</source>

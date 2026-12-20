@@ -245,3 +245,16 @@ ctest --test-dir build-debug -R '^stage10_' --output-on-failure
 For multi-config generators, add `-C Debug` or `-C Release`.
 See the root README for full/independent build instructions and
 `docs/stage11-verification.md` for recorded outcomes.
+
+## Stage 12 — audiovisual presentation
+
+Run `ctest --test-dir build-debug -R '^stage12_audiovisual$' --output-on-failure`.
+The actual GUI library is exercised with Qt's offscreen platform: embedded
+PNG/WAV resources, bounded nonblocking effects, mute and cancellation,
+persistent preferences, identical seeded matches with animation on/off,
+and final reveal/result animation. The cue-request signal tests audio
+routing without requiring physical sound output. Physical playback still
+requires a listening test on a real Windows or Linux desktop.
+
+The test executable accepts `--snapshot PATH` to capture the real battle
+window after transient animation settles.

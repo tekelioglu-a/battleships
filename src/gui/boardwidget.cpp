@@ -1,5 +1,6 @@
 #include "boardwidget.h"
 #include "localization.h"
+#include "visualassets.h"
 
 #include <QColor>
 #include <QEvent>
@@ -27,8 +28,9 @@ constexpr int minimumCell = 22;
 } // namespace
 
 BoardWidget::BoardWidget(QWidget *parent)
-    : QWidget(parent)
+    : QWidget(parent), effects_(this)
 {
+    connect(&effects_, &battleships::visual::VisualEffects::changed, this, [this] { update(); });
     // Mouse movement must be delivered even with no button held.
     setMouseTracking(true);
     setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
@@ -124,7 +126,47 @@ void BoardWidget::clearInteraction()
     preview_.reset();
     hovered_ = {};
     selected_ = {};
+    lastShot_ = {};
+    effects_.clear();
     update();
+}
+
+void BoardWidget::setAnimationsEnabled(bool enabled) { effects_.setEnabled(enabled); }
+void BoardWidget::clearEffects() { effects_.clear(); }
+void BoardWidget::animatePlacement(Coordinate origin)
+{
+    if (ownerView_) effects_.start(battleships::visual::Effect::Placement, origin);
+}
+void BoardWidget::setLastShot(Coordinate target)
+{
+    lastShot_ = target;
+    update();
+}
+void BoardWidget::showShot(Coordinate target, battleships::ShotOutcome outcome)
+{
+    using battleships::visual::Effect;
+    using battleships::ShotOutcome;
+    if (!target.isValid()) return;
+    Effect effect;
+    switch (outcome) {
+    case ShotOutcome::Miss: effect = Effect::Miss; break;
+    case ShotOutcome::Hit: effect = Effect::Hit; break;
+    case ShotOutcome::Sunk: effect = Effect::Sunk; break;
+    default: return;
+    }
+    setLastShot(target);
+    effects_.start(effect, target);
+}
+void BoardWidget::animateResult(bool won)
+{
+    effects_.start(won ? battleships::visual::Effect::Victory : battleships::visual::Effect::Defeat);
+}
+void BoardWidget::setActiveTurn(bool active)
+{
+    if (activeTurn_ != active) {
+        activeTurn_ = active;
+        update();
+    }
 }
 
 std::optional<battleships::PlacementResult> BoardWidget::placementPreviewResult() const
@@ -249,6 +291,25 @@ void BoardWidget::drawShip(QPainter &painter, const battleships::Ship &ship) con
                             .adjusted(inset, inset, -inset, -inset);
     const bool sunk = displayedCell(ship.origin()) == DisplayCell::Sunk;
 
+    // Resource artwork is horizontal; rotate the same cached sprite for a vertical hull.
+    const auto &art = battleships::visual::shipPixmap(ship.type(), sunk);
+    if (!art.isNull()) {
+        const QRectF footprint(firstCell.united(lastCell));
+        painter.save();
+        painter.setRenderHint(QPainter::SmoothPixmapTransform);
+        painter.setOpacity(effects_.placementOpacity(ship.origin()));
+        if (ship.orientation() == battleships::Orientation::Horizontal) {
+            painter.drawPixmap(footprint, art, QRectF(art.rect()));
+        } else {
+            painter.translate(footprint.center());
+            painter.rotate(90);
+            painter.drawPixmap(QRectF(-footprint.height()/2, -footprint.width()/2,
+                footprint.height(), footprint.width()), art, QRectF(art.rect()));
+        }
+        painter.restore();
+        return;
+    }
+
     // Sunk silhouettes have a darker fill; their white X marks add a shape cue.
     painter.setPen(QPen(sunk ? QColor("#702c35") : QColor("#344b5c"), 1.5));
     painter.setBrush(sunk ? QColor("#93414a") : QColor("#c2cbd2"));
@@ -304,7 +365,7 @@ void BoardWidget::drawPlacementPreview(QPainter &painter) const
     }
     const bool valid = preview_->result == battleships::PlacementResult::Success;
     const int length = battleships::shipLength(preview_->type);
-    const QColor edge = valid ? QColor("#12634d") : QColor("#a03138");
+    const QColor edge = valid ? QColor("#83ffce") : QColor("#ff9f9c");
     const QColor fill = valid ? QColor(50, 180, 120, 105) : QColor(231, 86, 91, 120);
 
     painter.save();
@@ -349,16 +410,21 @@ void BoardWidget::paintEvent(QPaintEvent *event)
 
     // Paint a calm sea grid with consistent contrast and subtly alternating cells.
     // The opponent view always uses the same palette regardless of hidden occupancy.
-    const QColor sea = ownerView_ ? QColor("#d9eaf0") : QColor("#c8dfe8");
-    const QColor alternate = ownerView_ ? QColor("#cce1eb") : QColor("#bad5e3");
+    painter.fillRect(grid, QColor("#173b50"));
+    const auto &ocean = battleships::visual::oceanPixmap();
+    if (!ocean.isNull()) {
+        painter.setRenderHint(QPainter::SmoothPixmapTransform);
+        painter.drawPixmap(grid, ocean, ocean.rect());
+    }
+    painter.fillRect(grid, ownerView_ ? QColor(255,255,255,6) : QColor(0,0,0,18));
     for (int row = 0; row < kBoardRows; ++row) {
         for (int column = 0; column < kBoardColumns; ++column) {
-            painter.fillRect(cellRect({row, column}), (row + column) % 2 == 0 ? sea : alternate);
+            if ((row + column) % 2) painter.fillRect(cellRect({row,column}), QColor(0,0,0,18));
         }
     }
 
     // Draw sharp cell lines at shared edges rather than independent rounded cells.
-    painter.setPen(QPen(QColor("#7597ac"), 1));
+    painter.setPen(QPen(QColor("#6d9ba9"), 1));
     for (int column = 0; column <= kBoardColumns; ++column) {
         const int x = grid.x() + column * side;
         painter.drawLine(x, grid.y(), x, grid.y() + grid.height());
@@ -398,17 +464,36 @@ void BoardWidget::paintEvent(QPaintEvent *event)
         }
     }
 
+    effects_.paint(painter, grid);
+    if (lastShot_.isValid()) {
+        // Four corner brackets identify the latest accepted shot even with motion disabled.
+        const QRectF square = QRectF(cellRect(lastShot_)).adjusted(3,3,-3,-3);
+        const qreal r = side * .20;
+        painter.setPen(QPen(QColor("#ffdc83"), 2));
+        for (const qreal x : {square.left(), square.right()}) {
+            for (const qreal y : {square.top(), square.bottom()}) {
+                painter.drawLine(QPointF(x,y), QPointF(x+(x==square.left()?r:-r),y));
+                painter.drawLine(QPointF(x,y), QPointF(x,y+(y==square.top()?r:-r)));
+            }
+        }
+    }
+    if (activeTurn_) {
+        painter.setPen(QPen(QColor("#b99142"), 3));
+        painter.setBrush(Qt::NoBrush);
+        painter.drawRect(QRectF(grid).adjusted(0,0,-.5,-.5));
+    }
+
     // The preview is layered above hulls and remains purely graphical.
     drawPlacementPreview(painter);
 
     // Selection persists after a click; hover is transient. Neither changes cells.
     painter.setBrush(Qt::NoBrush);
     if (selected_.isValid()) {
-        painter.setPen(QPen(QColor("#146a7e"), 2.5));
+        painter.setPen(QPen(QColor("#8aebf4"), 2.5));
         painter.drawRect(QRectF(cellRect(selected_)).adjusted(2, 2, -2, -2));
     }
     if (hovered_.isValid()) {
-        painter.setPen(QPen(QColor("#253c4d"), 1.8, Qt::DashLine));
+        painter.setPen(QPen(QColor("#e0f4ff"), 1.8, Qt::DashLine));
         painter.drawRect(QRectF(cellRect(hovered_)).adjusted(4, 4, -4, -4));
     }
 }

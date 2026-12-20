@@ -659,6 +659,19 @@ battleships_management_tests/fast:
 .PHONY : battleships_management_tests/fast
 
 #=============================================================================
+# Target rules for targets named battleships_audiovisual_tests
+
+# Build rule for target.
+battleships_audiovisual_tests: cmake_check_build_system
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\Makefile2 battleships_audiovisual_tests
+.PHONY : battleships_audiovisual_tests
+
+# fast build rule for target.
+battleships_audiovisual_tests/fast:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_audiovisual_tests.dir\build.make CMakeFiles/battleships_audiovisual_tests.dir/build
+.PHONY : battleships_audiovisual_tests/fast
+
+#=============================================================================
 # Target rules for targets named battleships_widgets_autogen_timestamp_deps
 
 # Build rule for target.
@@ -683,6 +696,30 @@ battleships_widgets_autogen: cmake_check_build_system
 battleships_widgets_autogen/fast:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_widgets_autogen.dir\build.make CMakeFiles/battleships_widgets_autogen.dir/build
 .PHONY : battleships_widgets_autogen/fast
+
+battleships_widgets_autogen/3YJK5W5UP7/qrc_audiovisual.obj: battleships_widgets_autogen/3YJK5W5UP7/qrc_audiovisual.cpp.obj
+.PHONY : battleships_widgets_autogen/3YJK5W5UP7/qrc_audiovisual.obj
+
+# target to build an object file
+battleships_widgets_autogen/3YJK5W5UP7/qrc_audiovisual.cpp.obj:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_widgets.dir\build.make CMakeFiles/battleships_widgets.dir/battleships_widgets_autogen/3YJK5W5UP7/qrc_audiovisual.cpp.obj
+.PHONY : battleships_widgets_autogen/3YJK5W5UP7/qrc_audiovisual.cpp.obj
+
+battleships_widgets_autogen/3YJK5W5UP7/qrc_audiovisual.i: battleships_widgets_autogen/3YJK5W5UP7/qrc_audiovisual.cpp.i
+.PHONY : battleships_widgets_autogen/3YJK5W5UP7/qrc_audiovisual.i
+
+# target to preprocess a source file
+battleships_widgets_autogen/3YJK5W5UP7/qrc_audiovisual.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_widgets.dir\build.make CMakeFiles/battleships_widgets.dir/battleships_widgets_autogen/3YJK5W5UP7/qrc_audiovisual.cpp.i
+.PHONY : battleships_widgets_autogen/3YJK5W5UP7/qrc_audiovisual.cpp.i
+
+battleships_widgets_autogen/3YJK5W5UP7/qrc_audiovisual.s: battleships_widgets_autogen/3YJK5W5UP7/qrc_audiovisual.cpp.s
+.PHONY : battleships_widgets_autogen/3YJK5W5UP7/qrc_audiovisual.s
+
+# target to generate assembly for a file
+battleships_widgets_autogen/3YJK5W5UP7/qrc_audiovisual.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_widgets.dir\build.make CMakeFiles/battleships_widgets.dir/battleships_widgets_autogen/3YJK5W5UP7/qrc_audiovisual.cpp.s
+.PHONY : battleships_widgets_autogen/3YJK5W5UP7/qrc_audiovisual.cpp.s
 
 battleships_widgets_autogen/YTRUC5LEIS/qrc_battleships_translations.obj: battleships_widgets_autogen/YTRUC5LEIS/qrc_battleships_translations.cpp.obj
 .PHONY : battleships_widgets_autogen/YTRUC5LEIS/qrc_battleships_translations.obj
@@ -972,6 +1009,30 @@ src/core/ship.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_core.dir\build.make CMakeFiles/battleships_core.dir/src/core/ship.cpp.s
 .PHONY : src/core/ship.cpp.s
 
+src/gui/audiovisualdialog.obj: src/gui/audiovisualdialog.cpp.obj
+.PHONY : src/gui/audiovisualdialog.obj
+
+# target to build an object file
+src/gui/audiovisualdialog.cpp.obj:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_widgets.dir\build.make CMakeFiles/battleships_widgets.dir/src/gui/audiovisualdialog.cpp.obj
+.PHONY : src/gui/audiovisualdialog.cpp.obj
+
+src/gui/audiovisualdialog.i: src/gui/audiovisualdialog.cpp.i
+.PHONY : src/gui/audiovisualdialog.i
+
+# target to preprocess a source file
+src/gui/audiovisualdialog.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_widgets.dir\build.make CMakeFiles/battleships_widgets.dir/src/gui/audiovisualdialog.cpp.i
+.PHONY : src/gui/audiovisualdialog.cpp.i
+
+src/gui/audiovisualdialog.s: src/gui/audiovisualdialog.cpp.s
+.PHONY : src/gui/audiovisualdialog.s
+
+# target to generate assembly for a file
+src/gui/audiovisualdialog.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_widgets.dir\build.make CMakeFiles/battleships_widgets.dir/src/gui/audiovisualdialog.cpp.s
+.PHONY : src/gui/audiovisualdialog.cpp.s
+
 src/gui/boardwidget.obj: src/gui/boardwidget.cpp.obj
 .PHONY : src/gui/boardwidget.obj
 
@@ -995,6 +1056,30 @@ src/gui/boardwidget.s: src/gui/boardwidget.cpp.s
 src/gui/boardwidget.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_widgets.dir\build.make CMakeFiles/battleships_widgets.dir/src/gui/boardwidget.cpp.s
 .PHONY : src/gui/boardwidget.cpp.s
+
+src/gui/fleetstrip.obj: src/gui/fleetstrip.cpp.obj
+.PHONY : src/gui/fleetstrip.obj
+
+# target to build an object file
+src/gui/fleetstrip.cpp.obj:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_widgets.dir\build.make CMakeFiles/battleships_widgets.dir/src/gui/fleetstrip.cpp.obj
+.PHONY : src/gui/fleetstrip.cpp.obj
+
+src/gui/fleetstrip.i: src/gui/fleetstrip.cpp.i
+.PHONY : src/gui/fleetstrip.i
+
+# target to preprocess a source file
+src/gui/fleetstrip.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_widgets.dir\build.make CMakeFiles/battleships_widgets.dir/src/gui/fleetstrip.cpp.i
+.PHONY : src/gui/fleetstrip.cpp.i
+
+src/gui/fleetstrip.s: src/gui/fleetstrip.cpp.s
+.PHONY : src/gui/fleetstrip.s
+
+# target to generate assembly for a file
+src/gui/fleetstrip.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_widgets.dir\build.make CMakeFiles/battleships_widgets.dir/src/gui/fleetstrip.cpp.s
+.PHONY : src/gui/fleetstrip.cpp.s
 
 src/gui/heatmapdialog.obj: src/gui/heatmapdialog.cpp.obj
 .PHONY : src/gui/heatmapdialog.obj
@@ -1091,6 +1176,78 @@ src/gui/mainwindow.s: src/gui/mainwindow.cpp.s
 src/gui/mainwindow.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_widgets.dir\build.make CMakeFiles/battleships_widgets.dir/src/gui/mainwindow.cpp.s
 .PHONY : src/gui/mainwindow.cpp.s
+
+src/gui/soundmanager.obj: src/gui/soundmanager.cpp.obj
+.PHONY : src/gui/soundmanager.obj
+
+# target to build an object file
+src/gui/soundmanager.cpp.obj:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_widgets.dir\build.make CMakeFiles/battleships_widgets.dir/src/gui/soundmanager.cpp.obj
+.PHONY : src/gui/soundmanager.cpp.obj
+
+src/gui/soundmanager.i: src/gui/soundmanager.cpp.i
+.PHONY : src/gui/soundmanager.i
+
+# target to preprocess a source file
+src/gui/soundmanager.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_widgets.dir\build.make CMakeFiles/battleships_widgets.dir/src/gui/soundmanager.cpp.i
+.PHONY : src/gui/soundmanager.cpp.i
+
+src/gui/soundmanager.s: src/gui/soundmanager.cpp.s
+.PHONY : src/gui/soundmanager.s
+
+# target to generate assembly for a file
+src/gui/soundmanager.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_widgets.dir\build.make CMakeFiles/battleships_widgets.dir/src/gui/soundmanager.cpp.s
+.PHONY : src/gui/soundmanager.cpp.s
+
+src/gui/visualassets.obj: src/gui/visualassets.cpp.obj
+.PHONY : src/gui/visualassets.obj
+
+# target to build an object file
+src/gui/visualassets.cpp.obj:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_widgets.dir\build.make CMakeFiles/battleships_widgets.dir/src/gui/visualassets.cpp.obj
+.PHONY : src/gui/visualassets.cpp.obj
+
+src/gui/visualassets.i: src/gui/visualassets.cpp.i
+.PHONY : src/gui/visualassets.i
+
+# target to preprocess a source file
+src/gui/visualassets.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_widgets.dir\build.make CMakeFiles/battleships_widgets.dir/src/gui/visualassets.cpp.i
+.PHONY : src/gui/visualassets.cpp.i
+
+src/gui/visualassets.s: src/gui/visualassets.cpp.s
+.PHONY : src/gui/visualassets.s
+
+# target to generate assembly for a file
+src/gui/visualassets.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_widgets.dir\build.make CMakeFiles/battleships_widgets.dir/src/gui/visualassets.cpp.s
+.PHONY : src/gui/visualassets.cpp.s
+
+src/gui/visualeffects.obj: src/gui/visualeffects.cpp.obj
+.PHONY : src/gui/visualeffects.obj
+
+# target to build an object file
+src/gui/visualeffects.cpp.obj:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_widgets.dir\build.make CMakeFiles/battleships_widgets.dir/src/gui/visualeffects.cpp.obj
+.PHONY : src/gui/visualeffects.cpp.obj
+
+src/gui/visualeffects.i: src/gui/visualeffects.cpp.i
+.PHONY : src/gui/visualeffects.i
+
+# target to preprocess a source file
+src/gui/visualeffects.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_widgets.dir\build.make CMakeFiles/battleships_widgets.dir/src/gui/visualeffects.cpp.i
+.PHONY : src/gui/visualeffects.cpp.i
+
+src/gui/visualeffects.s: src/gui/visualeffects.cpp.s
+.PHONY : src/gui/visualeffects.s
+
+# target to generate assembly for a file
+src/gui/visualeffects.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_widgets.dir\build.make CMakeFiles/battleships_widgets.dir/src/gui/visualeffects.cpp.s
+.PHONY : src/gui/visualeffects.cpp.s
 
 src/main.obj: src/main.cpp.obj
 .PHONY : src/main.obj
@@ -1548,6 +1705,30 @@ tests/stage11_management_tests.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_management_tests.dir\build.make CMakeFiles/battleships_management_tests.dir/tests/stage11_management_tests.cpp.s
 .PHONY : tests/stage11_management_tests.cpp.s
 
+tests/stage12_audiovisual_tests.obj: tests/stage12_audiovisual_tests.cpp.obj
+.PHONY : tests/stage12_audiovisual_tests.obj
+
+# target to build an object file
+tests/stage12_audiovisual_tests.cpp.obj:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_audiovisual_tests.dir\build.make CMakeFiles/battleships_audiovisual_tests.dir/tests/stage12_audiovisual_tests.cpp.obj
+.PHONY : tests/stage12_audiovisual_tests.cpp.obj
+
+tests/stage12_audiovisual_tests.i: tests/stage12_audiovisual_tests.cpp.i
+.PHONY : tests/stage12_audiovisual_tests.i
+
+# target to preprocess a source file
+tests/stage12_audiovisual_tests.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_audiovisual_tests.dir\build.make CMakeFiles/battleships_audiovisual_tests.dir/tests/stage12_audiovisual_tests.cpp.i
+.PHONY : tests/stage12_audiovisual_tests.cpp.i
+
+tests/stage12_audiovisual_tests.s: tests/stage12_audiovisual_tests.cpp.s
+.PHONY : tests/stage12_audiovisual_tests.s
+
+# target to generate assembly for a file
+tests/stage12_audiovisual_tests.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_audiovisual_tests.dir\build.make CMakeFiles/battleships_audiovisual_tests.dir/tests/stage12_audiovisual_tests.cpp.s
+.PHONY : tests/stage12_audiovisual_tests.cpp.s
+
 tests/test_fixtures.obj: tests/test_fixtures.cpp.obj
 .PHONY : tests/test_fixtures.obj
 
@@ -1593,6 +1774,7 @@ tests/test_support.cpp.obj:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_heatmap_tests.dir\build.make CMakeFiles/battleships_heatmap_tests.dir/tests/test_support.cpp.obj
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_i18n_tests.dir\build.make CMakeFiles/battleships_i18n_tests.dir/tests/test_support.cpp.obj
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_management_tests.dir\build.make CMakeFiles/battleships_management_tests.dir/tests/test_support.cpp.obj
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_audiovisual_tests.dir\build.make CMakeFiles/battleships_audiovisual_tests.dir/tests/test_support.cpp.obj
 .PHONY : tests/test_support.cpp.obj
 
 tests/test_support.i: tests/test_support.cpp.i
@@ -1607,6 +1789,7 @@ tests/test_support.cpp.i:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_heatmap_tests.dir\build.make CMakeFiles/battleships_heatmap_tests.dir/tests/test_support.cpp.i
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_i18n_tests.dir\build.make CMakeFiles/battleships_i18n_tests.dir/tests/test_support.cpp.i
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_management_tests.dir\build.make CMakeFiles/battleships_management_tests.dir/tests/test_support.cpp.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_audiovisual_tests.dir\build.make CMakeFiles/battleships_audiovisual_tests.dir/tests/test_support.cpp.i
 .PHONY : tests/test_support.cpp.i
 
 tests/test_support.s: tests/test_support.cpp.s
@@ -1621,6 +1804,7 @@ tests/test_support.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_heatmap_tests.dir\build.make CMakeFiles/battleships_heatmap_tests.dir/tests/test_support.cpp.s
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_i18n_tests.dir\build.make CMakeFiles/battleships_i18n_tests.dir/tests/test_support.cpp.s
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_management_tests.dir\build.make CMakeFiles/battleships_management_tests.dir/tests/test_support.cpp.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_audiovisual_tests.dir\build.make CMakeFiles/battleships_audiovisual_tests.dir/tests/test_support.cpp.s
 .PHONY : tests/test_support.cpp.s
 
 # Help Target
@@ -1665,6 +1849,7 @@ help:
 	@echo ... battleships
 	@echo ... battleships_ai
 	@echo ... battleships_ai_benchmark
+	@echo ... battleships_audiovisual_tests
 	@echo ... battleships_board_tests
 	@echo ... battleships_combat_tests
 	@echo ... battleships_core
@@ -1675,6 +1860,9 @@ help:
 	@echo ... battleships_persistence
 	@echo ... battleships_regression_tests
 	@echo ... battleships_widgets
+	@echo ... battleships_widgets_autogen/3YJK5W5UP7/qrc_audiovisual.obj
+	@echo ... battleships_widgets_autogen/3YJK5W5UP7/qrc_audiovisual.i
+	@echo ... battleships_widgets_autogen/3YJK5W5UP7/qrc_audiovisual.s
 	@echo ... battleships_widgets_autogen/YTRUC5LEIS/qrc_battleships_translations.obj
 	@echo ... battleships_widgets_autogen/YTRUC5LEIS/qrc_battleships_translations.i
 	@echo ... battleships_widgets_autogen/YTRUC5LEIS/qrc_battleships_translations.s
@@ -1711,9 +1899,15 @@ help:
 	@echo ... src/core/ship.obj
 	@echo ... src/core/ship.i
 	@echo ... src/core/ship.s
+	@echo ... src/gui/audiovisualdialog.obj
+	@echo ... src/gui/audiovisualdialog.i
+	@echo ... src/gui/audiovisualdialog.s
 	@echo ... src/gui/boardwidget.obj
 	@echo ... src/gui/boardwidget.i
 	@echo ... src/gui/boardwidget.s
+	@echo ... src/gui/fleetstrip.obj
+	@echo ... src/gui/fleetstrip.i
+	@echo ... src/gui/fleetstrip.s
 	@echo ... src/gui/heatmapdialog.obj
 	@echo ... src/gui/heatmapdialog.i
 	@echo ... src/gui/heatmapdialog.s
@@ -1726,6 +1920,15 @@ help:
 	@echo ... src/gui/mainwindow.obj
 	@echo ... src/gui/mainwindow.i
 	@echo ... src/gui/mainwindow.s
+	@echo ... src/gui/soundmanager.obj
+	@echo ... src/gui/soundmanager.i
+	@echo ... src/gui/soundmanager.s
+	@echo ... src/gui/visualassets.obj
+	@echo ... src/gui/visualassets.i
+	@echo ... src/gui/visualassets.s
+	@echo ... src/gui/visualeffects.obj
+	@echo ... src/gui/visualeffects.i
+	@echo ... src/gui/visualeffects.s
 	@echo ... src/main.obj
 	@echo ... src/main.i
 	@echo ... src/main.s
@@ -1783,6 +1986,9 @@ help:
 	@echo ... tests/stage11_management_tests.obj
 	@echo ... tests/stage11_management_tests.i
 	@echo ... tests/stage11_management_tests.s
+	@echo ... tests/stage12_audiovisual_tests.obj
+	@echo ... tests/stage12_audiovisual_tests.i
+	@echo ... tests/stage12_audiovisual_tests.s
 	@echo ... tests/test_fixtures.obj
 	@echo ... tests/test_fixtures.i
 	@echo ... tests/test_fixtures.s

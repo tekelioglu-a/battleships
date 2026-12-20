@@ -1,4 +1,8 @@
 #include "mainwindow.h"
+#include "audiovisualdialog.h"
+#include "fleetstrip.h"
+#include "soundmanager.h"
+#include "visualassets.h"
 #include "historydialog.h"
 #include "history.h"
 #include "preferences.h"
@@ -20,6 +24,7 @@
 #include <QCoreApplication>
 #include <QFont>
 #include <QGroupBox>
+#include <QIcon>
 #include <QHBoxLayout>
 #include <QKeySequence>
 #include <QLabel>
@@ -35,6 +40,7 @@
 #include <QStackedWidget>
 #include <QTimer>
 #include <QString>
+#include <QStringList>
 #include <QVBoxLayout>
 
 #include <algorithm>
@@ -51,7 +57,8 @@ MainWindow::MainWindow(std::uint32_t placementSeed, std::uint32_t targetingSeed,
     int computerDelayMs, QWidget *parent, bool persistPreferencesAndHistory)
     : QMainWindow(parent), rng_(placementSeed), targetingRng_(targetingSeed),
       difficulty_(persistPreferencesAndHistory ? preferences::loadDifficulty() : kDefaultDifficulty),
-      sessionId_(persistence::newSessionId()), persistent_(persistPreferencesAndHistory)
+      sessionId_(persistence::newSessionId()), persistent_(persistPreferencesAndHistory),
+      av_(persistent_ ? preferences::loadAudioVisual() : preferences::AudioVisual{false,70,false,true})
 {
     // Use one persistent Qt-owned timer, not a new queued callback per click.
     // Tests may request zero delay; normal games allow time to see the shot.
@@ -63,8 +70,10 @@ MainWindow::MainWindow(std::uint32_t placementSeed, std::uint32_t targetingSeed,
     setMinimumSize(740, 540);
     resize(1100, 740);
 
+    sound_ = new visual::SoundManager(this);
     createBoards();
     createMenus();
+    applyAudioVisual();
     retranslateUi();
     statusBar()->showMessage(i18n::text("deployment.instructions"));
 }
@@ -85,6 +94,7 @@ void MainWindow::createBoards()
     phaseLabel_->setObjectName(QStringLiteral("phaseLabel"));
     phaseLabel_->setAlignment(Qt::AlignCenter);
     phaseLabel_->setWordWrap(true);
+    phaseLabel_->setStyleSheet(QStringLiteral("QLabel { background: #173b4b; color: #f1f7f9; padding: 7px; border-radius: 4px; font-weight: bold; }"));
     page->addWidget(phaseLabel_);
 
     auto *boards = new QHBoxLayout;
@@ -96,8 +106,13 @@ void MainWindow::createBoards()
     humanBoard_->setObjectName(QStringLiteral("humanBoard"));
     enemyBoard_->setObjectName(QStringLiteral("enemyBoard"));
 
+    humanFleet_ = new visual::FleetStrip(central);
+    enemyFleet_ = new visual::FleetStrip(central);
+    humanFleet_->setObjectName(QStringLiteral("humanFleetStrip"));
+    enemyFleet_->setObjectName(QStringLiteral("enemyFleetStrip"));
+
     // Use the same layout construction for each board and equal stretch.
-    const auto addBoard = [central, boards](BoardWidget *board) {
+    const auto addBoard = [central, boards](BoardWidget *board, visual::FleetStrip *fleet) {
         auto *column = new QVBoxLayout;
         auto *heading = new QLabel(central);
         heading->setObjectName(board->objectName() + QStringLiteral("Heading"));
@@ -109,11 +124,12 @@ void MainWindow::createBoards()
         heading->setFont(headingFont);
         heading->setAlignment(Qt::AlignCenter);
         column->addWidget(heading);
+        column->addWidget(fleet);
         column->addWidget(board, 1);
         boards->addLayout(column, 1);
     };
-    addBoard(humanBoard_);
-    addBoard(enemyBoard_);
+    addBoard(humanBoard_, humanFleet_);
+    addBoard(enemyBoard_, enemyFleet_);
 
     // Keep deployment widgets alive for New Game, and display the shot log
     // instead of disabled deployment controls throughout combat.
@@ -151,8 +167,9 @@ QWidget *MainWindow::createDeploymentControls(QWidget *parent)
     shipLabel->setBuddy(shipSelector_);
     // One item per canonical identity; cruiser/submarine stay distinct.
     for (const auto &definition : kFleetDefinitions) {
-        shipSelector_->addItem(shipName(definition.type));
+        shipSelector_->addItem(QIcon(visual::shipPixmap(definition.type)), shipName(definition.type));
     }
+    shipSelector_->setIconSize(QSize(68, 19));
     orientationLabel_ = new QLabel(panel);
     orientationLabel_->setObjectName(QStringLiteral("orientationLabel"));
     rotateButton_ = new QPushButton(panel);
@@ -279,6 +296,7 @@ bool MainWindow::submitShot(PlayerSide side, Coordinate target)
     const auto report = game_.fire(side, target);
     if (!report.accepted()) {
         statusBar()->showMessage(shotMessage(report));
+        if (side == PlayerSide::Human) sound_->play(visual::SoundManager::Cue::Invalid);
         return false;
     }
     appendLastShot();
@@ -297,6 +315,12 @@ bool MainWindow::submitShot(PlayerSide side, Coordinate target)
     } else {
         statusBar()->showMessage(summary);
     }
+    // Presentation follows the accepted engine transaction; animation completion
+    // does not drive the turn timer, commit damage or consume random numbers.
+    auto *board = side == PlayerSide::Human ? enemyBoard_ : humanBoard_;
+    board->showShot(target, report.outcome);
+    sound_->acceptedShot(report.outcome, game_.winner(), game_.currentTurn() == PlayerSide::Human);
+    if (game_.winner()) humanBoard_->animateResult(*game_.winner() == PlayerSide::Human);
     return true;
 }
 
@@ -406,6 +430,10 @@ void MainWindow::refreshGame()
             enemyBoard_->setTargetingView(*target);
         }
     }
+    refreshFleetStrips();
+    const bool fighting = game_.phase() == GamePhase::Battle;
+    humanBoard_->setActiveTurn(fighting && game_.currentTurn() == PlayerSide::Computer);
+    enemyBoard_->setActiveTurn(fighting && game_.currentTurn() == PlayerSide::Human);
     const bool editing = game_.phase() == GamePhase::Deployment;
     {
         // Rewriting the labels must not invoke selectionChanged recursively.
@@ -448,6 +476,7 @@ void MainWindow::refreshGame()
     findChild<QAction *>(QStringLiteral("saveAction"))->setEnabled(managementAllowed);
     findChild<QAction *>(QStringLiteral("resumeAction"))->setEnabled(managementAllowed);
     findChild<QAction *>(QStringLiteral("historyAction"))->setEnabled(managementAllowed);
+    findChild<QAction *>(QStringLiteral("audioVisualAction"))->setEnabled(managementAllowed);
     phasePanels_->setCurrentWidget(editing ? deploymentPanel_ : battlePanel_);
     // Enemy remaining ships is a public count derived only from sunk reports.
     const auto sunk = target ? std::count_if(target->sunkShips.begin(), target->sunkShips.end(),
@@ -546,12 +575,15 @@ void MainWindow::placeSelected(int row, int column)
     if (result != PlacementResult::Success) {
         statusBar()->showMessage(i18n::text("deployment.placement_error").arg(shipName(*type), placementMessage(result)));
         refreshPreview();
+        sound_->play(visual::SoundManager::Cue::Invalid);
         return;
     }
     if (!wasPlaced) {
         selectNextUndeployed();
     }
     refreshGame();
+    humanBoard_->animatePlacement(origin);
+    sound_->play(visual::SoundManager::Cue::Placement);
     statusBar()->showMessage(i18n::text("deployment.placement_done")
         .arg(shipName(*type), wasPlaced ? i18n::text("deployment.moved_verb") : i18n::text("deployment.placed_verb"),
              BoardWidget::coordinateLabel(origin)));
@@ -574,6 +606,10 @@ void MainWindow::autoPlace()
     if (game_.autoDeployFleet(PlayerSide::Human, rng_)) {
         resetSelection();
         selectionChanged(); // Derive the new selected ship's actual orientation.
+        const auto *own = game_.boardForOwner(PlayerSide::Human);
+        if (own) for (const auto &d : kFleetDefinitions)
+            if (const auto *ship = own->shipOfType(d.type)) humanBoard_->animatePlacement(ship->origin());
+        sound_->play(visual::SoundManager::Cue::Placement);
         statusBar()->showMessage(i18n::text("deployment.auto_success"));
     } else {
         statusBar()->showMessage(i18n::text("deployment.auto_failure"));
@@ -608,11 +644,14 @@ void MainWindow::confirmFleet()
     enemyBoard_->clearInteraction();
     refreshGame();
     battleLog_->clear();
+    sound_->clearTransient();
+    sound_->play(visual::SoundManager::Cue::Sonar);
     statusBar()->showMessage(turnStatus());
 }
 
 void MainWindow::resetSelection()
 {
+    sound_->clearTransient();
     const QSignalBlocker blocker(shipSelector_);
     shipSelector_->setCurrentIndex(0);
     orientation_ = Orientation::Horizontal;
@@ -627,6 +666,9 @@ bool MainWindow::beginManagement()
     // Nested modal event loops must not consume an old computer turn.
     resetting_ = true;
     computerTimer_->stop();
+    sound_->setSuspended(true);
+    humanBoard_->clearEffects();
+    enemyBoard_->clearEffects();
     difficultyActions_->setEnabled(false);
     return true;
 }
@@ -635,6 +677,7 @@ void MainWindow::endManagement()
 {
     resetting_ = false;
     if (closing_) return;
+    sound_->setSuspended(false);
     refreshGame();
     scheduleComputerTurn();
 }
@@ -655,7 +698,11 @@ void MainWindow::restoreSessionUi(const std::optional<persistence::LastDecision>
     battleLog_->clear();
     resetSelection();
     // Rebuild history and sanitized views, never display raw enemy geometry.
-    for (std::size_t i = 0; i < game_.shotCount(); ++i) appendShot(i);
+    for (std::size_t i = 0; i < game_.shotCount(); ++i) {
+        appendShot(i);
+        if (const auto record = game_.historyAt(i))
+            (record->attacker == PlayerSide::Human ? enemyBoard_ : humanBoard_)->setLastShot(record->target);
+    }
     refreshGame();
     if (difficulty_ == Difficulty::Hard && last)
         heatmapDialog_->recordDecision(last->before, last->target);
@@ -791,6 +838,9 @@ void MainWindow::closeEvent(QCloseEvent *event)
 {
     // Both shutdown and New Game must invalidate pending computer actions.
     closing_ = true;
+    sound_->shutdown();
+    humanBoard_->clearEffects();
+    enemyBoard_->clearEffects();
     heatmapDialog_->clearObservations();
     computerTimer_->stop();
     QMainWindow::closeEvent(event);
@@ -876,6 +926,9 @@ void MainWindow::createMenus()
     addLanguage(i18n::Language::Turkish, "turkishLanguageAction");
 
     settingsMenu->addSeparator();
+    auto *avAction = settingsMenu->addAction(QString());
+    avAction->setObjectName(QStringLiteral("audioVisualAction"));
+    connect(avAction, &QAction::triggered, this, &MainWindow::showAudioVisual);
     heatmapAction_ = settingsMenu->addAction(QString());
     heatmapAction_->setObjectName(QStringLiteral("heatmapAction"));
     heatmapDialog_ = new HeatmapDialog(this);
@@ -953,6 +1006,7 @@ void MainWindow::retranslateUi()
     action("hardDifficultyAction", "difficulty.hard");
     action("englishLanguageAction", "language.english");
     action("turkishLanguageAction", "language.turkish");
+    action("audioVisualAction", "menu.av");
     heatmapAction_->setText(i18n::text("menu.heatmap"));
     action("rulesAction", "menu.rules");
     action("aboutAction", "menu.about");
@@ -1041,4 +1095,51 @@ void MainWindow::showAbout()
             .arg(QCoreApplication::applicationVersion()), QMessageBox::Ok, this);
     dialog.button(QMessageBox::Ok)->setText(i18n::text("common.ok"));
     dialog.exec();
+}
+
+void MainWindow::applyAudioVisual()
+{
+    sound_->setPreferences(av_);
+    humanBoard_->setAnimationsEnabled(av_.animations);
+    enemyBoard_->setAnimationsEnabled(av_.animations);
+}
+
+void MainWindow::showAudioVisual()
+{
+    if (!beginManagement()) return;
+    const auto chosen = visual::editPreferences(this, av_);
+    bool saved = true;
+    if (chosen && !closing_) {
+        av_ = *chosen;
+        applyAudioVisual();
+        if (persistent_) saved = preferences::saveAudioVisual(av_);
+    }
+    endManagement();
+    if (!saved) statusBar()->showMessage(i18n::text("av.save_failed"));
+}
+
+void MainWindow::refreshFleetStrips()
+{
+    using Status = visual::FleetStrip::Status;
+    const auto *own = game_.boardForOwner(PlayerSide::Human);
+    const auto target = game_.targetingView(PlayerSide::Human);
+    std::array<Status,kFleetShipCount> friendly{}, enemy{};
+    QStringList friendlyText, enemyText;
+    for (std::size_t i = 0; i < kFleetDefinitions.size(); ++i) {
+        const auto type = kFleetDefinitions[i].type;
+        const auto *ship = own ? own->shipOfType(type) : nullptr;
+        const bool ownSunk = ship && humanBoard_->displayedCell(ship->origin()) == BoardWidget::DisplayCell::Sunk;
+        const bool enemySunk = target && target->sunkShips[i].has_value();
+        friendly[i] = ownSunk ? Status::Sunk : ship ? Status::Placed : Status::Available;
+        enemy[i] = enemySunk ? Status::Sunk : Status::Public;
+        friendlyText << shipName(type) + QStringLiteral(": ") + i18n::text(ownSunk ? "cell.sunk"
+            : ship ? "deployment.placed" : "deployment.not_placed");
+        enemyText << shipName(type) + QStringLiteral(": ") + i18n::text(enemySunk ? "cell.sunk" : "av.remaining");
+    }
+    humanFleet_->setStatuses(friendly);
+    enemyFleet_->setStatuses(enemy);
+    humanFleet_->setToolTip(friendlyText.join(QStringLiteral("\n")));
+    enemyFleet_->setToolTip(enemyText.join(QStringLiteral("\n")));
+    humanFleet_->setAccessibleName(i18n::text("board.human") + QStringLiteral(": ") + friendlyText.join(QStringLiteral(", ")));
+    enemyFleet_->setAccessibleName(i18n::text("board.enemy") + QStringLiteral(": ") + enemyText.join(QStringLiteral(", ")));
 }

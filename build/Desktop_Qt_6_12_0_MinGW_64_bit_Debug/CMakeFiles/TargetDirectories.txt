@@ -39,6 +39,7 @@ C:/QtProjects/battleships/build/Desktop_Qt_6_12_0_MinGW_64_bit_Debug/CMakeFiles/
 C:/QtProjects/battleships/build/Desktop_Qt_6_12_0_MinGW_64_bit_Debug/CMakeFiles/battleships_heatmap_tests.dir
 C:/QtProjects/battleships/build/Desktop_Qt_6_12_0_MinGW_64_bit_Debug/CMakeFiles/battleships_i18n_tests.dir
 C:/QtProjects/battleships/build/Desktop_Qt_6_12_0_MinGW_64_bit_Debug/CMakeFiles/battleships_management_tests.dir
+C:/QtProjects/battleships/build/Desktop_Qt_6_12_0_MinGW_64_bit_Debug/CMakeFiles/battleships_audiovisual_tests.dir
 C:/QtProjects/battleships/build/Desktop_Qt_6_12_0_MinGW_64_bit_Debug/CMakeFiles/test.dir
 C:/QtProjects/battleships/build/Desktop_Qt_6_12_0_MinGW_64_bit_Debug/CMakeFiles/edit_cache.dir
 C:/QtProjects/battleships/build/Desktop_Qt_6_12_0_MinGW_64_bit_Debug/CMakeFiles/rebuild_cache.dir

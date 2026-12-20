@@ -23,6 +23,46 @@
             <source>Naval Battle</source>
             <translation>Naval Battle</translation>
         </message>
+        <message id="av.ambient">
+            <source>Play ambient ocean sound</source>
+            <translation>Play ambient ocean sound</translation>
+        </message>
+        <message id="av.animations">
+            <source>Enable animations</source>
+            <translation>Enable animations</translation>
+        </message>
+        <message id="av.cancel">
+            <source>Cancel</source>
+            <translation>Cancel</translation>
+        </message>
+        <message id="av.defeat">
+            <source>Defeat</source>
+            <translation>Defeat</translation>
+        </message>
+        <message id="av.remaining">
+            <source>Not sunk</source>
+            <translation>Not sunk</translation>
+        </message>
+        <message id="av.save_failed">
+            <source>Preferences could not be saved. Changes apply to this session.</source>
+            <translation>Preferences could not be saved. Changes apply to this session.</translation>
+        </message>
+        <message id="av.sound">
+            <source>Enable sound effects</source>
+            <translation>Enable sound effects</translation>
+        </message>
+        <message id="av.title">
+            <source>Audio and visual preferences</source>
+            <translation>Audio and visual preferences</translation>
+        </message>
+        <message id="av.victory">
+            <source>Victory!</source>
+            <translation>Victory!</translation>
+        </message>
+        <message id="av.volume">
+            <source>Master volume</source>
+            <translation>Master volume</translation>
+        </message>
         <message id="battle.final_summary">
             <source>%1    %2</source>
             <translation>%1    %2</translation>
@@ -383,11 +423,11 @@ Numbers are placement counts, not exact probabilities. Based only on the compute
         </message>
         <message id="help.about_body">
             <source>Naval Battle %1
-Stage 11 — AI benchmarking and game management
+Stage 12 — Audiovisual enhancements
 
 A desktop naval strategy game developed in C++17 with Qt 6 Widgets.</source>
             <translation>Naval Battle %1
-Stage 11 — AI benchmarking and game management
+Stage 12 — Audiovisual enhancements
 
 A desktop naval strategy game developed in C++17 with Qt 6 Widgets.</translation>
         </message>
@@ -506,6 +546,10 @@ Click an untargeted enemy square on your turn. Choose Settings &gt; Difficulty b
         <message id="menu.about">
             <source>&amp;About Naval Battle</source>
             <translation>&amp;About Naval Battle</translation>
+        </message>
+        <message id="menu.av">
+            <source>Audio and visual preferences…</source>
+            <translation>Audio and visual preferences…</translation>
         </message>
         <message id="menu.difficulty">
             <source>&amp;Difficulty</source>

@@ -1,11 +1,41 @@
 # Naval Battle (battleships)
 
-Stage 11 — AI benchmarking and game management | Version 0.11.0
+Stage 12 — Audiovisual enhancements | Version 0.12.0
 
 An original cross-platform desktop naval strategy game developed in C++17,
-Qt 6 Widgets and CMake, with one human player versus the computer.
+Qt 6 Widgets, Qt Multimedia and CMake, with one human player versus the computer.
 
-## Stage 11 scope
+## Stage 12 scope
+
+The existing two-board layout now contains original overhead ship artwork,
+textured ocean boards, a miniature fleet roster beneath each heading, a
+high-contrast active-board border and gold last-shot brackets. Permanent
+miss, hit and sunk markers remain recognizable without colour or animation.
+Enemy portraits represent known fleet identities, not undiscovered positions.
+
+Optional nonblocking animations show placement, targeting pulses, water
+splashes, explosions, smoke and the final result. Original synthesized WAV
+cues convey placement, invalid actions, cannon fire, miss, hit, sinking, turn
+readiness, victory and defeat. The optional low-volume ocean loop is off by
+default. No assets are downloaded at runtime.
+
+Open **Settings > Audio and visual preferences…** (Turkish: **Ayarlar > Ses
+ve görüntü tercihleri…**) to control sound, master volume, ambient sound
+and animation independently. Settings are stored in the same existing INI
+file as difficulty and language. Defaults: sound enabled, volume 70%, ambient
+off, animations enabled. Disabling animation preserves all permanent markers.
+An unavailable audio output is harmless: combat and visual feedback continue.
+A loading cue may be skipped; no shot or AI turn waits for playback.
+
+The engine, AI algorithms, random streams, save-game format and history
+remain unchanged. View state is reconstructed from accepted game history;
+resuming does not replay old sounds or animation. The headless build remains
+entirely Qt-free. The desktop build now requires the Qt Multimedia module.
+
+Stage 12 documentation: `docs/stage12-learning-guide.md`,
+`docs/stage12-verification.md`, and `resources/README.md`.
+
+## Stage 11 scope (retained)
 
 Stage 11 combines the proposed AI benchmarking and game-management stages.
 The Easy, Medium and Hard algorithms are unchanged; the existing Settings >
@@ -58,7 +88,7 @@ Deployment geometry, difficulty, turn, pending computer action and score
 selection are preserved. Existing battle-log entries are reformatted from
 the engine's shot history rather than translated from rendered text.
 
-The two UTF-8 Qt TS 2.1 XML files in `translations/` contain the same 164
+The two UTF-8 Qt TS 2.1 XML files in `translations/` contain the same 175
 stable, semantic message IDs. English is the authoritative source text.
 The small `src/gui/localization.*` module reads these bundled XML files via
 Qt Core's QXmlStreamReader, validates matching IDs and placeholders, and
@@ -131,6 +161,11 @@ src/
     heatmapdialog.h / .cpp
     localization.h / .cpp
     historydialog.h / .cpp
+    visualassets.h / .cpp
+    visualeffects.h / .cpp
+    fleetstrip.h / .cpp
+    soundmanager.h / .cpp
+    audiovisualdialog.h / .cpp
   persistence/
     preferences.h / .cpp
     jsonfile.h / .cpp
@@ -154,8 +189,13 @@ src/
     placementstrategy.h / .cpp
     targetselection.h / .cpp
     difficulty.h / .cpp
-  persistence/  # Stage 12: save/resume
 resources/
+  audiovisual.qrc
+  graphics/
+  sounds/
+  README.md
+tools/
+  generate_audiovisual_assets.py
 tests/
   test_support.h / .cpp
   test_fixtures.h / .cpp
@@ -174,6 +214,7 @@ tests/
   stage10_heatmap_gui_tests.cpp
   stage10a_i18n_gui_tests.cpp
   stage11_management_tests.cpp
+  stage12_audiovisual_tests.cpp
   README.md
 translations/
   battleships_en.ts
@@ -191,12 +232,12 @@ The existing Stage 1 SRS is unchanged and remains the governing specification.
 
 ## Updating an existing project
 
-The Stage 11 source ZIP is cumulative and includes the existing game engine
+The Stage 12 source ZIP is cumulative and includes the existing game engine
 and Stage 2 application. Extract it into your existing project directory (e.g.
 `C:\QtProjects\battleships`), keeping your .git directory, .gitattributes
-and SRS. Only the now-redundant benchmarks/.gitkeep placeholder has been removed; delete it in the existing working tree if present. The obsolete
+and SRS. The newly redundant resources/.gitkeep placeholder has been removed; delete it in the existing working tree if present. The former benchmarks/.gitkeep should also be absent. The obsolete
 `src/ai/.gitkeep` and `src/core/.gitkeep` should already be absent.
-Do not remove the remaining placeholders: they preserve future directories.
+Do not remove unrelated user-maintained files.
 
 Reconfigure CMake after updating. The old standalone test targets
 `battleships_core_tests` and `battleships_rules_tests` have been replaced by
@@ -206,7 +247,7 @@ The CTest names `stage03_core` and `stage04_rules` remain available.
 ## Windows — Qt Creator (recommended)
 
 1. Open the root `CMakeLists.txt` using File > Open File or Project.
-2. Select a Desktop Qt 6 kit matching its installed MinGW or MSVC compiler.
+2. Select a Desktop Qt 6 kit matching its installed MinGW or MSVC compiler. Install **Qt Multimedia** for that exact kit using the Qt Maintenance Tool if it is not already installed.
 3. Configure an out-of-source build directory (the default
    BATTLESHIPS_BUILD_GUI=ON and BUILD_TESTING=ON build the GUI, engine regression and graphical regression executables).
 4. Choose the Debug or Release build configuration and press Ctrl+B.
@@ -222,7 +263,7 @@ The CTest names `stage03_core` and `stage04_rules` remain available.
    the Stage 10 placement-count regression.
 7. Run `battleships_board_tests`, `battleships_deployment_tests` and
    `battleships_combat_tests`, `battleships_heatmap_tests`,
-   `battleships_i18n_tests`, `battleships_management_tests`, or use CTest to run all sixteen registered tests (GUI tests use the offscreen platform).
+   `battleships_i18n_tests`, `battleships_management_tests`, and `battleships_audiovisual_tests`, or use CTest to run all seventeen registered tests (GUI tests use the offscreen platform).
 
 Keep Debug and Release build directories/configurations independent. The
 Qt Creator kit supplies the Qt location and compiler environment. Do not
@@ -254,7 +295,7 @@ Install development prerequisites if not already installed:
 
 ```sh
 sudo apt update
-sudo apt install build-essential cmake qt6-base-dev
+sudo apt install build-essential cmake qt6-base-dev qt6-multimedia-dev
 ```
 
 From the project root:
@@ -332,7 +373,7 @@ See `tests/README.md` for the complete suite inventory.
 | Active score | Actual Hard target is an Unknown maximum of the same active grid; randomized ties and zero-score fallback unchanged. |
 | GUI heatmap | Actual current and pre-shot scores, all three map selectors, tested markers, exact chosen target, numerical labels and relative colour scale. |
 | Lifecycle | Modeless, Hard-only, no stale snapshot on reset, close/reopen while playing, no extra RNG consumption or outgoing shots. |
-| Regression | All preceding suites retained; 16 registered CTest tests including Stage 11. |
+| Regression | All preceding suites retained; 17 registered CTest tests including Stage 12. |
 
 Run just the Stage 10 tests:
 
@@ -346,10 +387,10 @@ capture a real pre-shot decision. On Linux use QT_QPA_PLATFORM=offscreen
 for direct headless invocation. The original Stage 8/9 GUI executable and
 Stage 9 benchmark remain available.
 
-See `docs/stage11-verification.md` for the latest build evidence and limitations.
+See `docs/stage12-verification.md` for the latest build evidence and limitations.
 Run only the Stage 11 tests with `ctest --test-dir build-debug -R "^stage11_" --output-on-failure`.
 Run only the bilingual tests with `ctest --test-dir build-debug -R "^stage10a_" --output-on-failure`.
-Native Windows and Ubuntu 24.04 desktop verification remain pending.
+Native Windows and Ubuntu 24.04 desktop verification remain pending. Physical audio output could not be auditioned in the verification environment.
 
 ## Git workflow
 
@@ -360,7 +401,7 @@ git status
 git add -A
 git diff --cached --stat
 git diff --cached --check
-git commit -m "Stage 11: Benchmark AI and add persistent game management"
+git commit -m "Stage 12: Add original audiovisual assets and feedback"
 ```
 
 Use double quotes in Windows Command Prompt. If the existing repository is
@@ -369,9 +410,12 @@ or push is made by the supplied ZIP.
 
 ## Learning guides
 
+- `docs/stage12-learning-guide.md`: resources, painting, Qt animation, audio and preferences.
+- `docs/stage12-verification.md`: latest build and test report.
+
 - `docs/stage11-learning-guide.md`: balanced trials, timing, atomic storage, replay and history.
 - `docs/stage11-benchmark-report.md`: results and interpretation.
-- `docs/stage11-verification.md`: current build and test report.
+- `docs/stage11-verification.md`: retained Stage 11 build and test report.
 
 - `docs/stage10a-learning-guide.md`: ID-based XML catalogs, live retranslation and saved preferences.
 - `docs/stage10a-verification.md`: Stage 10a verification report.

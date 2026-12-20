@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.12.0 — Stage 12 (20 December 2026)
+
+- Bundle five original overhead ship sprites, an ocean texture, three impact textures and ten synthesized WAV files.
+- Add fleet portraits, active-board highlighting, latest-shot brackets, and nonblocking placement, impact and game-result animations.
+- Add Qt Multimedia sound cues and optional quiet ocean ambience.
+- Add localized audio/visual settings with master volume, sound mute and reduced motion; persist them in the existing INI file.
+- Add resource, animation, audio routing, settings and deterministic gameplay regression.
+- Remove the obsolete resources/.gitkeep placeholder.
+
+The standard C++ core, AI production code and session/history format remain unchanged.
+
 ## 0.11.0 — Stage 11 (20 December 2026)
 
 - Add standalone seeded AI benchmarking with 6,000 balanced full games and

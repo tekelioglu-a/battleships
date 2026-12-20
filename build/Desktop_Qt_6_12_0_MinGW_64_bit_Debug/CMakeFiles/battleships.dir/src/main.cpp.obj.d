@@ -368,6 +368,9 @@ CMakeFiles/battleships.dir/src/main.cpp.obj: \
  C:/Qt/6.12.0/mingw_64/include/QtCore/qobject.h \
  C:/Qt/6.12.0/mingw_64/include/QtCore/qobject_impl.h \
  C:/Qt/6.12.0/mingw_64/include/QtCore/qbindingstorage.h \
+ C:/QtProjects/battleships/src/persistence/preferences.h \
+ C:/Qt/6.12.0/mingw_64/include/QtCore/QSettings \
+ C:/Qt/6.12.0/mingw_64/include/QtCore/qsettings.h \
  C:/Qt/6.12.0/mingw_64/include/QtWidgets/QMainWindow \
  C:/Qt/6.12.0/mingw_64/include/QtWidgets/qmainwindow.h \
  C:/Qt/6.12.0/mingw_64/include/QtWidgets/qtwidgetsglobal.h \

@@ -1,0 +1,23 @@
+<RCC>
+    <qresource prefix="/av">
+        <file>graphics/effects/impact.png</file>
+        <file>graphics/effects/smoke.png</file>
+        <file>graphics/effects/splash.png</file>
+        <file>graphics/ocean.png</file>
+        <file>graphics/ships/battleship.png</file>
+        <file>graphics/ships/carrier.png</file>
+        <file>graphics/ships/cruiser.png</file>
+        <file>graphics/ships/destroyer.png</file>
+        <file>graphics/ships/submarine.png</file>
+        <file>sounds/cannon.wav</file>
+        <file>sounds/defeat.wav</file>
+        <file>sounds/explosion.wav</file>
+        <file>sounds/invalid.wav</file>
+        <file>sounds/ocean.wav</file>
+        <file>sounds/placement.wav</file>
+        <file>sounds/sinking.wav</file>
+        <file>sounds/sonar.wav</file>
+        <file>sounds/splash.wav</file>
+        <file>sounds/victory.wav</file>
+    </qresource>
+</RCC>

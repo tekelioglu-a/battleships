@@ -5,6 +5,7 @@
 #include "difficulty.h"
 #include "localization.h"
 #include "sessionstore.h"
+#include "preferences.h"
 
 #include <QMainWindow>
 
@@ -23,6 +24,7 @@ class QPlainTextEdit;
 class QStackedWidget;
 class QTimer;
 class QCloseEvent;
+namespace battleships::visual { class SoundManager; class FleetStrip; }
 
 /**
  * @brief Qt presentation and controller for deployment and turn-based combat.
@@ -304,6 +306,13 @@ private:
      */
     void showAbout();
 
+    /** @brief Apply independent audio and reduced-motion preferences to GUI controllers. */
+    void applyAudioVisual();
+    /** @brief Edit and persist presentation preferences without changing a game. */
+    void showAudioVisual();
+    /** @brief Refresh public fleet portraits; never inspect hidden enemy geometry. */
+    void refreshFleetStrips();
+
     battleships::GameEngine game_; // Single authoritative live game.
     std::mt19937 rng_; // Independent placement stream for both fleets.
     std::mt19937 targetingRng_; // Separate targeting stream, never exposes deployment seed.
@@ -311,6 +320,10 @@ private:
     QString sessionId_; // New identity for each new game or restart.
     QDateTime completedUtc_; // Completion time persisted in saves and history.
     bool persistent_ = false; // Seeded tests do not write user history.
+    battleships::preferences::AudioVisual av_;
+    battleships::visual::SoundManager *sound_ = nullptr;
+    battleships::visual::FleetStrip *humanFleet_ = nullptr;
+    battleships::visual::FleetStrip *enemyFleet_ = nullptr;
     HeatmapDialog *heatmapDialog_ = nullptr; // Read-only, Qt-owned.
     QAction *heatmapAction_ = nullptr;
     QActionGroup *difficultyActions_ = nullptr; // Exclusive radio actions, Qt-owned.

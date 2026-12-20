@@ -5,6 +5,7 @@ CMakeFiles/battleships.dir/src/main.cpp.obj
  C:/QtProjects/battleships/src/main.cpp
  C:/Qt/6.12.0/mingw_64/include/QtCore/QDateTime
  C:/Qt/6.12.0/mingw_64/include/QtCore/QDebug
+ C:/Qt/6.12.0/mingw_64/include/QtCore/QSettings
  C:/Qt/6.12.0/mingw_64/include/QtCore/QString
  C:/Qt/6.12.0/mingw_64/include/QtCore/QStringList
  C:/Qt/6.12.0/mingw_64/include/QtCore/QTimer
@@ -100,6 +101,7 @@ CMakeFiles/battleships.dir/src/main.cpp.obj
  C:/Qt/6.12.0/mingw_64/include/QtCore/qscopedpointer.h
  C:/Qt/6.12.0/mingw_64/include/QtCore/qscopeguard.h
  C:/Qt/6.12.0/mingw_64/include/QtCore/qset.h
+ C:/Qt/6.12.0/mingw_64/include/QtCore/qsettings.h
  C:/Qt/6.12.0/mingw_64/include/QtCore/qshareddata.h
  C:/Qt/6.12.0/mingw_64/include/QtCore/qshareddata_impl.h
  C:/Qt/6.12.0/mingw_64/include/QtCore/qsharedpointer.h
@@ -432,6 +434,7 @@ CMakeFiles/battleships.dir/src/main.cpp.obj
  C:/QtProjects/battleships/src/core/gameengine.h
  C:/QtProjects/battleships/src/core/ship.h
  C:/QtProjects/battleships/src/core/types.h
+ C:/QtProjects/battleships/src/persistence/preferences.h
  C:/QtProjects/battleships/src/persistence/sessionstore.h
  C:/QtProjects/battleships/src/gui/localization.h
  C:/QtProjects/battleships/src/gui/mainwindow.h
