@@ -34,6 +34,7 @@
 #include <QPushButton>
 #include <QPlainTextEdit>
 #include <QRandomGenerator>
+#include <QResizeEvent>
 #include <QShortcut>
 #include <QSignalBlocker>
 #include <QStatusBar>
@@ -252,6 +253,26 @@ QWidget *MainWindow::createDeploymentControls(QWidget *parent)
     auto *rotateShortcut = new QShortcut(QKeySequence(Qt::Key_R), this);
     connect(rotateShortcut, &QShortcut::activated, rotateButton_, &QPushButton::click);
     return panel;
+}
+
+/*
+ * On short displays the roster count and log can share a single row. The
+ * log retains two visible lines and its entire scrollable history. Wider and
+ * taller desktop layouts retain the original vertically stacked panel.
+ */
+void MainWindow::resizeEvent(QResizeEvent *event)
+{
+    QMainWindow::resizeEvent(event);
+    if (!battlePanel_ || !phasePanels_) return;
+    auto *layout = qobject_cast<QBoxLayout *>(battlePanel_->layout());
+    if (!layout) return;
+    const bool compact = event->size().height() <= 440;
+    const auto direction = compact ? QBoxLayout::LeftToRight : QBoxLayout::TopToBottom;
+    if (layout->direction() == direction) return;
+    layout->setDirection(direction);
+    layout->setStretch(0, compact ? 2 : 0);
+    layout->setStretch(1, compact ? 3 : 0);
+    phasePanels_->updateGeometry();
 }
 
 QWidget *MainWindow::createBattlePanel(QWidget *parent)

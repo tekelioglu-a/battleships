@@ -13,7 +13,7 @@ installers are unsigned; Windows may display a warning. No Qt SDK is needed.
 For Ubuntu 24.04 LTS x86-64, download the DEB, open a terminal in its directory,
 and run:
 
-    sudo apt install ./battleships_0.13.0-2ubuntu24.04_amd64.deb
+    sudo apt install ./battleships_0.13.0-3ubuntu24.04_amd64.deb
 
 An Internet connection and working Ubuntu repositories are required the first
 time if dependencies are missing. APT installs the dependencies automatically.
@@ -32,7 +32,7 @@ architectures require their own builds; do not force Ubuntu DEBs on them.
 
     sudo apt update
     sudo apt install build-essential cmake ninja-build qt6-base-dev qt6-multimedia-dev libxkbcommon-dev dpkg-dev file
-    BATTLESHIPS_DEB_REVISION=2ubuntu24.04 ./packaging/build-linux.sh
+    BATTLESHIPS_DEB_REVISION=3ubuntu24.04 ./packaging/build-linux.sh
 
 The script builds and tests independent Debug and Release trees. Only the
 Release executable is packaged. CPack calls dpkg-shlibdeps to calculate
@@ -62,7 +62,7 @@ configurations, runs CTest, creates both installers, installs and removes each
 on the disposable Windows runner, and uploads them as an artifact. It also
 builds and tests the Ubuntu 24.04 package on a native runner. Download the ZIP
 artifacts from the workflow run page, extract, and select one Windows installer
-or the Ubuntu DEB. The workflow does not automatically publish a release.
+or the Ubuntu DEB. The workflow does not automatically publish a release. If the Windows job fails, any retained installers are test candidates, not approved releases.
 
 The MSI UpgradeCode is stable across releases. WiX creates the installer,
 Qt deployment gathers the DLLs and Qt plugins, and NSIS wraps the MSI. There

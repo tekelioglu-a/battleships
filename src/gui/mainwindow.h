@@ -73,6 +73,9 @@ protected:
      */
     void closeEvent(QCloseEvent *event) override;
 
+    /** @brief Reclaim the short-window battle panel height without hiding controls. */
+    void resizeEvent(QResizeEvent *event) override;
+
 private:
     /**
      * @brief Build the side-by-side board layout and connect coordinate signals.

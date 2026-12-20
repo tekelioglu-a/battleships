@@ -8,6 +8,8 @@
 - Install a Linux desktop menu entry and original application icon.
 - Build and test Debug and Release in isolated GitHub Actions jobs.
 - Preserve the game engine, visual assets, preferences and translations.
+- Fix the Windows compact-layout minimum-width regression; a visible-page
+  stack and shrinkable roster, selector and scrollable log keep VGA usable.
 
 ## 0.12.1 — Stage 12 maintenance update (20 December 2026)
 

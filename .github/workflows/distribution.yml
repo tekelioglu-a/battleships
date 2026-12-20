@@ -25,6 +25,7 @@ jobs:
           $env:Path = "$Mingw;$env:WIX/bin;$env:Path"
           ./packaging/build-windows.ps1 -Cxx "$Mingw/g++.exe" -Jobs 4
       - name: Verify installation and removal using both formats
+        if: always()
         shell: pwsh
         run: |
           $ErrorActionPreference = "Stop"
@@ -49,6 +50,7 @@ jobs:
           Run msiexec.exe "/x `"$msi`" /qn /norestart"
           if (Test-Path $game) { throw "EXE installation uninstall left application binary" }
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: Battleships-Windows-x64
           path: |
@@ -66,7 +68,7 @@ jobs:
           sudo apt-get install -y cmake ninja-build g++ qt6-base-dev qt6-multimedia-dev libxkbcommon-dev dpkg-dev file
       - name: Build, test and package
         env:
-          BATTLESHIPS_DEB_REVISION: '2ubuntu24.04'
+          BATTLESHIPS_DEB_REVISION: '3ubuntu24.04'
         run: ./packaging/build-linux.sh
       - name: Test package installation and removal
         run: |
