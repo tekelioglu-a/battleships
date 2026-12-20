@@ -19,8 +19,8 @@ jobs:
       - name: Build and test both configurations and generate MSI and EXE
         shell: pwsh
         run: |
-          $QtRoot = (Resolve-Path "$env:Qt6_DIR/../..").Path
-          $Mingw = "$QtRoot/Tools/mingw1310_64/bin"
+          $Mingw = "$env:IQTA_TOOLS/mingw1310_64/bin"
+          $env:CMAKE_PREFIX_PATH = $env:QT_ROOT_DIR
           if (!(Test-Path "$Mingw/g++.exe")) { throw "Matching Qt MinGW not found at $Mingw" }
           $env:Path = "$Mingw;$env:WIX/bin;$env:Path"
           ./packaging/build-windows.ps1 -Cxx "$Mingw/g++.exe" -Jobs 2
@@ -63,7 +63,7 @@ jobs:
       - name: Install developer dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y cmake ninja-build g++ qt6-base-dev qt6-multimedia-dev libxkbcommon-dev dpkg-dev
+          sudo apt-get install -y cmake ninja-build g++ qt6-base-dev qt6-multimedia-dev libxkbcommon-dev dpkg-dev file
       - name: Build, test and package
         env:
           BATTLESHIPS_DEB_REVISION: '1ubuntu24.04'

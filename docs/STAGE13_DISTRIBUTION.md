@@ -31,7 +31,7 @@ architectures require their own builds; do not force Ubuntu DEBs on them.
 ## Developers: Ubuntu 24.04
 
     sudo apt update
-    sudo apt install build-essential cmake ninja-build qt6-base-dev qt6-multimedia-dev libxkbcommon-dev dpkg-dev
+    sudo apt install build-essential cmake ninja-build qt6-base-dev qt6-multimedia-dev libxkbcommon-dev dpkg-dev file
     BATTLESHIPS_DEB_REVISION=1ubuntu24.04 ./packaging/build-linux.sh
 
 The script builds and tests independent Debug and Release trees. Only the
