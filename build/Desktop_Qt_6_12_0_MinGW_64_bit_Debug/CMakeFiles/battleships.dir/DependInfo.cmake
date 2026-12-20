@@ -8,9 +8,6 @@ set(CMAKE_DEPENDS_LANGUAGES
 
 # The set of dependency files which are needed:
 set(CMAKE_DEPENDS_DEPENDENCY_FILES
-  "" "battleships_autogen/timestamp" "custom" "battleships_autogen/deps"
-  "C:/QtProjects/battleships/build/Desktop_Qt_6_12_0_MinGW_64_bit_Debug/battleships_autogen/mocs_compilation.cpp" "CMakeFiles/battleships.dir/battleships_autogen/mocs_compilation.cpp.obj" "gcc" "CMakeFiles/battleships.dir/battleships_autogen/mocs_compilation.cpp.obj.d"
-  "C:/QtProjects/battleships/src/gui/mainwindow.cpp" "CMakeFiles/battleships.dir/src/gui/mainwindow.cpp.obj" "gcc" "CMakeFiles/battleships.dir/src/gui/mainwindow.cpp.obj.d"
   "C:/QtProjects/battleships/src/main.cpp" "CMakeFiles/battleships.dir/src/main.cpp.obj" "gcc" "CMakeFiles/battleships.dir/src/main.cpp.obj.d"
   )
 

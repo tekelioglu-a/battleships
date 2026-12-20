@@ -68,32 +68,11 @@ include CMakeFiles/battleships.dir/progress.make
 # Include the compile flags for this target's objects.
 include CMakeFiles/battleships.dir/flags.make
 
-battleships_autogen/timestamp: C:/Qt/6.12.0/mingw_64/bin/moc.exe
-battleships_autogen/timestamp: CMakeFiles/battleships.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --blue --bold --progress-dir=C:\QtProjects\battleships\build\Desktop_Qt_6_12_0_MinGW_64_bit_Debug\CMakeFiles --progress-num=$(CMAKE_PROGRESS_1) "Automatic MOC for target battleships"
-	C:\Qt\Tools\CMake_64\bin\cmake.exe -E cmake_autogen C:/QtProjects/battleships/build/Desktop_Qt_6_12_0_MinGW_64_bit_Debug/CMakeFiles/battleships_autogen.dir/AutogenInfo.json Debug
-	C:\Qt\Tools\CMake_64\bin\cmake.exe -E touch C:/QtProjects/battleships/build/Desktop_Qt_6_12_0_MinGW_64_bit_Debug/battleships_autogen/timestamp
-
-CMakeFiles/battleships.dir/battleships_autogen/mocs_compilation.cpp.obj: CMakeFiles/battleships.dir/flags.make
-CMakeFiles/battleships.dir/battleships_autogen/mocs_compilation.cpp.obj: CMakeFiles/battleships.dir/includes_CXX.rsp
-CMakeFiles/battleships.dir/battleships_autogen/mocs_compilation.cpp.obj: battleships_autogen/mocs_compilation.cpp
-CMakeFiles/battleships.dir/battleships_autogen/mocs_compilation.cpp.obj: CMakeFiles/battleships.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=C:\QtProjects\battleships\build\Desktop_Qt_6_12_0_MinGW_64_bit_Debug\CMakeFiles --progress-num=$(CMAKE_PROGRESS_2) "Building CXX object CMakeFiles/battleships.dir/battleships_autogen/mocs_compilation.cpp.obj"
-	C:\Qt\Tools\mingw1310_64\bin\g++.exe $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/battleships.dir/battleships_autogen/mocs_compilation.cpp.obj -MF CMakeFiles\battleships.dir\battleships_autogen\mocs_compilation.cpp.obj.d -o CMakeFiles\battleships.dir\battleships_autogen\mocs_compilation.cpp.obj -c C:\QtProjects\battleships\build\Desktop_Qt_6_12_0_MinGW_64_bit_Debug\battleships_autogen\mocs_compilation.cpp
-
-CMakeFiles/battleships.dir/battleships_autogen/mocs_compilation.cpp.i: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/battleships.dir/battleships_autogen/mocs_compilation.cpp.i"
-	C:\Qt\Tools\mingw1310_64\bin\g++.exe $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E C:\QtProjects\battleships\build\Desktop_Qt_6_12_0_MinGW_64_bit_Debug\battleships_autogen\mocs_compilation.cpp > CMakeFiles\battleships.dir\battleships_autogen\mocs_compilation.cpp.i
-
-CMakeFiles/battleships.dir/battleships_autogen/mocs_compilation.cpp.s: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/battleships.dir/battleships_autogen/mocs_compilation.cpp.s"
-	C:\Qt\Tools\mingw1310_64\bin\g++.exe $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S C:\QtProjects\battleships\build\Desktop_Qt_6_12_0_MinGW_64_bit_Debug\battleships_autogen\mocs_compilation.cpp -o CMakeFiles\battleships.dir\battleships_autogen\mocs_compilation.cpp.s
-
 CMakeFiles/battleships.dir/src/main.cpp.obj: CMakeFiles/battleships.dir/flags.make
 CMakeFiles/battleships.dir/src/main.cpp.obj: CMakeFiles/battleships.dir/includes_CXX.rsp
 CMakeFiles/battleships.dir/src/main.cpp.obj: C:/QtProjects/battleships/src/main.cpp
 CMakeFiles/battleships.dir/src/main.cpp.obj: CMakeFiles/battleships.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=C:\QtProjects\battleships\build\Desktop_Qt_6_12_0_MinGW_64_bit_Debug\CMakeFiles --progress-num=$(CMAKE_PROGRESS_3) "Building CXX object CMakeFiles/battleships.dir/src/main.cpp.obj"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=C:\QtProjects\battleships\build\Desktop_Qt_6_12_0_MinGW_64_bit_Debug\CMakeFiles --progress-num=$(CMAKE_PROGRESS_1) "Building CXX object CMakeFiles/battleships.dir/src/main.cpp.obj"
 	C:\Qt\Tools\mingw1310_64\bin\g++.exe $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/battleships.dir/src/main.cpp.obj -MF CMakeFiles\battleships.dir\src\main.cpp.obj.d -o CMakeFiles\battleships.dir\src\main.cpp.obj -c C:\QtProjects\battleships\src\main.cpp
 
 CMakeFiles/battleships.dir/src/main.cpp.i: cmake_force
@@ -104,44 +83,26 @@ CMakeFiles/battleships.dir/src/main.cpp.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/battleships.dir/src/main.cpp.s"
 	C:\Qt\Tools\mingw1310_64\bin\g++.exe $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S C:\QtProjects\battleships\src\main.cpp -o CMakeFiles\battleships.dir\src\main.cpp.s
 
-CMakeFiles/battleships.dir/src/gui/mainwindow.cpp.obj: CMakeFiles/battleships.dir/flags.make
-CMakeFiles/battleships.dir/src/gui/mainwindow.cpp.obj: CMakeFiles/battleships.dir/includes_CXX.rsp
-CMakeFiles/battleships.dir/src/gui/mainwindow.cpp.obj: C:/QtProjects/battleships/src/gui/mainwindow.cpp
-CMakeFiles/battleships.dir/src/gui/mainwindow.cpp.obj: CMakeFiles/battleships.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=C:\QtProjects\battleships\build\Desktop_Qt_6_12_0_MinGW_64_bit_Debug\CMakeFiles --progress-num=$(CMAKE_PROGRESS_4) "Building CXX object CMakeFiles/battleships.dir/src/gui/mainwindow.cpp.obj"
-	C:\Qt\Tools\mingw1310_64\bin\g++.exe $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/battleships.dir/src/gui/mainwindow.cpp.obj -MF CMakeFiles\battleships.dir\src\gui\mainwindow.cpp.obj.d -o CMakeFiles\battleships.dir\src\gui\mainwindow.cpp.obj -c C:\QtProjects\battleships\src\gui\mainwindow.cpp
-
-CMakeFiles/battleships.dir/src/gui/mainwindow.cpp.i: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/battleships.dir/src/gui/mainwindow.cpp.i"
-	C:\Qt\Tools\mingw1310_64\bin\g++.exe $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E C:\QtProjects\battleships\src\gui\mainwindow.cpp > CMakeFiles\battleships.dir\src\gui\mainwindow.cpp.i
-
-CMakeFiles/battleships.dir/src/gui/mainwindow.cpp.s: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/battleships.dir/src/gui/mainwindow.cpp.s"
-	C:\Qt\Tools\mingw1310_64\bin\g++.exe $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S C:\QtProjects\battleships\src\gui\mainwindow.cpp -o CMakeFiles\battleships.dir\src\gui\mainwindow.cpp.s
-
 # Object files for target battleships
 battleships_OBJECTS = \
-"CMakeFiles/battleships.dir/battleships_autogen/mocs_compilation.cpp.obj" \
-"CMakeFiles/battleships.dir/src/main.cpp.obj" \
-"CMakeFiles/battleships.dir/src/gui/mainwindow.cpp.obj"
+"CMakeFiles/battleships.dir/src/main.cpp.obj"
 
 # External object files for target battleships
 battleships_EXTERNAL_OBJECTS =
 
-battleships.exe: CMakeFiles/battleships.dir/battleships_autogen/mocs_compilation.cpp.obj
 battleships.exe: CMakeFiles/battleships.dir/src/main.cpp.obj
-battleships.exe: CMakeFiles/battleships.dir/src/gui/mainwindow.cpp.obj
 battleships.exe: CMakeFiles/battleships.dir/build.make
+battleships.exe: libbattleships_widgets.a
 battleships.exe: C:/Qt/6.12.0/mingw_64/lib/libQt6Widgets.a
-battleships.exe: libbattleships_core.a
 battleships.exe: C:/Qt/6.12.0/mingw_64/lib/libQt6Gui.a
 battleships.exe: C:/Qt/6.12.0/mingw_64/lib/libQt6Core.a
 battleships.exe: C:/Qt/6.12.0/mingw_64/lib/libQt6EntryPoint.a
+battleships.exe: libbattleships_core.a
 battleships.exe: battleships.exe.manifest
 battleships.exe: CMakeFiles/battleships.dir/linkLibs.rsp
 battleships.exe: CMakeFiles/battleships.dir/objects1.rsp
 battleships.exe: CMakeFiles/battleships.dir/link.txt
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --bold --progress-dir=C:\QtProjects\battleships\build\Desktop_Qt_6_12_0_MinGW_64_bit_Debug\CMakeFiles --progress-num=$(CMAKE_PROGRESS_5) "Linking CXX executable battleships.exe"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --bold --progress-dir=C:\QtProjects\battleships\build\Desktop_Qt_6_12_0_MinGW_64_bit_Debug\CMakeFiles --progress-num=$(CMAKE_PROGRESS_2) "Linking CXX executable battleships.exe"
 	$(CMAKE_COMMAND) -E cmake_link_script CMakeFiles\battleships.dir\link.txt --verbose=$(VERBOSE)
 
 # Rule to build all files generated by this target.
@@ -152,7 +113,7 @@ CMakeFiles/battleships.dir/clean:
 	$(CMAKE_COMMAND) -P CMakeFiles\battleships.dir\cmake_clean.cmake
 .PHONY : CMakeFiles/battleships.dir/clean
 
-CMakeFiles/battleships.dir/depend: battleships_autogen/timestamp
+CMakeFiles/battleships.dir/depend:
 	$(CMAKE_COMMAND) -E cmake_depends "MinGW Makefiles" C:\QtProjects\battleships C:\QtProjects\battleships C:\QtProjects\battleships\build\Desktop_Qt_6_12_0_MinGW_64_bit_Debug C:\QtProjects\battleships\build\Desktop_Qt_6_12_0_MinGW_64_bit_Debug C:\QtProjects\battleships\build\Desktop_Qt_6_12_0_MinGW_64_bit_Debug\CMakeFiles\battleships.dir\DependInfo.cmake "--color=$(COLOR)"
 .PHONY : CMakeFiles/battleships.dir/depend
 

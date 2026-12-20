@@ -1,4 +1,5 @@
 C:/QtProjects/battleships/build/Desktop_Qt_6_12_0_MinGW_64_bit_Debug/CMakeFiles/battleships_core.dir
+C:/QtProjects/battleships/build/Desktop_Qt_6_12_0_MinGW_64_bit_Debug/CMakeFiles/battleships_widgets.dir
 C:/QtProjects/battleships/build/Desktop_Qt_6_12_0_MinGW_64_bit_Debug/CMakeFiles/battleships.dir
 C:/QtProjects/battleships/build/Desktop_Qt_6_12_0_MinGW_64_bit_Debug/CMakeFiles/Experimental.dir
 C:/QtProjects/battleships/build/Desktop_Qt_6_12_0_MinGW_64_bit_Debug/CMakeFiles/Nightly.dir
@@ -29,8 +30,9 @@ C:/QtProjects/battleships/build/Desktop_Qt_6_12_0_MinGW_64_bit_Debug/CMakeFiles/
 C:/QtProjects/battleships/build/Desktop_Qt_6_12_0_MinGW_64_bit_Debug/CMakeFiles/ContinuousMemCheck.dir
 C:/QtProjects/battleships/build/Desktop_Qt_6_12_0_MinGW_64_bit_Debug/CMakeFiles/ContinuousSubmit.dir
 C:/QtProjects/battleships/build/Desktop_Qt_6_12_0_MinGW_64_bit_Debug/CMakeFiles/battleships_regression_tests.dir
+C:/QtProjects/battleships/build/Desktop_Qt_6_12_0_MinGW_64_bit_Debug/CMakeFiles/battleships_board_tests.dir
 C:/QtProjects/battleships/build/Desktop_Qt_6_12_0_MinGW_64_bit_Debug/CMakeFiles/test.dir
 C:/QtProjects/battleships/build/Desktop_Qt_6_12_0_MinGW_64_bit_Debug/CMakeFiles/edit_cache.dir
 C:/QtProjects/battleships/build/Desktop_Qt_6_12_0_MinGW_64_bit_Debug/CMakeFiles/rebuild_cache.dir
-C:/QtProjects/battleships/build/Desktop_Qt_6_12_0_MinGW_64_bit_Debug/CMakeFiles/battleships_autogen_timestamp_deps.dir
-C:/QtProjects/battleships/build/Desktop_Qt_6_12_0_MinGW_64_bit_Debug/CMakeFiles/battleships_autogen.dir
+C:/QtProjects/battleships/build/Desktop_Qt_6_12_0_MinGW_64_bit_Debug/CMakeFiles/battleships_widgets_autogen_timestamp_deps.dir
+C:/QtProjects/battleships/build/Desktop_Qt_6_12_0_MinGW_64_bit_Debug/CMakeFiles/battleships_widgets_autogen.dir

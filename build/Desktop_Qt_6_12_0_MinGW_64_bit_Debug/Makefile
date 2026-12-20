@@ -139,6 +139,19 @@ battleships_core/fast:
 .PHONY : battleships_core/fast
 
 #=============================================================================
+# Target rules for targets named battleships_widgets
+
+# Build rule for target.
+battleships_widgets: cmake_check_build_system
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\Makefile2 battleships_widgets
+.PHONY : battleships_widgets
+
+# fast build rule for target.
+battleships_widgets/fast:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_widgets.dir\build.make CMakeFiles/battleships_widgets.dir/build
+.PHONY : battleships_widgets/fast
+
+#=============================================================================
 # Target rules for targets named battleships
 
 # Build rule for target.
@@ -529,54 +542,67 @@ battleships_regression_tests/fast:
 .PHONY : battleships_regression_tests/fast
 
 #=============================================================================
-# Target rules for targets named battleships_autogen_timestamp_deps
+# Target rules for targets named battleships_board_tests
 
 # Build rule for target.
-battleships_autogen_timestamp_deps: cmake_check_build_system
-	$(MAKE) $(MAKESILENT) -f CMakeFiles\Makefile2 battleships_autogen_timestamp_deps
-.PHONY : battleships_autogen_timestamp_deps
+battleships_board_tests: cmake_check_build_system
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\Makefile2 battleships_board_tests
+.PHONY : battleships_board_tests
 
 # fast build rule for target.
-battleships_autogen_timestamp_deps/fast:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_autogen_timestamp_deps.dir\build.make CMakeFiles/battleships_autogen_timestamp_deps.dir/build
-.PHONY : battleships_autogen_timestamp_deps/fast
+battleships_board_tests/fast:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_board_tests.dir\build.make CMakeFiles/battleships_board_tests.dir/build
+.PHONY : battleships_board_tests/fast
 
 #=============================================================================
-# Target rules for targets named battleships_autogen
+# Target rules for targets named battleships_widgets_autogen_timestamp_deps
 
 # Build rule for target.
-battleships_autogen: cmake_check_build_system
-	$(MAKE) $(MAKESILENT) -f CMakeFiles\Makefile2 battleships_autogen
-.PHONY : battleships_autogen
+battleships_widgets_autogen_timestamp_deps: cmake_check_build_system
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\Makefile2 battleships_widgets_autogen_timestamp_deps
+.PHONY : battleships_widgets_autogen_timestamp_deps
 
 # fast build rule for target.
-battleships_autogen/fast:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_autogen.dir\build.make CMakeFiles/battleships_autogen.dir/build
-.PHONY : battleships_autogen/fast
+battleships_widgets_autogen_timestamp_deps/fast:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_widgets_autogen_timestamp_deps.dir\build.make CMakeFiles/battleships_widgets_autogen_timestamp_deps.dir/build
+.PHONY : battleships_widgets_autogen_timestamp_deps/fast
 
-battleships_autogen/mocs_compilation.obj: battleships_autogen/mocs_compilation.cpp.obj
-.PHONY : battleships_autogen/mocs_compilation.obj
+#=============================================================================
+# Target rules for targets named battleships_widgets_autogen
+
+# Build rule for target.
+battleships_widgets_autogen: cmake_check_build_system
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\Makefile2 battleships_widgets_autogen
+.PHONY : battleships_widgets_autogen
+
+# fast build rule for target.
+battleships_widgets_autogen/fast:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_widgets_autogen.dir\build.make CMakeFiles/battleships_widgets_autogen.dir/build
+.PHONY : battleships_widgets_autogen/fast
+
+battleships_widgets_autogen/mocs_compilation.obj: battleships_widgets_autogen/mocs_compilation.cpp.obj
+.PHONY : battleships_widgets_autogen/mocs_compilation.obj
 
 # target to build an object file
-battleships_autogen/mocs_compilation.cpp.obj:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships.dir\build.make CMakeFiles/battleships.dir/battleships_autogen/mocs_compilation.cpp.obj
-.PHONY : battleships_autogen/mocs_compilation.cpp.obj
+battleships_widgets_autogen/mocs_compilation.cpp.obj:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_widgets.dir\build.make CMakeFiles/battleships_widgets.dir/battleships_widgets_autogen/mocs_compilation.cpp.obj
+.PHONY : battleships_widgets_autogen/mocs_compilation.cpp.obj
 
-battleships_autogen/mocs_compilation.i: battleships_autogen/mocs_compilation.cpp.i
-.PHONY : battleships_autogen/mocs_compilation.i
+battleships_widgets_autogen/mocs_compilation.i: battleships_widgets_autogen/mocs_compilation.cpp.i
+.PHONY : battleships_widgets_autogen/mocs_compilation.i
 
 # target to preprocess a source file
-battleships_autogen/mocs_compilation.cpp.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships.dir\build.make CMakeFiles/battleships.dir/battleships_autogen/mocs_compilation.cpp.i
-.PHONY : battleships_autogen/mocs_compilation.cpp.i
+battleships_widgets_autogen/mocs_compilation.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_widgets.dir\build.make CMakeFiles/battleships_widgets.dir/battleships_widgets_autogen/mocs_compilation.cpp.i
+.PHONY : battleships_widgets_autogen/mocs_compilation.cpp.i
 
-battleships_autogen/mocs_compilation.s: battleships_autogen/mocs_compilation.cpp.s
-.PHONY : battleships_autogen/mocs_compilation.s
+battleships_widgets_autogen/mocs_compilation.s: battleships_widgets_autogen/mocs_compilation.cpp.s
+.PHONY : battleships_widgets_autogen/mocs_compilation.s
 
 # target to generate assembly for a file
-battleships_autogen/mocs_compilation.cpp.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships.dir\build.make CMakeFiles/battleships.dir/battleships_autogen/mocs_compilation.cpp.s
-.PHONY : battleships_autogen/mocs_compilation.cpp.s
+battleships_widgets_autogen/mocs_compilation.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_widgets.dir\build.make CMakeFiles/battleships_widgets.dir/battleships_widgets_autogen/mocs_compilation.cpp.s
+.PHONY : battleships_widgets_autogen/mocs_compilation.cpp.s
 
 src/core/board.obj: src/core/board.cpp.obj
 .PHONY : src/core/board.obj
@@ -650,12 +676,36 @@ src/core/ship.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_core.dir\build.make CMakeFiles/battleships_core.dir/src/core/ship.cpp.s
 .PHONY : src/core/ship.cpp.s
 
+src/gui/boardwidget.obj: src/gui/boardwidget.cpp.obj
+.PHONY : src/gui/boardwidget.obj
+
+# target to build an object file
+src/gui/boardwidget.cpp.obj:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_widgets.dir\build.make CMakeFiles/battleships_widgets.dir/src/gui/boardwidget.cpp.obj
+.PHONY : src/gui/boardwidget.cpp.obj
+
+src/gui/boardwidget.i: src/gui/boardwidget.cpp.i
+.PHONY : src/gui/boardwidget.i
+
+# target to preprocess a source file
+src/gui/boardwidget.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_widgets.dir\build.make CMakeFiles/battleships_widgets.dir/src/gui/boardwidget.cpp.i
+.PHONY : src/gui/boardwidget.cpp.i
+
+src/gui/boardwidget.s: src/gui/boardwidget.cpp.s
+.PHONY : src/gui/boardwidget.s
+
+# target to generate assembly for a file
+src/gui/boardwidget.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_widgets.dir\build.make CMakeFiles/battleships_widgets.dir/src/gui/boardwidget.cpp.s
+.PHONY : src/gui/boardwidget.cpp.s
+
 src/gui/mainwindow.obj: src/gui/mainwindow.cpp.obj
 .PHONY : src/gui/mainwindow.obj
 
 # target to build an object file
 src/gui/mainwindow.cpp.obj:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships.dir\build.make CMakeFiles/battleships.dir/src/gui/mainwindow.cpp.obj
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_widgets.dir\build.make CMakeFiles/battleships_widgets.dir/src/gui/mainwindow.cpp.obj
 .PHONY : src/gui/mainwindow.cpp.obj
 
 src/gui/mainwindow.i: src/gui/mainwindow.cpp.i
@@ -663,7 +713,7 @@ src/gui/mainwindow.i: src/gui/mainwindow.cpp.i
 
 # target to preprocess a source file
 src/gui/mainwindow.cpp.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships.dir\build.make CMakeFiles/battleships.dir/src/gui/mainwindow.cpp.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_widgets.dir\build.make CMakeFiles/battleships_widgets.dir/src/gui/mainwindow.cpp.i
 .PHONY : src/gui/mainwindow.cpp.i
 
 src/gui/mainwindow.s: src/gui/mainwindow.cpp.s
@@ -671,7 +721,7 @@ src/gui/mainwindow.s: src/gui/mainwindow.cpp.s
 
 # target to generate assembly for a file
 src/gui/mainwindow.cpp.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships.dir\build.make CMakeFiles/battleships.dir/src/gui/mainwindow.cpp.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_widgets.dir\build.make CMakeFiles/battleships_widgets.dir/src/gui/mainwindow.cpp.s
 .PHONY : src/gui/mainwindow.cpp.s
 
 src/main.obj: src/main.cpp.obj
@@ -794,12 +844,37 @@ tests/stage05_exhaustive_tests.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_regression_tests.dir\build.make CMakeFiles/battleships_regression_tests.dir/tests/stage05_exhaustive_tests.cpp.s
 .PHONY : tests/stage05_exhaustive_tests.cpp.s
 
+tests/stage06_board_tests.obj: tests/stage06_board_tests.cpp.obj
+.PHONY : tests/stage06_board_tests.obj
+
+# target to build an object file
+tests/stage06_board_tests.cpp.obj:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_board_tests.dir\build.make CMakeFiles/battleships_board_tests.dir/tests/stage06_board_tests.cpp.obj
+.PHONY : tests/stage06_board_tests.cpp.obj
+
+tests/stage06_board_tests.i: tests/stage06_board_tests.cpp.i
+.PHONY : tests/stage06_board_tests.i
+
+# target to preprocess a source file
+tests/stage06_board_tests.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_board_tests.dir\build.make CMakeFiles/battleships_board_tests.dir/tests/stage06_board_tests.cpp.i
+.PHONY : tests/stage06_board_tests.cpp.i
+
+tests/stage06_board_tests.s: tests/stage06_board_tests.cpp.s
+.PHONY : tests/stage06_board_tests.s
+
+# target to generate assembly for a file
+tests/stage06_board_tests.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_board_tests.dir\build.make CMakeFiles/battleships_board_tests.dir/tests/stage06_board_tests.cpp.s
+.PHONY : tests/stage06_board_tests.cpp.s
+
 tests/test_fixtures.obj: tests/test_fixtures.cpp.obj
 .PHONY : tests/test_fixtures.obj
 
 # target to build an object file
 tests/test_fixtures.cpp.obj:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_regression_tests.dir\build.make CMakeFiles/battleships_regression_tests.dir/tests/test_fixtures.cpp.obj
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_board_tests.dir\build.make CMakeFiles/battleships_board_tests.dir/tests/test_fixtures.cpp.obj
 .PHONY : tests/test_fixtures.cpp.obj
 
 tests/test_fixtures.i: tests/test_fixtures.cpp.i
@@ -808,6 +883,7 @@ tests/test_fixtures.i: tests/test_fixtures.cpp.i
 # target to preprocess a source file
 tests/test_fixtures.cpp.i:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_regression_tests.dir\build.make CMakeFiles/battleships_regression_tests.dir/tests/test_fixtures.cpp.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_board_tests.dir\build.make CMakeFiles/battleships_board_tests.dir/tests/test_fixtures.cpp.i
 .PHONY : tests/test_fixtures.cpp.i
 
 tests/test_fixtures.s: tests/test_fixtures.cpp.s
@@ -816,6 +892,7 @@ tests/test_fixtures.s: tests/test_fixtures.cpp.s
 # target to generate assembly for a file
 tests/test_fixtures.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_regression_tests.dir\build.make CMakeFiles/battleships_regression_tests.dir/tests/test_fixtures.cpp.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_board_tests.dir\build.make CMakeFiles/battleships_board_tests.dir/tests/test_fixtures.cpp.s
 .PHONY : tests/test_fixtures.cpp.s
 
 tests/test_support.obj: tests/test_support.cpp.obj
@@ -824,6 +901,7 @@ tests/test_support.obj: tests/test_support.cpp.obj
 # target to build an object file
 tests/test_support.cpp.obj:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_regression_tests.dir\build.make CMakeFiles/battleships_regression_tests.dir/tests/test_support.cpp.obj
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_board_tests.dir\build.make CMakeFiles/battleships_board_tests.dir/tests/test_support.cpp.obj
 .PHONY : tests/test_support.cpp.obj
 
 tests/test_support.i: tests/test_support.cpp.i
@@ -832,6 +910,7 @@ tests/test_support.i: tests/test_support.cpp.i
 # target to preprocess a source file
 tests/test_support.cpp.i:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_regression_tests.dir\build.make CMakeFiles/battleships_regression_tests.dir/tests/test_support.cpp.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_board_tests.dir\build.make CMakeFiles/battleships_board_tests.dir/tests/test_support.cpp.i
 .PHONY : tests/test_support.cpp.i
 
 tests/test_support.s: tests/test_support.cpp.s
@@ -840,6 +919,7 @@ tests/test_support.s: tests/test_support.cpp.s
 # target to generate assembly for a file
 tests/test_support.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_regression_tests.dir\build.make CMakeFiles/battleships_regression_tests.dir/tests/test_support.cpp.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_board_tests.dir\build.make CMakeFiles/battleships_board_tests.dir/tests/test_support.cpp.s
 .PHONY : tests/test_support.cpp.s
 
 # Help Target
@@ -879,14 +959,16 @@ help:
 	@echo ... NightlySubmit
 	@echo ... NightlyTest
 	@echo ... NightlyUpdate
-	@echo ... battleships_autogen
-	@echo ... battleships_autogen_timestamp_deps
+	@echo ... battleships_widgets_autogen
+	@echo ... battleships_widgets_autogen_timestamp_deps
 	@echo ... battleships
+	@echo ... battleships_board_tests
 	@echo ... battleships_core
 	@echo ... battleships_regression_tests
-	@echo ... battleships_autogen/mocs_compilation.obj
-	@echo ... battleships_autogen/mocs_compilation.i
-	@echo ... battleships_autogen/mocs_compilation.s
+	@echo ... battleships_widgets
+	@echo ... battleships_widgets_autogen/mocs_compilation.obj
+	@echo ... battleships_widgets_autogen/mocs_compilation.i
+	@echo ... battleships_widgets_autogen/mocs_compilation.s
 	@echo ... src/core/board.obj
 	@echo ... src/core/board.i
 	@echo ... src/core/board.s
@@ -896,6 +978,9 @@ help:
 	@echo ... src/core/ship.obj
 	@echo ... src/core/ship.i
 	@echo ... src/core/ship.s
+	@echo ... src/gui/boardwidget.obj
+	@echo ... src/gui/boardwidget.i
+	@echo ... src/gui/boardwidget.s
 	@echo ... src/gui/mainwindow.obj
 	@echo ... src/gui/mainwindow.i
 	@echo ... src/gui/mainwindow.s
@@ -914,6 +999,9 @@ help:
 	@echo ... tests/stage05_exhaustive_tests.obj
 	@echo ... tests/stage05_exhaustive_tests.i
 	@echo ... tests/stage05_exhaustive_tests.s
+	@echo ... tests/stage06_board_tests.obj
+	@echo ... tests/stage06_board_tests.i
+	@echo ... tests/stage06_board_tests.s
 	@echo ... tests/test_fixtures.obj
 	@echo ... tests/test_fixtures.i
 	@echo ... tests/test_fixtures.s

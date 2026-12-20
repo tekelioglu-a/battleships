@@ -53,6 +53,24 @@ so the totals and win distribution are not identical to earlier Stage 4 runs.
 The tests are exhaustive within these finite domains, not over every possible
 five-ship fleet arrangement, integer argument, or complete sequence of shots.
 
+### Stage 6 graphical board regression
+
+The separate `battleships_board_tests` executable links the actual
+`battleships_widgets` library and uses the common always-on test harness.
+It requires Qt 6 Widgets, but no QtTest dependency. CTest runs it on the
+offscreen platform under the name `stage06_boards`.
+
+| Case | Checks | What is verified |
+|---|---:|---|
+| stage06.geometry | 2,581 | All cells across five sizes, labels, half-open bounds, non-finite coordinates, tiny geometry. |
+| stage06.mouse_signals | 206 | Qt mouse delivery, all 100 clicks and hovers, invalid/other buttons, hover exit, no state mutation. |
+| stage06.snapshots_rendering | 144 | Snapshot isolation, own/sunk geometry, actual image changes after shots, identical hidden-layout renders. |
+| stage06.application_window | 28 | Both widget instances, sample states, resize, status signal/slot integration. |
+| Total | 2,959 | Zero failures in Debug and Release. |
+
+Optional `--snapshot PATH` runs one additional check to save the window image.
+These checks are separate from the headless engine count.
+
 ### GUI smoke
 
 The retained `stage02_smoke` CTest case is registered when BATTLESHIPS_BUILD_GUI
@@ -67,9 +85,9 @@ Run the regression executable with no arguments for all cases, or use
 ```sh
 ctest --test-dir build-debug --output-on-failure
 ctest --test-dir build-release --output-on-failure
-ctest --test-dir build-debug -R '^stage05_exhaustive$' --output-on-failure
+ctest --test-dir build-debug -R '^stage06_boards$' --output-on-failure
 ```
 
 For multi-config generators, add `-C Debug` or `-C Release`.
 See the root README for full/independent build instructions and
-`docs/stage05-verification.md` for recorded outcomes.
+`docs/stage06-verification.md` for recorded outcomes.

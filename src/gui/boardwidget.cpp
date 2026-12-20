@@ -1,0 +1,365 @@
+#include "boardwidget.h"
+
+#include <QColor>
+#include <QEvent>
+#include <QFont>
+#include <QMouseEvent>
+#include <QPainter>
+#include <QPalette>
+#include <QPen>
+#include <QSizePolicy>
+
+#include <algorithm>
+
+using battleships::Coordinate;
+using battleships::kBoardColumns;
+using battleships::kBoardRows;
+
+namespace {
+
+// All geometry uses Qt logical pixels. One label gutter on each axis shares
+// the cell side length; the remaining margin centers the complete labelled board.
+constexpr int margin = 6;
+constexpr int preferredCell = 36;
+constexpr int minimumCell = 22;
+
+} // namespace
+
+BoardWidget::BoardWidget(QWidget *parent)
+    : QWidget(parent)
+{
+    // Mouse movement must be delivered even with no button held.
+    setMouseTracking(true);
+    setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
+    setAccessibleName(tr("Naval board"));
+}
+
+BoardWidget::DisplayCell BoardWidget::fromOwner(battleships::CellState state)
+{
+    // Explicit mapping avoids depending on enum numeric representations.
+    using State = battleships::CellState;
+    switch (state) {
+    case State::Water: return DisplayCell::Water;
+    case State::Ship: return DisplayCell::Ship;
+    case State::Miss: return DisplayCell::Miss;
+    case State::Hit: return DisplayCell::Hit;
+    case State::Sunk: return DisplayCell::Sunk;
+    }
+    return DisplayCell::Unknown;
+}
+
+BoardWidget::DisplayCell BoardWidget::fromTarget(battleships::TargetCellState state)
+{
+    // TargetCellState deliberately has no Ship value.
+    using State = battleships::TargetCellState;
+    switch (state) {
+    case State::Unknown: return DisplayCell::Unknown;
+    case State::Miss: return DisplayCell::Miss;
+    case State::Hit: return DisplayCell::Hit;
+    case State::Sunk: return DisplayCell::Sunk;
+    }
+    return DisplayCell::Unknown;
+}
+
+void BoardWidget::setOwnerBoard(const battleships::Board &board)
+{
+    // Obtain a value snapshot first; no Board pointer survives the call.
+    const auto states = board.cellStates();
+    for (std::size_t row = 0; row < states.size(); ++row) {
+        for (std::size_t column = 0; column < states[row].size(); ++column) {
+            cells_[row][column] = fromOwner(states[row][column]);
+        }
+    }
+    // Immutable Ship values are copied by fleet identity, including sunk hulls.
+    visibleShips_ = {};
+    for (std::size_t i = 0; i < visibleShips_.size(); ++i) {
+        const auto *ship = board.shipOfType(battleships::kFleetDefinitions[i].type);
+        if (ship) {
+            visibleShips_[i] = *ship;
+        }
+    }
+    ownerView_ = true;
+    update(); // Schedule a repaint; never call paintEvent() directly.
+}
+
+void BoardWidget::setTargetingView(const battleships::TargetingView &view)
+{
+    for (std::size_t row = 0; row < view.cells.size(); ++row) {
+        for (std::size_t column = 0; column < view.cells[row].size(); ++column) {
+            cells_[row][column] = fromTarget(view.cells[row][column]);
+        }
+    }
+    // Replace—not append to—the geometry. An old full owner snapshot cannot leak.
+    visibleShips_ = view.sunkShips;
+    ownerView_ = false;
+    update();
+}
+
+QSize BoardWidget::sizeHint() const
+{
+    return {preferredCell * (kBoardColumns + 1) + 2 * margin,
+            preferredCell * (kBoardRows + 1) + 2 * margin};
+}
+
+QSize BoardWidget::minimumSizeHint() const
+{
+    return {minimumCell * (kBoardColumns + 1) + 2 * margin,
+            minimumCell * (kBoardRows + 1) + 2 * margin};
+}
+
+QRect BoardWidget::gridRect() const
+{
+    const QRect area = contentsRect().adjusted(margin, margin, -margin, -margin);
+    // Fit the smaller axis with an integer cell side; never stretch a square.
+    const int side = std::min(area.width() / (kBoardColumns + 1),
+                              area.height() / (kBoardRows + 1));
+    if (side <= 0) {
+        return {};
+    }
+    const int labelledWidth = side * (kBoardColumns + 1);
+    const int labelledHeight = side * (kBoardRows + 1);
+    // Center both the playable cells and the label gutters as a single unit.
+    const int x = area.x() + (area.width() - labelledWidth) / 2 + side;
+    const int y = area.y() + (area.height() - labelledHeight) / 2 + side;
+    return {x, y, side * kBoardColumns, side * kBoardRows};
+}
+
+QRect BoardWidget::cellRect(Coordinate coordinate) const
+{
+    const QRect grid = gridRect();
+    if (!coordinate.isValid() || grid.isEmpty()) {
+        return {};
+    }
+    const int side = grid.width() / kBoardColumns;
+    return {grid.x() + coordinate.column * side,
+            grid.y() + coordinate.row * side, side, side};
+}
+
+Coordinate BoardWidget::coordinateAt(const QPointF &position) const
+{
+    const QRect grid = gridRect();
+    // Half-open bounds exclude label gutters, margins and the far edges.
+    // Check before division/cast, including negative or non-finite positions.
+    if (grid.isEmpty()
+        || !(position.x() >= grid.x() && position.x() < grid.x() + grid.width()
+          && position.y() >= grid.y() && position.y() < grid.y() + grid.height())) {
+        return {};
+    }
+    const int side = grid.width() / kBoardColumns;
+    return {static_cast<int>((position.y() - grid.y()) / side),
+            static_cast<int>((position.x() - grid.x()) / side)};
+}
+
+std::optional<BoardWidget::DisplayCell> BoardWidget::displayedCell(Coordinate coordinate) const
+{
+    if (!coordinate.isValid()) {
+        return std::nullopt;
+    }
+    return cells_[static_cast<std::size_t>(coordinate.row)]
+                 [static_cast<std::size_t>(coordinate.column)];
+}
+
+std::size_t BoardWidget::visibleShipCount() const
+{
+    return static_cast<std::size_t>(std::count_if(visibleShips_.begin(), visibleShips_.end(),
+        [](const auto &ship) { return ship.has_value(); }));
+}
+
+QString BoardWidget::coordinateLabel(Coordinate coordinate)
+{
+    if (!coordinate.isValid()) {
+        return {};
+    }
+    return QString(QChar(static_cast<ushort>('A' + coordinate.row)))
+        + QString::number(coordinate.column + 1);
+}
+
+QString BoardWidget::cellDescription(Coordinate coordinate) const
+{
+    const auto state = displayedCell(coordinate);
+    if (!state) {
+        return {};
+    }
+    switch (*state) {
+    case DisplayCell::Unknown: return tr("Unknown");
+    case DisplayCell::Water: return tr("Water");
+    case DisplayCell::Ship: return tr("Ship");
+    case DisplayCell::Miss: return tr("Miss");
+    case DisplayCell::Hit: return tr("Hit");
+    case DisplayCell::Sunk: return tr("Sunk");
+    }
+    return {};
+}
+
+void BoardWidget::drawShip(QPainter &painter, const battleships::Ship &ship) const
+{
+    const auto last = ship.coordinateAt(ship.length() - 1);
+    if (!last) {
+        return; // Defensive: legal Ship values always have a last coordinate.
+    }
+
+    // Join the first and last cell rectangles, preserving continuous hulls
+    // and separately drawn silhouettes for adjacent ships that may touch.
+    const QRect firstCell = cellRect(ship.origin());
+    const QRect lastCell = cellRect(*last);
+    if (firstCell.isEmpty() || lastCell.isEmpty()) {
+        return;
+    }
+    const qreal side = firstCell.width();
+    const qreal inset = side * 0.13;
+    const QRectF hull = QRectF(firstCell.united(lastCell))
+                            .adjusted(inset, inset, -inset, -inset);
+    const bool sunk = displayedCell(ship.origin()) == DisplayCell::Sunk;
+
+    // Sunk silhouettes have a darker fill; their white X marks add a shape cue.
+    painter.setPen(QPen(sunk ? QColor("#702c35") : QColor("#344b5c"), 1.5));
+    painter.setBrush(sunk ? QColor("#93414a") : QColor("#c2cbd2"));
+    painter.drawRoundedRect(hull, side * 0.20, side * 0.20);
+
+    // A narrow deck line emphasizes the continuous horizontal/vertical hull.
+    painter.setPen(QPen(sunk ? QColor("#c47b81") : QColor("#647b8b"), 1.3));
+    if (ship.orientation() == battleships::Orientation::Horizontal) {
+        painter.drawLine(QPointF(hull.left() + inset, hull.center().y()),
+                         QPointF(hull.right() - inset, hull.center().y()));
+    } else {
+        painter.drawLine(QPointF(hull.center().x(), hull.top() + inset),
+                         QPointF(hull.center().x(), hull.bottom() - inset));
+    }
+}
+
+void BoardWidget::drawMark(QPainter &painter, const QRect &square, DisplayCell state)
+{
+    // Symbol shapes (ring vs crossed lines) distinguish outcomes without colour.
+    const QPointF center = QRectF(square).center();
+    const qreal radius = square.width() * 0.23;
+    const qreal stroke = std::max(qreal(1.8), square.width() * 0.09);
+    if (state == DisplayCell::Miss) {
+        painter.setPen(QPen(QColor("#183e59"), stroke));
+        painter.setBrush(QColor("#f4fbff"));
+        painter.drawEllipse(center, radius * 0.75, radius * 0.75);
+    } else if (state == DisplayCell::Hit || state == DisplayCell::Sunk) {
+        // A contrasting outline keeps the X readable on both water and hulls.
+        const QColor ink = state == DisplayCell::Sunk ? QColor("#ffffff") : QColor("#ffc16b");
+        const QPointF p1(center.x() - radius, center.y() - radius);
+        const QPointF p2(center.x() + radius, center.y() + radius);
+        const QPointF p3(center.x() - radius, center.y() + radius);
+        const QPointF p4(center.x() + radius, center.y() - radius);
+        painter.setPen(QPen(QColor("#54282c"), stroke + 2, Qt::SolidLine, Qt::RoundCap));
+        painter.drawLine(p1, p2);
+        painter.drawLine(p3, p4);
+        painter.setPen(QPen(ink, stroke, Qt::SolidLine, Qt::RoundCap));
+        painter.drawLine(p1, p2);
+        painter.drawLine(p3, p4);
+    }
+}
+
+void BoardWidget::paintEvent(QPaintEvent *event)
+{
+    Q_UNUSED(event);
+    QPainter painter(this);
+    painter.fillRect(rect(), palette().window());
+
+    const QRect grid = gridRect();
+    if (grid.isEmpty()) {
+        return;
+    }
+    const int side = grid.width() / kBoardColumns;
+
+    // Paint a calm sea grid with consistent contrast and subtly alternating cells.
+    // The opponent view always uses the same palette regardless of hidden occupancy.
+    const QColor sea = ownerView_ ? QColor("#d9eaf0") : QColor("#c8dfe8");
+    const QColor alternate = ownerView_ ? QColor("#cce1eb") : QColor("#bad5e3");
+    for (int row = 0; row < kBoardRows; ++row) {
+        for (int column = 0; column < kBoardColumns; ++column) {
+            painter.fillRect(cellRect({row, column}), (row + column) % 2 == 0 ? sea : alternate);
+        }
+    }
+
+    // Draw sharp cell lines at shared edges rather than independent rounded cells.
+    painter.setPen(QPen(QColor("#7597ac"), 1));
+    for (int column = 0; column <= kBoardColumns; ++column) {
+        const int x = grid.x() + column * side;
+        painter.drawLine(x, grid.y(), x, grid.y() + grid.height());
+    }
+    for (int row = 0; row <= kBoardRows; ++row) {
+        const int y = grid.y() + row * side;
+        painter.drawLine(grid.x(), y, grid.x() + grid.width(), y);
+    }
+
+    // Label columns and rows with the specification's user-facing convention.
+    QFont labelFont = font();
+    labelFont.setBold(true);
+    labelFont.setPixelSize(std::max(10, std::min(16, side / 2)));
+    painter.setFont(labelFont);
+    painter.setPen(palette().color(QPalette::WindowText));
+    for (int column = 0; column < kBoardColumns; ++column) {
+        painter.drawText(QRect(grid.x() + column * side, grid.y() - side, side, side),
+                         Qt::AlignCenter, QString::number(column + 1));
+    }
+    for (int row = 0; row < kBoardRows; ++row) {
+        painter.drawText(QRect(grid.x() - side, grid.y() + row * side, side, side),
+                         Qt::AlignCenter, coordinateLabel({row, 0}).left(1));
+    }
+
+    // Smooth only the hull and marker shapes; the painter uses logical pixels,
+    // so Qt handles high-DPI scaling without separate device-pixel calculations.
+    painter.setRenderHint(QPainter::Antialiasing, true);
+    for (const auto &ship : visibleShips_) {
+        if (ship) {
+            drawShip(painter, *ship);
+        }
+    }
+    for (int row = 0; row < kBoardRows; ++row) {
+        for (int column = 0; column < kBoardColumns; ++column) {
+            const Coordinate coordinate{row, column};
+            drawMark(painter, cellRect(coordinate), *displayedCell(coordinate));
+        }
+    }
+
+    // Selection persists after a click; hover is transient. Neither changes cells.
+    painter.setBrush(Qt::NoBrush);
+    if (selected_.isValid()) {
+        painter.setPen(QPen(QColor("#146a7e"), 2.5));
+        painter.drawRect(QRectF(cellRect(selected_)).adjusted(2, 2, -2, -2));
+    }
+    if (hovered_.isValid()) {
+        painter.setPen(QPen(QColor("#253c4d"), 1.8, Qt::DashLine));
+        painter.drawRect(QRectF(cellRect(hovered_)).adjusted(4, 4, -4, -4));
+    }
+}
+
+void BoardWidget::changeHover(Coordinate coordinate)
+{
+    if (hovered_ == coordinate) {
+        return; // Avoid repeated signals while the cursor stays in one cell.
+    }
+    hovered_ = coordinate;
+    update();
+    emit cellHovered(coordinate.row, coordinate.column);
+}
+
+void BoardWidget::mouseMoveEvent(QMouseEvent *event)
+{
+    changeHover(coordinateAt(event->position()));
+    QWidget::mouseMoveEvent(event);
+}
+
+void BoardWidget::mousePressEvent(QMouseEvent *event)
+{
+    const Coordinate coordinate = coordinateAt(event->position());
+    if (event->button() == Qt::LeftButton && coordinate.isValid()) {
+        selected_ = coordinate;
+        update();
+        emit cellClicked(coordinate.row, coordinate.column);
+        event->accept();
+        return;
+    }
+    // Labels, outside space and other buttons must never submit a square.
+    QWidget::mousePressEvent(event);
+}
+
+void BoardWidget::leaveEvent(QEvent *event)
+{
+    changeHover({});
+    QWidget::leaveEvent(event);
+}

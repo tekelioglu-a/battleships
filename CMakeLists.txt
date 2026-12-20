@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.16)
 
-project(battleships VERSION 0.5.0 LANGUAGES CXX)
+project(battleships VERSION 0.6.0 LANGUAGES CXX)
 
 # Use the same C++ language standard on Windows and Linux.
 set(CMAKE_CXX_STANDARD 17)
@@ -30,24 +30,28 @@ option(BATTLESHIPS_BUILD_GUI "Build the Qt 6 Widgets desktop application" ON)
 if(BATTLESHIPS_BUILD_GUI)
     find_package(Qt6 6.2 REQUIRED COMPONENTS Widgets)
 
-    qt_add_executable(battleships
-        src/main.cpp
+    # Compile the reusable Widgets layer once, shared by the application and
+    # automated graphical tests. The core library still has no Qt dependency.
+    add_library(battleships_widgets STATIC
+        src/gui/boardwidget.h
+        src/gui/boardwidget.cpp
         src/gui/mainwindow.h
         src/gui/mainwindow.cpp
     )
-
-    # Only the GUI has Q_OBJECT classes and requires Qt meta-object generation.
-    # Suppress the separate console window on Windows, as in Stage 2.
-    set_target_properties(battleships PROPERTIES
-        AUTOMOC ON
-        WIN32_EXECUTABLE TRUE
+    set_target_properties(battleships_widgets PROPERTIES AUTOMOC ON)
+    target_include_directories(battleships_widgets PUBLIC
+        "${CMAKE_CURRENT_SOURCE_DIR}/src/gui"
     )
+    target_link_libraries(battleships_widgets PUBLIC Qt6::Widgets battleships_core)
 
-    # Both platform builds use the same GUI sources and the same core library.
-    target_link_libraries(battleships PRIVATE Qt6::Widgets battleships_core)
+    qt_add_executable(battleships src/main.cpp)
+    # Suppress the separate console window on Windows, as in Stage 2.
+    set_target_properties(battleships PROPERTIES WIN32_EXECUTABLE TRUE)
+    target_link_libraries(battleships PRIVATE battleships_widgets)
 
     # Preserve UTF-8 literals when compiling with Microsoft's compiler.
     if(MSVC)
+        target_compile_options(battleships_widgets PRIVATE /utf-8)
         target_compile_options(battleships PRIVATE /utf-8)
     endif()
     target_compile_definitions(battleships PRIVATE
@@ -79,6 +83,22 @@ if(BUILD_TESTING)
     set_tests_properties(stage05_exhaustive PROPERTIES TIMEOUT 240)
 
     if(BATTLESHIPS_BUILD_GUI)
+        # Use the same production widget library for automated GUI regression.
+        add_executable(battleships_board_tests
+            tests/stage06_board_tests.cpp
+            tests/test_support.cpp
+            tests/test_fixtures.cpp
+        )
+        target_link_libraries(battleships_board_tests PRIVATE battleships_widgets)
+        if(MSVC)
+            target_compile_options(battleships_board_tests PRIVATE /utf-8)
+        endif()
+        add_test(NAME stage06_boards COMMAND battleships_board_tests)
+        set_tests_properties(stage06_boards PROPERTIES
+            ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
+            TIMEOUT 30
+        )
+
         add_test(NAME stage02_smoke COMMAND battleships --smoke-test)
         set_tests_properties(stage02_smoke PROPERTIES
             ENVIRONMENT "QT_QPA_PLATFORM=offscreen"

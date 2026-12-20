@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.6.0 — Stage 6 (20 December 2026)
+
+- Add one reusable Qt BoardWidget class and present separate human and enemy
+  instances with equal-stretch layout, square cells and coordinate labels.
+- Draw continuous horizontal/vertical ship hulls, hit crosses, miss rings,
+  and differentiated sunk hulls using QPainter.
+- Use detached owner snapshots and sanitized enemy targeting snapshots only.
+- Report mouse hover, left click and pointer exit via coordinate signals;
+  show coordinate/status feedback in MainWindow without changing game state.
+- Replace the old central label with an explicitly labelled engine-generated
+  board demonstration; retain the Game/Help menus and disabled New Game action.
+- Build common GUI sources in battleships_widgets; add four graphical test
+  cases (2,959 checks) and retain all existing core and smoke tests.
+- Verify native Linux full Qt Debug and Release builds and offscreen CTest
+  suites; Windows and target Ubuntu desktop verification remain pending.
+
+The eight core files and existing engine regression tests are unchanged.
+No tracked source files are removed. Interactive fleet deployment is Stage 7.
+
 ## 0.5.0 — Stage 5 (20 December 2026)
 
 - Consolidate the existing regression suites into one named-case runner with

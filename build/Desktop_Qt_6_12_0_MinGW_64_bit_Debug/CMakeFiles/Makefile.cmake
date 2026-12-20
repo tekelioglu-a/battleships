@@ -238,7 +238,7 @@ set(CMAKE_MAKEFILE_OUTPUTS
 set(CMAKE_MAKEFILE_PRODUCTS
   "DartConfiguration.tcl"
   "battleships.exe.manifest"
-  "CMakeFiles/battleships_autogen.dir/AutogenInfo.json"
+  "CMakeFiles/battleships_widgets_autogen.dir/AutogenInfo.json"
   ".qt/QtDeploySupport.cmake"
   ".qt/QtDeployTargets.cmake"
   "CMakeFiles/CMakeDirectoryInformation.cmake"
@@ -247,6 +247,7 @@ set(CMAKE_MAKEFILE_PRODUCTS
 # Dependency information for all targets:
 set(CMAKE_DEPEND_INFO_FILES
   "CMakeFiles/battleships_core.dir/DependInfo.cmake"
+  "CMakeFiles/battleships_widgets.dir/DependInfo.cmake"
   "CMakeFiles/battleships.dir/DependInfo.cmake"
   "CMakeFiles/Experimental.dir/DependInfo.cmake"
   "CMakeFiles/Nightly.dir/DependInfo.cmake"
@@ -277,6 +278,7 @@ set(CMAKE_DEPEND_INFO_FILES
   "CMakeFiles/ContinuousMemCheck.dir/DependInfo.cmake"
   "CMakeFiles/ContinuousSubmit.dir/DependInfo.cmake"
   "CMakeFiles/battleships_regression_tests.dir/DependInfo.cmake"
-  "CMakeFiles/battleships_autogen_timestamp_deps.dir/DependInfo.cmake"
-  "CMakeFiles/battleships_autogen.dir/DependInfo.cmake"
+  "CMakeFiles/battleships_board_tests.dir/DependInfo.cmake"
+  "CMakeFiles/battleships_widgets_autogen_timestamp_deps.dir/DependInfo.cmake"
+  "CMakeFiles/battleships_widgets_autogen.dir/DependInfo.cmake"
   )
