@@ -10,13 +10,49 @@
 namespace battleships {
 
 /**
- * @brief One player's 10 x 10 board and standard fleet during deployment.
+ * @brief Result returned for one attempted shot.
+ *
+ * Only a sinking event carries ship geometry (known identity, length and
+ * occupied coordinates). A normal hit never discloses the ship identity.
+ */
+struct ShotReport
+{
+    ShotOutcome outcome;
+    std::optional<Ship> sunkShip;
+
+    /**
+     * @brief Determine whether this was a valid, applied shot.
+     * @return True only for Miss, Hit or Sunk.
+     */
+    [[nodiscard]] constexpr bool accepted() const noexcept
+    {
+        return outcome == ShotOutcome::Miss || outcome == ShotOutcome::Hit
+            || outcome == ShotOutcome::Sunk;
+    }
+};
+
+/**
+ * @brief Copyable attack observations safe to give to a future AI strategy.
+ *
+ * The default grid is entirely Unknown. Only sunk ship geometry is shared;
+ * no references to the opponent's Board or to undiscovered ships are stored.
+ */
+struct TargetingView
+{
+    using Grid = std::array<std::array<TargetCellState, kBoardColumns>, kBoardRows>;
+    Grid cells{};
+    std::array<std::optional<Ship>, kFleetShipCount> sunkShips{};
+};
+
+/**
+ * @brief One player's 10 x 10 board, standard fleet and incoming shots.
  *
  * The board owns up to five Ship values in a fixed-size array indexed by
  * their fleet identities. It derives cell occupancy directly from their
  * geometry, avoiding a second mutable occupancy matrix that could disagree
- * with the ship array. This is an engine-only object: no GUI, AI or turn
- * logic is present in Stage 3.
+ * with the ship array. A separate boolean grid records only whether a shot
+ * was fired. Damage and sinking are derived, never stored as duplicated state.
+ * Board applies local rules; GameEngine controls the lifecycle and turns.
  */
 class Board final
 {
@@ -58,9 +94,9 @@ public:
         ShipType type, Coordinate origin, Orientation orientation) noexcept;
 
     /**
-     * @brief Inspect the placement state of an individual square.
+     * @brief Inspect the owner-facing placement and combat state of a square.
      * @param coordinate Square to inspect.
-     * @return Water or Ship for a valid coordinate; std::nullopt if invalid.
+     * @return Water, Ship, Miss, Hit or Sunk; std::nullopt if invalid.
      */
     [[nodiscard]] std::optional<CellState> cellState(Coordinate coordinate) const noexcept;
 
@@ -84,14 +120,64 @@ public:
     [[nodiscard]] const Ship *shipOfType(ShipType type) const noexcept;
 
     /**
-     * @brief Produce a complete read-only-by-value view of board occupancy.
+     * @brief Produce a complete read-only-by-value view of placement and combat state.
      * @return A 10 x 10 array indexed as [row][column].
      *
      * A caller may modify its returned copy without affecting the board.
-     * This is an owner/debug view, not the restricted enemy targeting view;
-     * the latter will be introduced with the game engine and AI.
+     * This is an owner/debug view; attackers must receive targetingView() instead.
      */
     [[nodiscard]] Grid cellStates() const noexcept;
+
+    /**
+     * @brief Apply one incoming shot to this complete, surviving fleet.
+     * @param coordinate Target square.
+     * @return Rejection or Miss, Hit or Sunk (with known sunk geometry).
+     *
+     * Invalid, repeated, incomplete-fleet and post-destruction shots do not
+     * mutate the board. Turn/lifecycle validation belongs to GameEngine.
+     */
+    [[nodiscard]] ShotReport receiveShot(Coordinate coordinate) noexcept;
+
+    /**
+     * @brief Determine whether a valid square has already been targeted.
+     * @param coordinate Square to check.
+     * @return True only for a valid, previously fired-at square.
+     */
+    [[nodiscard]] bool wasTargeted(Coordinate coordinate) const noexcept;
+
+    /**
+     * @brief Count all accepted incoming shots.
+     * @return Number of marked squares, with no duplicated mutable counter.
+     */
+    [[nodiscard]] std::size_t shotCount() const noexcept;
+
+    /**
+     * @brief Derive the damage status of one deployed ship from shot marks.
+     * @param type Ship identity to check.
+     * @return True only if an existing ship's every square was targeted.
+     */
+    [[nodiscard]] bool isShipSunk(ShipType type) const noexcept;
+
+    /**
+     * @brief Count placed ships not yet sunk.
+     * @return Number of surviving deployed ships.
+     */
+    [[nodiscard]] std::size_t remainingShipCount() const noexcept;
+
+    /**
+     * @brief Detect destruction of a complete standard fleet.
+     * @return True only if all five deployed ships have sunk.
+     */
+    [[nodiscard]] bool allShipsSunk() const noexcept;
+
+    /**
+     * @brief Produce a sanitized, read-only-by-value view for an attacker.
+     * @return Unknown/Miss/Hit/Sunk grid and only confirmed sunk ships.
+     *
+     * Unfired water and undiscovered ships are indistinguishable. The
+     * snapshot keeps no pointer or reference to the underlying board.
+     */
+    [[nodiscard]] TargetingView targetingView() const noexcept;
 
     /**
      * @brief Count distinct ship types deployed on this board.
@@ -100,7 +186,7 @@ public:
     [[nodiscard]] std::size_t deployedShipCount() const noexcept;
 
     /**
-     * @brief Count squares occupied by legal, non-overlapping ships.
+     * @brief Count squares occupied by legal ships, including sunk ships.
      * @return Number of occupied squares, from zero through kFleetOccupiedSquares.
      */
     [[nodiscard]] int occupiedSquareCount() const noexcept;
@@ -112,10 +198,10 @@ public:
     [[nodiscard]] bool isFleetComplete() const noexcept;
 
     /**
-     * @brief Remove all ships, returning to an empty deployment board.
+     * @brief Remove all ships and shot marks, returning to an empty deployment board.
      *
      * Any previously borrowed Ship pointers become invalid. Battle lifecycle
-     * and restrictions on when the board may be cleared belong to Stage 4.
+     * and restrictions on clearing an active game are enforced by GameEngine.
      */
     void clear() noexcept;
 
@@ -140,9 +226,20 @@ private:
     [[nodiscard]] PlacementCheck evaluatePlacement(
         ShipType type, Coordinate origin, Orientation orientation) const noexcept;
 
+    /**
+     * @brief Check a known deployed ship's complete segment coverage.
+     * @param ship Immutable, valid geometry owned by this board.
+     * @return True if every occupied coordinate has a shot mark.
+     */
+    [[nodiscard]] bool isSunk(const Ship &ship) const noexcept;
+
     // Each slot has only one allowable type. Optional expresses an undeployed
     // ship explicitly. Ship geometry is the sole mutable placement state.
     std::array<std::optional<Ship>, kFleetShipCount> ships_{};
+
+    // Marks encode only accepted shots, not hit/miss, ship type or damage.
+    // Those are derived from ship geometry. Value initialization clears all.
+    std::array<std::array<bool, kBoardColumns>, kBoardRows> shots_{};
 };
 
 } // namespace battleships

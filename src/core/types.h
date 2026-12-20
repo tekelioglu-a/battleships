@@ -31,15 +31,74 @@ enum class Orientation
 };
 
 /**
- * @brief Placement state of a valid board square in Stage 3.
+ * @brief Owner-facing state of a valid board square.
  *
- * Only water and occupied squares are represented at this stage. The separate
- * combat state (hit, miss and sunk) is intentionally deferred to Stage 4.
+ * Water and Ship are unfired cells. Miss, Hit and Sunk are derived from
+ * the canonical shot marks and the immutable ship geometry.
  */
 enum class CellState
 {
     Water,
-    Ship
+    Ship,
+    Miss,
+    Hit,
+    Sunk
+};
+
+/**
+ * @brief Attacker-facing cell state, with no distinction between unfired
+ * water and an undiscovered ship.
+ */
+enum class TargetCellState
+{
+    Unknown,
+    Miss,
+    Hit,
+    Sunk
+};
+
+/** @brief The two distinct sides that submit moves to the rules engine. */
+enum class PlayerSide
+{
+    Human,
+    Computer
+};
+
+/** @brief Lifecycle of a single game, controlled exclusively by GameEngine. */
+enum class GamePhase
+{
+    Deployment,
+    Battle,
+    Finished
+};
+
+/** @brief Outcome of attempting to start a battle. */
+enum class StartResult
+{
+    Started,
+    NotInDeployment,
+    IncompleteFleet
+};
+
+/**
+ * @brief Outcome of a shot submitted to the board or game engine.
+ *
+ * Only Miss, Hit and Sunk represent accepted, turn-consuming shots.
+ * FleetIncomplete and FleetDestroyed defend direct board operations.
+ * InvalidPlayer, BattleNotActive and WrongTurn are engine-level rejections.
+ */
+enum class ShotOutcome
+{
+    InvalidPlayer,
+    BattleNotActive,
+    WrongTurn,
+    InvalidCoordinate,
+    FleetIncomplete,
+    FleetDestroyed,
+    AlreadyTargeted,
+    Miss,
+    Hit,
+    Sunk
 };
 
 /**
@@ -55,7 +114,9 @@ enum class PlacementResult
     InvalidOrientation,
     AlreadyPlaced,
     OutOfBounds,
-    Overlap
+    Overlap,
+    InvalidPlayer,
+    DeploymentClosed
 };
 
 /** @brief Constant metadata for one ship type in the standard fleet. */

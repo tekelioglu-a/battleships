@@ -14,7 +14,8 @@ namespace battleships {
  * Type, origin and orientation are sufficient to derive the occupied
  * coordinates. Length is read from the fleet definition, not stored again.
  * A ship does not know about other ships, so the Board enforces uniqueness
- * and overlap restrictions. Damage and sinking are outside Stage 3.
+ * and overlap restrictions. The Board derives damage and sinking from its
+ * incoming shot marks; Ship remains immutable geometry.
  */
 class Ship final
 {

@@ -1,4 +1,4 @@
-set(__QT_DEPLOY_TARGETS "battleships_core;battleships;battleships_core_tests")
+set(__QT_DEPLOY_TARGETS "battleships_core;battleships;battleships_core_tests;battleships_rules_tests")
 set(__QT_DEPLOY_TARGET_battleships_core_FILE C:/QtProjects/battleships/build/Desktop_Qt_6_12_0_MinGW_64_bit_Debug/libbattleships_core.a)
 set(__QT_DEPLOY_TARGET_battleships_core_TYPE STATIC_LIBRARY)
 set(__QT_DEPLOY_TARGET_battleships_FILE C:/QtProjects/battleships/build/Desktop_Qt_6_12_0_MinGW_64_bit_Debug/battleships.exe)
@@ -7,3 +7,6 @@ set(__QT_DEPLOY_TARGET_battleships_RUNTIME_DLLS C:/Qt/6.12.0/mingw_64/bin/Qt6Wid
 set(__QT_DEPLOY_TARGET_battleships_core_tests_FILE C:/QtProjects/battleships/build/Desktop_Qt_6_12_0_MinGW_64_bit_Debug/battleships_core_tests.exe)
 set(__QT_DEPLOY_TARGET_battleships_core_tests_TYPE EXECUTABLE)
 set(__QT_DEPLOY_TARGET_battleships_core_tests_RUNTIME_DLLS )
+set(__QT_DEPLOY_TARGET_battleships_rules_tests_FILE C:/QtProjects/battleships/build/Desktop_Qt_6_12_0_MinGW_64_bit_Debug/battleships_rules_tests.exe)
+set(__QT_DEPLOY_TARGET_battleships_rules_tests_TYPE EXECUTABLE)
+set(__QT_DEPLOY_TARGET_battleships_rules_tests_RUNTIME_DLLS )

@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.4.0 — Stage 4 (20 December 2026)
+
+- Retain Stage 3 placement rules and immutable ship geometry.
+- Add independent incoming shot marks, derived miss/hit/sunk states and
+  surviving fleet counts; reject invalid or repeated shots.
+- Add GameEngine owning both boards, deployment/start/reset lifecycle,
+  human-first turn alternation and immediate victory.
+- Add detached sanitized targeting views, sunk ship announcements,
+  accepted-move history and a finished-game reveal.
+- Add comprehensive headless rules tests including both winners,
+  maximal-length combat, deterministic seeded fixture simulations and
+  prior placement regression.
+- Preserve the existing Qt window and GUI smoke test; update stage labels,
+  CMake and documentation.
+
+Interactive deployment, board graphics and opponent strategies remain
+later stages. No new obsolete files were identified.
+
 ## 0.3.0 — Stage 3 (20 December 2026)
 
 - Implement the independent C++17 board model: coordinates, fleet types,

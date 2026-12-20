@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.16)
 
-project(battleships VERSION 0.3.0 LANGUAGES CXX)
+project(battleships VERSION 0.4.0 LANGUAGES CXX)
 
 # Use the same C++ language standard on Windows and Linux.
 set(CMAKE_CXX_STANDARD 17)
@@ -16,6 +16,8 @@ add_library(battleships_core STATIC
     src/core/ship.cpp
     src/core/board.h
     src/core/board.cpp
+    src/core/gameengine.h
+    src/core/gameengine.cpp
 )
 target_include_directories(battleships_core PUBLIC
     "${CMAKE_CURRENT_SOURCE_DIR}/src/core"
@@ -61,6 +63,12 @@ if(BUILD_TESTING)
     target_link_libraries(battleships_core_tests PRIVATE battleships_core)
     add_test(NAME stage03_core COMMAND battleships_core_tests)
     set_tests_properties(stage03_core PROPERTIES TIMEOUT 30)
+
+    # Stage 4 exercises combat, turn order and complete games headlessly.
+    add_executable(battleships_rules_tests tests/stage04_rules_tests.cpp)
+    target_link_libraries(battleships_rules_tests PRIVATE battleships_core)
+    add_test(NAME stage04_rules COMMAND battleships_rules_tests)
+    set_tests_properties(stage04_rules PROPERTIES TIMEOUT 30)
 
     if(BATTLESHIPS_BUILD_GUI)
         add_test(NAME stage02_smoke COMMAND battleships --smoke-test)

@@ -529,6 +529,19 @@ battleships_core_tests/fast:
 .PHONY : battleships_core_tests/fast
 
 #=============================================================================
+# Target rules for targets named battleships_rules_tests
+
+# Build rule for target.
+battleships_rules_tests: cmake_check_build_system
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\Makefile2 battleships_rules_tests
+.PHONY : battleships_rules_tests
+
+# fast build rule for target.
+battleships_rules_tests/fast:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_rules_tests.dir\build.make CMakeFiles/battleships_rules_tests.dir/build
+.PHONY : battleships_rules_tests/fast
+
+#=============================================================================
 # Target rules for targets named battleships_autogen_timestamp_deps
 
 # Build rule for target.
@@ -601,6 +614,30 @@ src/core/board.s: src/core/board.cpp.s
 src/core/board.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_core.dir\build.make CMakeFiles/battleships_core.dir/src/core/board.cpp.s
 .PHONY : src/core/board.cpp.s
+
+src/core/gameengine.obj: src/core/gameengine.cpp.obj
+.PHONY : src/core/gameengine.obj
+
+# target to build an object file
+src/core/gameengine.cpp.obj:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_core.dir\build.make CMakeFiles/battleships_core.dir/src/core/gameengine.cpp.obj
+.PHONY : src/core/gameengine.cpp.obj
+
+src/core/gameengine.i: src/core/gameengine.cpp.i
+.PHONY : src/core/gameengine.i
+
+# target to preprocess a source file
+src/core/gameengine.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_core.dir\build.make CMakeFiles/battleships_core.dir/src/core/gameengine.cpp.i
+.PHONY : src/core/gameengine.cpp.i
+
+src/core/gameengine.s: src/core/gameengine.cpp.s
+.PHONY : src/core/gameengine.s
+
+# target to generate assembly for a file
+src/core/gameengine.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_core.dir\build.make CMakeFiles/battleships_core.dir/src/core/gameengine.cpp.s
+.PHONY : src/core/gameengine.cpp.s
 
 src/core/ship.obj: src/core/ship.cpp.obj
 .PHONY : src/core/ship.obj
@@ -698,6 +735,30 @@ tests/stage03_core_tests.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_core_tests.dir\build.make CMakeFiles/battleships_core_tests.dir/tests/stage03_core_tests.cpp.s
 .PHONY : tests/stage03_core_tests.cpp.s
 
+tests/stage04_rules_tests.obj: tests/stage04_rules_tests.cpp.obj
+.PHONY : tests/stage04_rules_tests.obj
+
+# target to build an object file
+tests/stage04_rules_tests.cpp.obj:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_rules_tests.dir\build.make CMakeFiles/battleships_rules_tests.dir/tests/stage04_rules_tests.cpp.obj
+.PHONY : tests/stage04_rules_tests.cpp.obj
+
+tests/stage04_rules_tests.i: tests/stage04_rules_tests.cpp.i
+.PHONY : tests/stage04_rules_tests.i
+
+# target to preprocess a source file
+tests/stage04_rules_tests.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_rules_tests.dir\build.make CMakeFiles/battleships_rules_tests.dir/tests/stage04_rules_tests.cpp.i
+.PHONY : tests/stage04_rules_tests.cpp.i
+
+tests/stage04_rules_tests.s: tests/stage04_rules_tests.cpp.s
+.PHONY : tests/stage04_rules_tests.s
+
+# target to generate assembly for a file
+tests/stage04_rules_tests.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_rules_tests.dir\build.make CMakeFiles/battleships_rules_tests.dir/tests/stage04_rules_tests.cpp.s
+.PHONY : tests/stage04_rules_tests.cpp.s
+
 # Help Target
 help:
 	@echo The following are some of the valid targets for this Makefile:
@@ -740,12 +801,16 @@ help:
 	@echo ... battleships
 	@echo ... battleships_core
 	@echo ... battleships_core_tests
+	@echo ... battleships_rules_tests
 	@echo ... battleships_autogen/mocs_compilation.obj
 	@echo ... battleships_autogen/mocs_compilation.i
 	@echo ... battleships_autogen/mocs_compilation.s
 	@echo ... src/core/board.obj
 	@echo ... src/core/board.i
 	@echo ... src/core/board.s
+	@echo ... src/core/gameengine.obj
+	@echo ... src/core/gameengine.i
+	@echo ... src/core/gameengine.s
 	@echo ... src/core/ship.obj
 	@echo ... src/core/ship.i
 	@echo ... src/core/ship.s
@@ -758,6 +823,9 @@ help:
 	@echo ... tests/stage03_core_tests.obj
 	@echo ... tests/stage03_core_tests.i
 	@echo ... tests/stage03_core_tests.s
+	@echo ... tests/stage04_rules_tests.obj
+	@echo ... tests/stage04_rules_tests.i
+	@echo ... tests/stage04_rules_tests.s
 .PHONY : help
 
 

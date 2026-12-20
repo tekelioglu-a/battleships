@@ -26,7 +26,7 @@ MainWindow::MainWindow(QWidget *parent)
     setCentralWidget(placeholder);
 
     createMenus();
-    statusBar()->showMessage(tr("Ready — Stage 3 board and ship representation"));
+    statusBar()->showMessage(tr("Ready — Stage 4 game rules"));
 }
 
 void MainWindow::createMenus()
@@ -63,7 +63,7 @@ void MainWindow::createMenus()
 /*
  * Preserve the original Help dialogue and obtain the board dimensions, ship
  * count and lengths from the new shared domain constants. The remainder of
- * the rules describes later gameplay; Stage 3 only implements deployment.
+ * the rules describes the headless combat engine; interactive gameplay follows later.
  */
 void MainWindow::showRules()
 {
@@ -78,7 +78,7 @@ void MainWindow::showRules()
            "The human player fires first. Players alternate after every "
            "valid shot, whether it hits or misses. Repeated shots are not allowed.\n\n"
            "The first player to sink all five opposing ships wins.\n\n"
-           "Gameplay will be added in subsequent development stages.")
+           "Interactive gameplay will be added in subsequent development stages.")
             // Keep the existing translatable rules help, but derive numerical
             // values from the core instead of maintaining a second rule table.
             .arg(battleships::kBoardRows)
@@ -97,7 +97,7 @@ void MainWindow::showAbout()
         this,
         tr("About Naval Battle"),
         tr("Naval Battle %1\n"
-           "Stage 3 — Board and ship representation\n\n"
+           "Stage 4 — Game rules\n\n"
            "A desktop naval strategy game developed in C++17 with Qt 6 Widgets.")
             .arg(QCoreApplication::applicationVersion()));
 }

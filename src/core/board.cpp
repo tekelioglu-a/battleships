@@ -80,7 +80,17 @@ std::optional<CellState> Board::cellState(Coordinate coordinate) const noexcept
         return std::nullopt;
     }
 
-    return shipAt(coordinate) != nullptr ? CellState::Ship : CellState::Water;
+    const Ship *ship = shipAt(coordinate);
+    if (!wasTargeted(coordinate)) {
+        // The owner may inspect unhit ships and unfired water.
+        return ship ? CellState::Ship : CellState::Water;
+    }
+    if (!ship) {
+        return CellState::Miss;
+    }
+    // Deriving sinking from complete segment coverage means earlier hits
+    // change to Sunk automatically; no neighboring cells are touched.
+    return isSunk(*ship) ? CellState::Sunk : CellState::Hit;
 }
 
 /*
@@ -138,6 +148,159 @@ Board::Grid Board::cellStates() const noexcept
 }
 
 /*
+ * Reject invalid, duplicate and post-destruction shots before mutation.
+ * Exactly one valid coordinate is marked. Geometry tells us whether it is
+ * water or a ship, and coverage tells us whether the hit sinks that ship.
+ */
+ShotReport Board::receiveShot(Coordinate coordinate) noexcept
+{
+    if (!coordinate.isValid()) {
+        return {ShotOutcome::InvalidCoordinate, std::nullopt};
+    }
+    if (!isFleetComplete()) {
+        return {ShotOutcome::FleetIncomplete, std::nullopt};
+    }
+    if (allShipsSunk()) {
+        return {ShotOutcome::FleetDestroyed, std::nullopt};
+    }
+    if (wasTargeted(coordinate)) {
+        return {ShotOutcome::AlreadyTargeted, std::nullopt};
+    }
+
+    const Ship *ship = shipAt(coordinate);
+    // Only convert to unsigned indices after validating both coordinates.
+    shots_[static_cast<std::size_t>(coordinate.row)]
+          [static_cast<std::size_t>(coordinate.column)] = true;
+
+    if (!ship) {
+        return {ShotOutcome::Miss, std::nullopt};
+    }
+    if (isSunk(*ship)) {
+        // Copy only a fully discovered ship; ordinary hits hide its identity.
+        return {ShotOutcome::Sunk, *ship};
+    }
+    return {ShotOutcome::Hit, std::nullopt};
+}
+
+/*
+ * Centralize all shot-mark reads and reject invalid coordinates before
+ * subscripting. This is also the repeat-shot check used during combat.
+ */
+bool Board::wasTargeted(Coordinate coordinate) const noexcept
+{
+    if (!coordinate.isValid()) {
+        return false;
+    }
+    return shots_[static_cast<std::size_t>(coordinate.row)]
+                 [static_cast<std::size_t>(coordinate.column)];
+}
+
+/*
+ * Derive the number of incoming shots from the authoritative marks. No
+ * independent mutable counter is needed in the board.
+ */
+std::size_t Board::shotCount() const noexcept
+{
+    std::size_t count = 0;
+    for (const auto &row : shots_) {
+        for (const bool marked : row) {
+            if (marked) {
+                ++count;
+            }
+        }
+    }
+    return count;
+}
+
+/*
+ * Fixed ship geometry defines exactly which squares count toward sinking.
+ * Touching ships have separate segment sets and cannot affect this result.
+ */
+bool Board::isSunk(const Ship &ship) const noexcept
+{
+    for (int segment = 0; segment < ship.length(); ++segment) {
+        const auto position = ship.coordinateAt(segment);
+        if (!position || !wasTargeted(*position)) {
+            return false;
+        }
+    }
+    return true;
+}
+
+/*
+ * An absent or invalid identity is not a sunk ship. Reuse the single
+ * coverage-based damage calculation for every positive query.
+ */
+bool Board::isShipSunk(ShipType type) const noexcept
+{
+    const Ship *ship = shipOfType(type);
+    return ship != nullptr && isSunk(*ship);
+}
+
+/*
+ * Remaining count is derived from the owned fleet and its segment marks.
+ * It does not confuse an incomplete deployment with a defeated fleet.
+ */
+std::size_t Board::remainingShipCount() const noexcept
+{
+    std::size_t count = 0;
+    for (const auto &ship : ships_) {
+        if (ship && !isSunk(*ship)) {
+            ++count;
+        }
+    }
+    return count;
+}
+
+/*
+ * Only a complete standard fleet can be defeated; an empty board is
+ * never treated as a victory.
+ */
+bool Board::allShipsSunk() const noexcept
+{
+    return isFleetComplete() && remainingShipCount() == 0;
+}
+
+/*
+ * Build a detached observation value. For unfired squares both hidden
+ * geometry cases intentionally collapse to Unknown. Confirmed sunk ships
+ * may be copied, but the identity of any merely hit ship is withheld.
+ */
+TargetingView Board::targetingView() const noexcept
+{
+    TargetingView view{};
+    for (int row = 0; row < kBoardRows; ++row) {
+        for (int column = 0; column < kBoardColumns; ++column) {
+            auto &target = view.cells[static_cast<std::size_t>(row)]
+                                     [static_cast<std::size_t>(column)];
+            const auto state = *cellState({row, column});
+            switch (state) {
+            case CellState::Water:
+            case CellState::Ship:
+                target = TargetCellState::Unknown;
+                break;
+            case CellState::Miss:
+                target = TargetCellState::Miss;
+                break;
+            case CellState::Hit:
+                target = TargetCellState::Hit;
+                break;
+            case CellState::Sunk:
+                target = TargetCellState::Sunk;
+                break;
+            }
+        }
+    }
+
+    for (std::size_t slot = 0; slot < ships_.size(); ++slot) {
+        if (ships_[slot] && isSunk(*ships_[slot])) {
+            view.sunkShips[slot] = ships_[slot];
+        }
+    }
+    return view;
+}
+
+/*
  * Count actual populated slots rather than maintaining an independent
  * mutable counter that would have to be updated on every placement.
  */
@@ -179,14 +342,15 @@ bool Board::isFleetComplete() const noexcept
 }
 
 /*
- * Reset the only canonical mutable placement state. All derived cell views
- * and counts consequently become empty without additional work.
+ * Reset the canonical placement and shot state. All derived cell views,
+ * damage and counts consequently become empty without additional work.
  */
 void Board::clear() noexcept
 {
     for (auto &ship : ships_) {
         ship.reset(); // Destroy the deployed value and release its slot.
     }
+    shots_ = {}; // Value-initialize every incoming shot mark to false.
 }
 
 } // namespace battleships
