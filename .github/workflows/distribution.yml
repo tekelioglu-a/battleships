@@ -8,6 +8,7 @@ permissions:
 jobs:
   windows:
     runs-on: windows-2022
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
       - uses: jurplel/install-qt-action@v4
@@ -24,13 +25,24 @@ jobs:
           if (!(Test-Path "$Mingw/g++.exe")) { throw "Matching Qt MinGW not found at $Mingw" }
           $env:Path = "$Mingw;$env:WIX/bin;$env:Path"
           ./packaging/build-windows.ps1 -Cxx "$Mingw/g++.exe" -Jobs 4
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Battleships-Windows-x64
+          path: |
+            dist/*.msi
+            dist/*-Setup.exe
+          if-no-files-found: error
+          retention-days: 30
       - name: Verify installation and removal using both formats
         if: always()
+        timeout-minutes: 8
         shell: pwsh
         run: |
           $ErrorActionPreference = "Stop"
           $msi = (Get-ChildItem dist -Filter *.msi).FullName
           $exe = (Get-ChildItem dist -Filter *-Setup.exe).FullName
+          if (!$msi -or !$exe) { throw "Both installers must exist before installation verification" }
           $game = Join-Path $env:ProgramFiles "Naval Battle/bin/battleships.exe"
           # Do not allow the installed application to accidentally use the SDK.
           $env:Path = "$env:SystemRoot\System32;$env:SystemRoot"
@@ -49,15 +61,6 @@ jobs:
           Run $game "--smoke-test"
           Run msiexec.exe "/x `"$msi`" /qn /norestart"
           if (Test-Path $game) { throw "EXE installation uninstall left application binary" }
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: Battleships-Windows-x64
-          path: |
-            dist/*.msi
-            dist/*-Setup.exe
-          if-no-files-found: error
-          retention-days: 30
   ubuntu:
     runs-on: ubuntu-24.04
     steps:
