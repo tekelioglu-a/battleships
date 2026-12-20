@@ -17,6 +17,8 @@
 #include <QTimer>
 #include <QTableWidget>
 #include <QDebug>
+#include <QFont>
+#include <QStyleFactory>
 #include <cstdlib>
 #include <iostream>
 
@@ -68,8 +70,11 @@ void verifyLayout(MainWindow &window, bool deployment, int minimumGrid)
         checkWidget("battleLog");
         checkWidget("fleetCounts");
     }
-    qInfo() << window.windowTitle() << (deployment ? "deployment" : "battle")
-            << "size" << window.size() << "grid" << a.size();
+    // A console diagnostic is visible on Windows CI even when Qt routes
+    // qInfo() messages to the platform debugger rather than stderr.
+    std::cout << (deployment ? "deployment" : "battle")
+              << " client " << window.width() << 'x' << window.height()
+              << " grid " << a.width() << 'x' << a.height() << '\n';
 }
 
 /** @brief Run the real compact layout, then exercise deployment, firing and About. */
@@ -193,6 +198,16 @@ void testCompact()
 int main(int argc,char **argv)
 {
     QApplication app(argc,argv);
+    // The exact pixel-budget regression is a simulation, not a claim that
+    // every system theme or font scaling setting uses identical pixels.
+    // Normalize only the offscreen test style and font. The real application
+    // still uses its native style and the user's system font.
+    if (QGuiApplication::platformName() == QStringLiteral("offscreen")) {
+        QApplication::setStyle(QStyleFactory::create(QStringLiteral("Fusion")));
+        QFont font = app.font();
+        font.setPixelSize(12);
+        app.setFont(font);
+    }
     QApplication::setQuitOnLastWindowClosed(false);
     QCoreApplication::setApplicationVersion(QStringLiteral(BATTLESHIPS_VERSION));
     QTemporaryDir directory;
