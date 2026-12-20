@@ -1,4 +1,5 @@
 #include "boardwidget.h"
+#include "gui_test_support.h"
 #include "mainwindow.h"
 #include "test_fixtures.h"
 #include "test_support.h"
@@ -21,34 +22,6 @@ namespace {
 using namespace battleships;
 using namespace battleships::tests;
 using DisplayCell = BoardWidget::DisplayCell;
-
-/**
- * @brief Paint the actual widget into a deterministic image without a display.
- * @param board Widget to render, using its current size and state.
- * @return Image in an explicitly selected pixel format.
- */
-QImage renderBoard(BoardWidget &board)
-{
-    QImage image(board.size(), QImage::Format_ARGB32_Premultiplied);
-    image.fill(Qt::transparent);
-    board.render(&image);
-    return image;
-}
-
-/**
- * @brief Send a synthetic Qt mouse event directly through the widget event path.
- * @param board Destination widget.
- * @param type Mouse press or move event.
- * @param position Local logical pixel position.
- * @param button Button causing the event, or NoButton for hover.
- */
-void sendMouse(BoardWidget &board, QEvent::Type type, const QPointF &position,
-               Qt::MouseButton button = Qt::NoButton)
-{
-    const QPointF global = board.mapToGlobal(position);
-    QMouseEvent event(type, position, global, button, button, Qt::NoModifier);
-    QCoreApplication::sendEvent(&board, &event);
-}
 
 /**
  * @brief Exhaust every cell center over several aspect ratios and check edges.
@@ -251,16 +224,17 @@ void testWindow(const QString &screenshot)
     REQUIRE(human && enemy && human != enemy);
     CHECK(human->mapTo(&window, QPoint(0, 0)).x() < enemy->mapTo(&window, QPoint(0, 0)).x());
     CHECK(human->gridRect().size() == enemy->gridRect().size());
-    CHECK(human->visibleShipCount() == 5);
-    CHECK(enemy->visibleShipCount() == 1);
-    CHECK(human->displayedCell({1, 1}) == DisplayCell::Ship);
+    // Stage 7 replaces the sample with an initially empty real game.
+    CHECK(human->visibleShipCount() == 0);
+    CHECK(enemy->visibleShipCount() == 0);
+    CHECK(human->displayedCell({1, 1}) == DisplayCell::Water);
     CHECK(enemy->displayedCell({2, 1}) == DisplayCell::Unknown);
-    CHECK(enemy->displayedCell({2, 2}) == DisplayCell::Hit);
-    CHECK(enemy->displayedCell({4, 0}) == DisplayCell::Miss);
-    CHECK(enemy->displayedCell({8, 7}) == DisplayCell::Sunk);
+    CHECK(enemy->displayedCell({2, 2}) == DisplayCell::Unknown);
+    CHECK(enemy->displayedCell({4, 0}) == DisplayCell::Unknown);
+    CHECK(enemy->displayedCell({8, 7}) == DisplayCell::Unknown);
 
     // Verify the normal and minimum layout with equal, non-overlapping grids.
-    for (const auto size : {QSize(1000, 620), QSize(660, 420), QSize(1240, 700)}) {
+    for (const auto size : {QSize(1100, 740), QSize(740, 540), QSize(1240, 700)}) {
         window.resize(size);
         QApplication::processEvents();
         const QRect left(human->mapTo(&window, human->gridRect().topLeft()),
@@ -272,7 +246,7 @@ void testWindow(const QString &screenshot)
         CHECK(left.right() < right.left());
         CHECK(window.rect().contains(left) && window.rect().contains(right));
     }
-    window.resize(1000, 620);
+    window.resize(1100, 740);
     QApplication::processEvents();
 
     // Capture an unselected board before testing click feedback, if requested.
@@ -283,11 +257,11 @@ void testWindow(const QString &screenshot)
               QRectF(enemy->cellRect({2, 2})).center(), Qt::LeftButton);
     CHECK(window.statusBar()->currentMessage().contains(QStringLiteral("C3")));
     CHECK(window.statusBar()->currentMessage().contains(enemy->cellDescription({2, 2})));
-    CHECK(enemy->displayedCell({2, 2}) == DisplayCell::Hit);
+    CHECK(enemy->displayedCell({2, 2}) == DisplayCell::Unknown);
     sendMouse(*human, QEvent::MouseButtonPress,
               QRectF(human->cellRect({1, 1})).center(), Qt::LeftButton);
     CHECK(window.statusBar()->currentMessage().contains(QStringLiteral("B2")));
-    CHECK(human->displayedCell({1, 1}) == DisplayCell::Ship);
+    CHECK(human->displayedCell({1, 1}) == DisplayCell::Ship); // Real deployment click.
     window.close();
 }
 

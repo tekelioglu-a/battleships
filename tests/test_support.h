@@ -72,6 +72,12 @@ void runStage04(Runner &runner);
  */
 void runStage05(Runner &runner);
 
+/**
+ * @brief Register Stage 7 placement-editing and automatic fleet regression.
+ * @param runner Shared test runner.
+ */
+void runStage07(Runner &runner);
+
 } // namespace battleships::tests
 
 // Variadic expressions support braced coordinates without macro comma issues.

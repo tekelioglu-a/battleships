@@ -555,6 +555,19 @@ battleships_board_tests/fast:
 .PHONY : battleships_board_tests/fast
 
 #=============================================================================
+# Target rules for targets named battleships_deployment_tests
+
+# Build rule for target.
+battleships_deployment_tests: cmake_check_build_system
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\Makefile2 battleships_deployment_tests
+.PHONY : battleships_deployment_tests
+
+# fast build rule for target.
+battleships_deployment_tests/fast:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_deployment_tests.dir\build.make CMakeFiles/battleships_deployment_tests.dir/build
+.PHONY : battleships_deployment_tests/fast
+
+#=============================================================================
 # Target rules for targets named battleships_widgets_autogen_timestamp_deps
 
 # Build rule for target.
@@ -627,6 +640,30 @@ src/core/board.s: src/core/board.cpp.s
 src/core/board.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_core.dir\build.make CMakeFiles/battleships_core.dir/src/core/board.cpp.s
 .PHONY : src/core/board.cpp.s
+
+src/core/fleetdeployment.obj: src/core/fleetdeployment.cpp.obj
+.PHONY : src/core/fleetdeployment.obj
+
+# target to build an object file
+src/core/fleetdeployment.cpp.obj:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_core.dir\build.make CMakeFiles/battleships_core.dir/src/core/fleetdeployment.cpp.obj
+.PHONY : src/core/fleetdeployment.cpp.obj
+
+src/core/fleetdeployment.i: src/core/fleetdeployment.cpp.i
+.PHONY : src/core/fleetdeployment.i
+
+# target to preprocess a source file
+src/core/fleetdeployment.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_core.dir\build.make CMakeFiles/battleships_core.dir/src/core/fleetdeployment.cpp.i
+.PHONY : src/core/fleetdeployment.cpp.i
+
+src/core/fleetdeployment.s: src/core/fleetdeployment.cpp.s
+.PHONY : src/core/fleetdeployment.s
+
+# target to generate assembly for a file
+src/core/fleetdeployment.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_core.dir\build.make CMakeFiles/battleships_core.dir/src/core/fleetdeployment.cpp.s
+.PHONY : src/core/fleetdeployment.cpp.s
 
 src/core/gameengine.obj: src/core/gameengine.cpp.obj
 .PHONY : src/core/gameengine.obj
@@ -868,6 +905,54 @@ tests/stage06_board_tests.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_board_tests.dir\build.make CMakeFiles/battleships_board_tests.dir/tests/stage06_board_tests.cpp.s
 .PHONY : tests/stage06_board_tests.cpp.s
 
+tests/stage07_deployment_core_tests.obj: tests/stage07_deployment_core_tests.cpp.obj
+.PHONY : tests/stage07_deployment_core_tests.obj
+
+# target to build an object file
+tests/stage07_deployment_core_tests.cpp.obj:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_regression_tests.dir\build.make CMakeFiles/battleships_regression_tests.dir/tests/stage07_deployment_core_tests.cpp.obj
+.PHONY : tests/stage07_deployment_core_tests.cpp.obj
+
+tests/stage07_deployment_core_tests.i: tests/stage07_deployment_core_tests.cpp.i
+.PHONY : tests/stage07_deployment_core_tests.i
+
+# target to preprocess a source file
+tests/stage07_deployment_core_tests.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_regression_tests.dir\build.make CMakeFiles/battleships_regression_tests.dir/tests/stage07_deployment_core_tests.cpp.i
+.PHONY : tests/stage07_deployment_core_tests.cpp.i
+
+tests/stage07_deployment_core_tests.s: tests/stage07_deployment_core_tests.cpp.s
+.PHONY : tests/stage07_deployment_core_tests.s
+
+# target to generate assembly for a file
+tests/stage07_deployment_core_tests.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_regression_tests.dir\build.make CMakeFiles/battleships_regression_tests.dir/tests/stage07_deployment_core_tests.cpp.s
+.PHONY : tests/stage07_deployment_core_tests.cpp.s
+
+tests/stage07_deployment_gui_tests.obj: tests/stage07_deployment_gui_tests.cpp.obj
+.PHONY : tests/stage07_deployment_gui_tests.obj
+
+# target to build an object file
+tests/stage07_deployment_gui_tests.cpp.obj:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_deployment_tests.dir\build.make CMakeFiles/battleships_deployment_tests.dir/tests/stage07_deployment_gui_tests.cpp.obj
+.PHONY : tests/stage07_deployment_gui_tests.cpp.obj
+
+tests/stage07_deployment_gui_tests.i: tests/stage07_deployment_gui_tests.cpp.i
+.PHONY : tests/stage07_deployment_gui_tests.i
+
+# target to preprocess a source file
+tests/stage07_deployment_gui_tests.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_deployment_tests.dir\build.make CMakeFiles/battleships_deployment_tests.dir/tests/stage07_deployment_gui_tests.cpp.i
+.PHONY : tests/stage07_deployment_gui_tests.cpp.i
+
+tests/stage07_deployment_gui_tests.s: tests/stage07_deployment_gui_tests.cpp.s
+.PHONY : tests/stage07_deployment_gui_tests.s
+
+# target to generate assembly for a file
+tests/stage07_deployment_gui_tests.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_deployment_tests.dir\build.make CMakeFiles/battleships_deployment_tests.dir/tests/stage07_deployment_gui_tests.cpp.s
+.PHONY : tests/stage07_deployment_gui_tests.cpp.s
+
 tests/test_fixtures.obj: tests/test_fixtures.cpp.obj
 .PHONY : tests/test_fixtures.obj
 
@@ -902,6 +987,7 @@ tests/test_support.obj: tests/test_support.cpp.obj
 tests/test_support.cpp.obj:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_regression_tests.dir\build.make CMakeFiles/battleships_regression_tests.dir/tests/test_support.cpp.obj
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_board_tests.dir\build.make CMakeFiles/battleships_board_tests.dir/tests/test_support.cpp.obj
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_deployment_tests.dir\build.make CMakeFiles/battleships_deployment_tests.dir/tests/test_support.cpp.obj
 .PHONY : tests/test_support.cpp.obj
 
 tests/test_support.i: tests/test_support.cpp.i
@@ -911,6 +997,7 @@ tests/test_support.i: tests/test_support.cpp.i
 tests/test_support.cpp.i:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_regression_tests.dir\build.make CMakeFiles/battleships_regression_tests.dir/tests/test_support.cpp.i
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_board_tests.dir\build.make CMakeFiles/battleships_board_tests.dir/tests/test_support.cpp.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_deployment_tests.dir\build.make CMakeFiles/battleships_deployment_tests.dir/tests/test_support.cpp.i
 .PHONY : tests/test_support.cpp.i
 
 tests/test_support.s: tests/test_support.cpp.s
@@ -920,6 +1007,7 @@ tests/test_support.s: tests/test_support.cpp.s
 tests/test_support.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_regression_tests.dir\build.make CMakeFiles/battleships_regression_tests.dir/tests/test_support.cpp.s
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_board_tests.dir\build.make CMakeFiles/battleships_board_tests.dir/tests/test_support.cpp.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\battleships_deployment_tests.dir\build.make CMakeFiles/battleships_deployment_tests.dir/tests/test_support.cpp.s
 .PHONY : tests/test_support.cpp.s
 
 # Help Target
@@ -964,6 +1052,7 @@ help:
 	@echo ... battleships
 	@echo ... battleships_board_tests
 	@echo ... battleships_core
+	@echo ... battleships_deployment_tests
 	@echo ... battleships_regression_tests
 	@echo ... battleships_widgets
 	@echo ... battleships_widgets_autogen/mocs_compilation.obj
@@ -972,6 +1061,9 @@ help:
 	@echo ... src/core/board.obj
 	@echo ... src/core/board.i
 	@echo ... src/core/board.s
+	@echo ... src/core/fleetdeployment.obj
+	@echo ... src/core/fleetdeployment.i
+	@echo ... src/core/fleetdeployment.s
 	@echo ... src/core/gameengine.obj
 	@echo ... src/core/gameengine.i
 	@echo ... src/core/gameengine.s
@@ -1002,6 +1094,12 @@ help:
 	@echo ... tests/stage06_board_tests.obj
 	@echo ... tests/stage06_board_tests.i
 	@echo ... tests/stage06_board_tests.s
+	@echo ... tests/stage07_deployment_core_tests.obj
+	@echo ... tests/stage07_deployment_core_tests.i
+	@echo ... tests/stage07_deployment_core_tests.s
+	@echo ... tests/stage07_deployment_gui_tests.obj
+	@echo ... tests/stage07_deployment_gui_tests.i
+	@echo ... tests/stage07_deployment_gui_tests.s
 	@echo ... tests/test_fixtures.obj
 	@echo ... tests/test_fixtures.i
 	@echo ... tests/test_fixtures.s

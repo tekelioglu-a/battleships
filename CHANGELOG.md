@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.7.0 — Stage 7 (20 December 2026)
+
+- Replace the Stage 6 sample with a live, initially empty deployment GameEngine.
+- Add ship selection, horizontal/vertical rotation including R shortcut,
+  engine-validated previews, placement and atomic repositioning/removal.
+- Add randomized complete-fleet generation through the existing placement
+  validator; shared by human auto-placement and hidden computer setup.
+- Enable Start Battle only after full human placement; auto-deploy opponent,
+  start the real engine and lock fleet controls. Firing and AI are Stage 8.
+- Enable New Game with discard confirmation; add clear/replace controls.
+- Add three core and three GUI deployment cases, retain all earlier engine
+  checks and adapt the existing Stage 6 window/Stage 2 smoke checks to the live UI.
+- Verify 15,905,562 assertion checks plus the GUI smoke test in Linux Qt
+  Debug and Release. Native Windows and Ubuntu target builds remain pending.
+
+Removed the temporary demonstration arrangements and shot sequence from the
+controller. No tracked source files were deleted. Existing strict placement
+and combat behavior, including targeting secrecy, is preserved.
+
 ## 0.6.0 — Stage 6 (20 December 2026)
 
 - Add one reusable Qt BoardWidget class and present separate human and enemy

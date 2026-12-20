@@ -1,4 +1,5 @@
 #include "gameengine.h"
+#include "fleetdeployment.h"
 
 namespace battleships {
 
@@ -88,6 +89,71 @@ PlacementResult GameEngine::placeShip(PlayerSide side, ShipType type,
         return PlacementResult::DeploymentClosed;
     }
     return boards_[*slot].placeShip(type, origin, orientation);
+}
+
+/*
+ * Preview and commit use this single transaction construction path. On a
+ * temporary board, the old instance of the selected identity is absent, so
+ * overlapping its old position is permitted but other identities still block.
+ */
+PlacementResult GameEngine::preparePlacementEdit(PlayerSide side, ShipType type,
+    Coordinate origin, Orientation orientation, Board &candidate) const noexcept
+{
+    const auto slot = sideIndex(side);
+    if (!slot) {
+        return PlacementResult::InvalidPlayer;
+    }
+    if (phase_ != GamePhase::Deployment) {
+        return PlacementResult::DeploymentClosed;
+    }
+
+    candidate = boards_[*slot];
+    if (candidate.shipOfType(type) && !candidate.removeShip(type)) {
+        // Defensive: no shots should exist in a deployment-phase board.
+        return PlacementResult::DeploymentClosed;
+    }
+    // Original Board placement validates type, orientation, bounds and overlap.
+    return candidate.placeShip(type, origin, orientation);
+}
+
+PlacementResult GameEngine::canSetShipPlacement(PlayerSide side, ShipType type,
+    Coordinate origin, Orientation orientation) const noexcept
+{
+    Board candidate;
+    return preparePlacementEdit(side, type, origin, orientation, candidate);
+}
+
+PlacementResult GameEngine::setShipPlacement(PlayerSide side, ShipType type,
+    Coordinate origin, Orientation orientation) noexcept
+{
+    Board candidate;
+    const auto result = preparePlacementEdit(side, type, origin, orientation, candidate);
+    if (result == PlacementResult::Success) {
+        // Success implies a valid side and complete legal candidate; assign once.
+        boards_[*sideIndex(side)] = candidate;
+    }
+    return result;
+}
+
+bool GameEngine::removeShip(PlayerSide side, ShipType type) noexcept
+{
+    const auto slot = sideIndex(side);
+    return slot && phase_ == GamePhase::Deployment && boards_[*slot].removeShip(type);
+}
+
+bool GameEngine::autoDeployFleet(PlayerSide side, std::mt19937 &rng)
+{
+    const auto slot = sideIndex(side);
+    if (!slot || phase_ != GamePhase::Deployment) {
+        return false;
+    }
+    // Work on an independent board until all five ships are installed.
+    const auto replacement = generateRandomFleet(rng);
+    if (!replacement) {
+        return false;
+    }
+    boards_[*slot] = *replacement;
+    return true;
 }
 
 /*

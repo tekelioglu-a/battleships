@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.16)
 
-project(battleships VERSION 0.6.0 LANGUAGES CXX)
+project(battleships VERSION 0.7.0 LANGUAGES CXX)
 
 # Use the same C++ language standard on Windows and Linux.
 set(CMAKE_CXX_STANDARD 17)
@@ -18,6 +18,8 @@ add_library(battleships_core STATIC
     src/core/board.cpp
     src/core/gameengine.h
     src/core/gameengine.cpp
+    src/core/fleetdeployment.h
+    src/core/fleetdeployment.cpp
 )
 target_include_directories(battleships_core PUBLIC
     "${CMAKE_CURRENT_SOURCE_DIR}/src/core"
@@ -59,7 +61,7 @@ if(BATTLESHIPS_BUILD_GUI)
     )
 endif()
 
-# One shared headless regression runner contains all three test suites.
+# One shared headless regression runner contains all four engine suites.
 # Keep the earlier CTest names so targeted regression runs remain available.
 include(CTest)
 if(BUILD_TESTING)
@@ -72,20 +74,23 @@ if(BUILD_TESTING)
         tests/stage03_core_tests.cpp
         tests/stage04_rules_tests.cpp
         tests/stage05_exhaustive_tests.cpp
+        tests/stage07_deployment_core_tests.cpp
     )
     target_link_libraries(battleships_regression_tests PRIVATE battleships_core)
 
     add_test(NAME stage03_core COMMAND battleships_regression_tests --suite stage03)
     add_test(NAME stage04_rules COMMAND battleships_regression_tests --suite stage04)
     add_test(NAME stage05_exhaustive COMMAND battleships_regression_tests --suite stage05)
+    add_test(NAME stage07_deployment_core COMMAND battleships_regression_tests --suite stage07)
     # More headroom for exhaustive Debug runs on slower target machines.
     set_tests_properties(stage03_core stage04_rules PROPERTIES TIMEOUT 60)
-    set_tests_properties(stage05_exhaustive PROPERTIES TIMEOUT 240)
+    set_tests_properties(stage05_exhaustive stage07_deployment_core PROPERTIES TIMEOUT 240)
 
     if(BATTLESHIPS_BUILD_GUI)
         # Use the same production widget library for automated GUI regression.
         add_executable(battleships_board_tests
             tests/stage06_board_tests.cpp
+            tests/gui_test_support.h
             tests/test_support.cpp
             tests/test_fixtures.cpp
         )
@@ -97,6 +102,22 @@ if(BUILD_TESTING)
         set_tests_properties(stage06_boards PROPERTIES
             ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
             TIMEOUT 30
+        )
+
+        # Stage 7 exercises the live placement controls in the real widget layer.
+        add_executable(battleships_deployment_tests
+            tests/stage07_deployment_gui_tests.cpp
+            tests/test_support.cpp
+            tests/gui_test_support.h
+        )
+        target_link_libraries(battleships_deployment_tests PRIVATE battleships_widgets)
+        if(MSVC)
+            target_compile_options(battleships_deployment_tests PRIVATE /utf-8)
+        endif()
+        add_test(NAME stage07_deployment_gui COMMAND battleships_deployment_tests)
+        set_tests_properties(stage07_deployment_gui PROPERTIES
+            ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
+            TIMEOUT 45
         )
 
         add_test(NAME stage02_smoke COMMAND battleships --smoke-test)

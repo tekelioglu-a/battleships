@@ -71,6 +71,21 @@ PlacementResult Board::placeShip(
 }
 
 /*
+ * Remove exactly one immutable value from the canonical fleet array. Do not
+ * remove geometry once damage exists: changing occupied squares would otherwise
+ * change the meaning of already accepted shot marks.
+ */
+bool Board::removeShip(ShipType type) noexcept
+{
+    const auto slot = fleetIndex(type);
+    if (!slot || !ships_[*slot] || shotCount() != 0U) {
+        return false;
+    }
+    ships_[*slot].reset();
+    return true;
+}
+
+/*
  * An invalid coordinate is distinct from valid empty water. Optional avoids
  * needlessly creating another enum value for a nonexistent square.
  */

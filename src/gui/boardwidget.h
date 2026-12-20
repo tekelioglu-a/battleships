@@ -53,6 +53,35 @@ public:
     void setTargetingView(const battleships::TargetingView &view);
 
     /**
+     * @brief Render a proposed placement without changing the stored board.
+     * @param type Selected fleet identity.
+     * @param origin Proposed first cell.
+     * @param orientation Candidate direction.
+     * @param result Engine validation result; the widget does not decide legality.
+     *
+     * Invalid out-of-board candidates show their visible portion and an invalid
+     * symbol. A targeting-only widget never stores a placement preview.
+     */
+    void setPlacementPreview(battleships::ShipType type, battleships::Coordinate origin,
+        battleships::Orientation orientation, battleships::PlacementResult result);
+
+    /**
+     * @brief Remove the transient placement overlay, keeping the board snapshot.
+     */
+    void clearPlacementPreview();
+
+    /**
+     * @brief Clear hover, click selection and preview on a reset or phase change.
+     */
+    void clearInteraction();
+
+    /**
+     * @brief Inspect the current preview result for testing or controllers.
+     * @return Engine result if a preview exists, nullopt otherwise.
+     */
+    [[nodiscard]] std::optional<battleships::PlacementResult> placementPreviewResult() const;
+
+    /**
      * @brief Return the rectangle occupied by the playable cells (excluding labels).
      * @return Centered square-cell grid, or an empty rectangle if too small.
      */
@@ -188,11 +217,27 @@ private:
     static void drawMark(QPainter &painter, const QRect &square, DisplayCell state);
 
     /**
+     * @brief Draw the visible portion of an engine-validated placement preview.
+     * @param painter Active QWidget painter.
+     */
+    void drawPlacementPreview(QPainter &painter) const;
+
+    /**
      * @brief Change the hover coordinate only when needed, then notify the controller.
      * @param coordinate Valid cell or the invalid coordinate outside the grid.
      */
     void changeHover(battleships::Coordinate coordinate);
 
+    /** @brief Detached parameters of one candidate overlay. */
+    struct PlacementPreview
+    {
+        battleships::ShipType type;
+        battleships::Coordinate origin;
+        battleships::Orientation orientation;
+        battleships::PlacementResult result;
+    };
+
+    std::optional<PlacementPreview> preview_{};
     Grid cells_{}; // Unknown is the first enum value: all cells initially unknown.
     std::array<std::optional<battleships::Ship>, battleships::kFleetShipCount>
         visibleShips_{};

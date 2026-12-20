@@ -6,6 +6,7 @@
 #include <array>
 #include <cstddef>
 #include <optional>
+#include <random>
 
 namespace battleships {
 
@@ -88,6 +89,50 @@ public:
      */
     [[nodiscard]] PlacementResult placeShip(PlayerSide side, ShipType type,
         Coordinate origin, Orientation orientation) noexcept;
+
+    /**
+     * @brief Preview placing a new ship or repositioning the same identity.
+     * @param side Fleet owner.
+     * @param type Ship identity (may already be deployed).
+     * @param origin Proposed first square.
+     * @param orientation Proposed horizontal or vertical direction.
+     * @return PlacementResult from the same validation used for the commit.
+     *
+     * An existing ship is removed from a temporary copy only, so a preview can
+     * overlap its old squares without mutating the real fleet.
+     */
+    [[nodiscard]] PlacementResult canSetShipPlacement(PlayerSide side, ShipType type,
+        Coordinate origin, Orientation orientation) const noexcept;
+
+    /**
+     * @brief Atomically place or reposition one ship during deployment.
+     * @param side Fleet owner.
+     * @param type Ship identity.
+     * @param origin Proposed first square.
+     * @param orientation Proposed direction.
+     * @return Success or exact rejection; failed edits preserve old geometry.
+     *
+     * The original placeShip method still prohibits duplicate identities.
+     */
+    [[nodiscard]] PlacementResult setShipPlacement(PlayerSide side, ShipType type,
+        Coordinate origin, Orientation orientation) noexcept;
+
+    /**
+     * @brief Return one ship to the undeployed fleet during deployment.
+     * @param side Fleet owner.
+     * @param type Identity to remove.
+     * @return True for a removed ship, false on invalid input or phase.
+     */
+    [[nodiscard]] bool removeShip(PlayerSide side, ShipType type) noexcept;
+
+    /**
+     * @brief Replace a fleet with a complete legal randomized arrangement.
+     * @param side Fleet owner.
+     * @param rng Caller-owned seeded random number generator.
+     * @return True on complete installation; false on invalid phase/side or
+     *         generator failure, preserving the previous fleet.
+     */
+    [[nodiscard]] bool autoDeployFleet(PlayerSide side, std::mt19937 &rng);
 
     /**
      * @brief Clear one owner's incomplete or completed deployment.
@@ -174,6 +219,18 @@ private:
      * @return Index 0 (human), 1 (computer), or nullopt if invalid.
      */
     [[nodiscard]] static std::optional<std::size_t> sideIndex(PlayerSide side) noexcept;
+
+    /**
+     * @brief Construct the exact candidate board shared by preview and commit.
+     * @param side Fleet owner.
+     * @param type Ship identity.
+     * @param origin Proposed first square.
+     * @param orientation Proposed direction.
+     * @param candidate Output copy of the proposed board on success.
+     * @return The validation result; never changes the authoritative game.
+     */
+    [[nodiscard]] PlacementResult preparePlacementEdit(PlayerSide side, ShipType type,
+        Coordinate origin, Orientation orientation, Board &candidate) const noexcept;
 
     /**
      * @brief Select the opposite of an already-validated side.

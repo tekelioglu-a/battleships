@@ -94,6 +94,18 @@ public:
         ShipType type, Coordinate origin, Orientation orientation) noexcept;
 
     /**
+     * @brief Remove one deployed identity before any shots have been received.
+     * @param type Ship to remove.
+     * @return True if a deployed ship was removed; false for an absent/invalid
+     *         identity or when there are existing shot marks.
+     *
+     * GameEngine additionally enforces its deployment phase. The board's
+     * standalone protection prevents editing geometry after receiving fire.
+     * Borrowed pointers to the removed ship cease to be valid.
+     */
+    [[nodiscard]] bool removeShip(ShipType type) noexcept;
+
+    /**
      * @brief Inspect the owner-facing placement and combat state of a square.
      * @param coordinate Square to inspect.
      * @return Water, Ship, Miss, Hit or Sunk; std::nullopt if invalid.

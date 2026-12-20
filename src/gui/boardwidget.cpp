@@ -92,7 +92,44 @@ void BoardWidget::setTargetingView(const battleships::TargetingView &view)
     // Replace—not append to—the geometry. An old full owner snapshot cannot leak.
     visibleShips_ = view.sunkShips;
     ownerView_ = false;
+    preview_.reset(); // A target view must never display a placement overlay.
     update();
+}
+
+void BoardWidget::setPlacementPreview(battleships::ShipType type, Coordinate origin,
+    battleships::Orientation orientation, battleships::PlacementResult result)
+{
+    // A proposal is a presentation-only value. The controller supplied the
+    // real legality decision; the view validates only inputs needed to draw.
+    if (!ownerView_ || !origin.isValid() || battleships::shipLength(type) == 0
+        || !battleships::isValidOrientation(orientation)) {
+        clearPlacementPreview();
+        return;
+    }
+    preview_ = PlacementPreview{type, origin, orientation, result};
+    update();
+}
+
+void BoardWidget::clearPlacementPreview()
+{
+    if (preview_) {
+        preview_.reset();
+        update();
+    }
+}
+
+void BoardWidget::clearInteraction()
+{
+    preview_.reset();
+    hovered_ = {};
+    selected_ = {};
+    update();
+}
+
+std::optional<battleships::PlacementResult> BoardWidget::placementPreviewResult() const
+{
+    return preview_ ? std::optional<battleships::PlacementResult>{preview_->result}
+                    : std::nullopt;
 }
 
 QSize BoardWidget::sizeHint() const
@@ -253,6 +290,50 @@ void BoardWidget::drawMark(QPainter &painter, const QRect &square, DisplayCell s
     }
 }
 
+/*
+ * For an edge failure, draw only the in-board squares, while marking the
+ * proposal invalid. Obtain the candidate length from the core definition.
+ * The preview may cover existing hulls translucently, including the ship's
+ * former position when the player is repositioning it.
+ */
+void BoardWidget::drawPlacementPreview(QPainter &painter) const
+{
+    if (!preview_) {
+        return;
+    }
+    const bool valid = preview_->result == battleships::PlacementResult::Success;
+    const int length = battleships::shipLength(preview_->type);
+    const QColor edge = valid ? QColor("#12634d") : QColor("#a03138");
+    const QColor fill = valid ? QColor(50, 180, 120, 105) : QColor(231, 86, 91, 120);
+
+    painter.save();
+    painter.setClipRect(gridRect());
+    painter.setPen(QPen(edge, 2, Qt::DashLine));
+    painter.setBrush(fill);
+    for (int segment = 0; segment < length; ++segment) {
+        Coordinate p = preview_->origin;
+        // The anchor and fleet length were validated before storing the preview.
+        if (preview_->orientation == battleships::Orientation::Horizontal) {
+            p.column += segment;
+        } else {
+            p.row += segment;
+        }
+        if (!p.isValid()) {
+            continue; // Deliberately clip portions beyond the board.
+        }
+        painter.drawRect(QRectF(cellRect(p)).adjusted(2, 2, -2, -2));
+    }
+    // Add a shape cue independent of colour: plus for valid, ! for invalid.
+    QFont symbol = font();
+    symbol.setBold(true);
+    symbol.setPixelSize(std::max(10, cellRect(preview_->origin).width() / 2));
+    painter.setFont(symbol);
+    painter.setPen(edge);
+    painter.drawText(cellRect(preview_->origin), Qt::AlignCenter,
+                     valid ? QStringLiteral("+") : QStringLiteral("!"));
+    painter.restore();
+}
+
 void BoardWidget::paintEvent(QPaintEvent *event)
 {
     Q_UNUSED(event);
@@ -315,6 +396,9 @@ void BoardWidget::paintEvent(QPaintEvent *event)
             drawMark(painter, cellRect(coordinate), *displayedCell(coordinate));
         }
     }
+
+    // The preview is layered above hulls and remains purely graphical.
+    drawPlacementPreview(painter);
 
     // Selection persists after a click; hover is transient. Neither changes cells.
     painter.setBrush(Qt::NoBrush);

@@ -30,7 +30,7 @@ void scheduleSmokeTest(QApplication &app, MainWindow &window)
             || !gameMenu || !helpMenu
             || !window.menuBar()->actions().contains(gameMenu->menuAction())
             || !window.menuBar()->actions().contains(helpMenu->menuAction())
-            || !newGameAction || newGameAction->isEnabled()
+            || !newGameAction || !newGameAction->isEnabled()
             || !exitAction || !exitAction->isEnabled()
             || !rulesAction || !rulesAction->isEnabled()
             || !aboutAction || !aboutAction->isEnabled()
