@@ -47,6 +47,33 @@
 
 using namespace battleships;
 
+namespace {
+
+// The hidden page in a normal QStackedWidget contributes its minimum size.
+// That is unnecessary here: placement controls and the battle log never
+// coexist on screen. Use the visible page's actual layout hints so fonts and
+// control metrics on different systems cannot reserve invisible space.
+class PhasePanelStack final : public QStackedWidget
+{
+public:
+    explicit PhasePanelStack(QWidget *parent) : QStackedWidget(parent)
+    {
+        connect(this, &QStackedWidget::currentChanged, this, [this] {
+            updateGeometry();
+        });
+    }
+    QSize sizeHint() const override
+    {
+        return currentWidget() ? currentWidget()->sizeHint() : QSize();
+    }
+    QSize minimumSizeHint() const override
+    {
+        return currentWidget() ? currentWidget()->minimumSizeHint() : QSize();
+    }
+};
+
+} // namespace
+
 MainWindow::MainWindow(QWidget *parent)
     : MainWindow(QRandomGenerator::global()->generate(),
                  QRandomGenerator::global()->generate(), 350, parent, true)
@@ -141,7 +168,7 @@ void MainWindow::createBoards()
 
     // Keep deployment widgets alive for New Game, and display the shot log
     // instead of disabled deployment controls throughout combat.
-    phasePanels_ = new QStackedWidget(central);
+    phasePanels_ = new PhasePanelStack(central);
     phasePanels_->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
     deploymentPanel_ = createDeploymentControls(phasePanels_);
     battlePanel_ = createBattlePanel(phasePanels_);
@@ -186,6 +213,8 @@ QWidget *MainWindow::createDeploymentControls(QWidget *parent)
     // item's tooltip remain complete even at narrow VGA widths.
     shipSelector_->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
     shipSelector_->setMinimumContentsLength(10);
+    shipSelector_->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Fixed);
+    shipSelector_->setMinimumWidth(110);
     orientationLabel_ = new QLabel(panel);
     orientationLabel_->setObjectName(QStringLiteral("orientationLabel"));
     rotateButton_ = new QPushButton(panel);
@@ -234,6 +263,7 @@ QWidget *MainWindow::createBattlePanel(QWidget *parent)
     fleetCounts_ = new QLabel(panel);
     fleetCounts_->setObjectName(QStringLiteral("fleetCounts"));
     fleetCounts_->setAlignment(Qt::AlignCenter);
+    fleetCounts_->setWordWrap(true);
     layout->addWidget(fleetCounts_);
 
     battleLog_ = new QPlainTextEdit(panel);
@@ -241,6 +271,9 @@ QWidget *MainWindow::createBattlePanel(QWidget *parent)
     battleLog_->setReadOnly(true);
     battleLog_->setLineWrapMode(QPlainTextEdit::NoWrap);
     battleLog_->setMaximumBlockCount(static_cast<int>(GameEngine::kHistoryCapacity));
+    // A scrollable log must not impose its unconstrained preferred width on
+    // the window. Keep the whole history accessible by scrolling.
+    battleLog_->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Fixed);
     // Keep both square boards large even at the documented minimum size.
     // Keep a scrollable chronological record but budget only two visible
     // lines; the board, not the log, receives all spare vertical space.
@@ -506,6 +539,7 @@ void MainWindow::refreshGame()
     fleetCounts_->setText(i18n::text("battle.log") + QStringLiteral("  |  ") + i18n::text("battle.fleet_counts")
         .arg(static_cast<int>(own ? own->remainingShipCount() : 0U))
         .arg(static_cast<int>(kFleetShipCount) - static_cast<int>(sunk)));
+    phasePanels_->updateGeometry();
     enemyBoard_->setCursor(game_.currentTurn() == PlayerSide::Human
                            ? Qt::CrossCursor : Qt::ArrowCursor);
     refreshPreview();

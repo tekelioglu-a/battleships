@@ -25,6 +25,14 @@ QSize FleetStrip::sizeHint() const
     return {320, 22};
 }
 
+// The preferred roster must not impose its full 320-pixel size on each
+// board column. An explicit minimum avoids platform-specific interpretations
+// of QWidget's default invalid minimumSizeHint and preserves both grids.
+QSize FleetStrip::minimumSizeHint() const
+{
+    return {60, 22};
+}
+
 void FleetStrip::paintEvent(QPaintEvent *event)
 {
     Q_UNUSED(event);

@@ -95,6 +95,10 @@ void testCompact()
         // for the frame/title bar and (where present) the OS taskbar.
         window.resize(624,400);
         QApplication::processEvents();
+        std::cout << "window minimum " << window.minimumWidth() << 'x' << window.minimumHeight()
+                  << " hint " << window.minimumSizeHint().width() << 'x' << window.minimumSizeHint().height()
+                  << " central hint " << window.centralWidget()->minimumSizeHint().width()
+                  << 'x' << window.centralWidget()->minimumSizeHint().height() << '\n';
         CHECK(window.size() == QSize(624,400));
         verifyLayout(window,true,200);
         auto *autoPlace = window.findChild<QPushButton *>("autoPlaceButton");

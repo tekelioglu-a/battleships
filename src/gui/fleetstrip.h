@@ -29,6 +29,9 @@ public:
     /** @brief Return a compact logical size for the board heading area. */
     [[nodiscard]] QSize sizeHint() const override;
 
+    /** @brief Reserve only enough width for five small portraits on VGA. */
+    [[nodiscard]] QSize minimumSizeHint() const override;
+
 protected:
     /** @brief Paint scaled ship portraits with textual-equivalent shape cues. */
     void paintEvent(QPaintEvent *event) override;

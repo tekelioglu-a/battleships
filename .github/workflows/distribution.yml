@@ -23,7 +23,7 @@ jobs:
           $env:CMAKE_PREFIX_PATH = $env:QT_ROOT_DIR
           if (!(Test-Path "$Mingw/g++.exe")) { throw "Matching Qt MinGW not found at $Mingw" }
           $env:Path = "$Mingw;$env:WIX/bin;$env:Path"
-          ./packaging/build-windows.ps1 -Cxx "$Mingw/g++.exe" -Jobs 2
+          ./packaging/build-windows.ps1 -Cxx "$Mingw/g++.exe" -Jobs 4
       - name: Verify installation and removal using both formats
         shell: pwsh
         run: |
@@ -66,7 +66,7 @@ jobs:
           sudo apt-get install -y cmake ninja-build g++ qt6-base-dev qt6-multimedia-dev libxkbcommon-dev dpkg-dev file
       - name: Build, test and package
         env:
-          BATTLESHIPS_DEB_REVISION: '1ubuntu24.04'
+          BATTLESHIPS_DEB_REVISION: '2ubuntu24.04'
         run: ./packaging/build-linux.sh
       - name: Test package installation and removal
         run: |
